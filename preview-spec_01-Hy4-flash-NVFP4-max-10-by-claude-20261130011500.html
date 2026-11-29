@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lujiazui — Day &amp; Night</title>
+<style>
+  html, body { margin:0; height:100%; background:#030711; overflow:hidden; }
+  body { display:flex; align-items:center; justify-content:center; }
+  svg { width:min(100vw,100vh); height:min(100vw,100vh); display:block; }
+  :root { --cycle: 24s; }
+
+  /* sky layers */
+  .dusk  { animation: dusk  var(--cycle) linear infinite; opacity:0; }
+  .night { animation: night var(--cycle) linear infinite; opacity:0; }
+  @keyframes dusk {
+    0%   { opacity:.70; }  8%  { opacity:0; }
+    43%  { opacity:0; }    52% { opacity:1; }
+    62%  { opacity:0; }    95% { opacity:0; } 100% { opacity:.70; }
+  }
+  @keyframes night {
+    0%   { opacity:.55; }  9%  { opacity:0; }
+    52%  { opacity:0; }    63% { opacity:1; }
+    88%  { opacity:1; }    98% { opacity:.55; } 100% { opacity:.55; }
+  }
+
+  /* celestial bodies */
+  .sun { animation: sunArc var(--cycle) linear infinite; opacity:0; }
+  @keyframes sunArc {
+    0%   { transform:translate(30px,650px);  opacity:0; }
+    6%   { transform:translate(95px,520px);  opacity:1; }
+    28%  { transform:translate(375px,78px);  opacity:1; }
+    51%  { transform:translate(660px,525px); opacity:1; }
+    58%  { transform:translate(710px,670px); opacity:0; }
+    100% { transform:translate(710px,670px); opacity:0; }
+  }
+  .moon { animation: moonArc var(--cycle) linear infinite; opacity:0; }
+  @keyframes moonArc {
+    0%,57% { transform:translate(35px,690px);  opacity:0; }
+    64%    { transform:translate(95px,500px);  opacity:1; }
+    77%    { transform:translate(375px,105px); opacity:1; }
+    91%    { transform:translate(655px,500px); opacity:1; }
+    98%,100% { transform:translate(715px,690px); opacity:0; }
+  }
+
+  .stars { animation: starFade var(--cycle) linear infinite; opacity:0; }
+  @keyframes starFade {
+    0%   { opacity:.55; } 9% { opacity:0; }
+    54%  { opacity:0; }  65% { opacity:1; }
+    87%  { opacity:1; }  98% { opacity:.55; } 100% { opacity:.55; }
+  }
+  .twinkle { animation: twinkle 3.2s ease-in-out infinite alternate; }
+  .twinkle:nth-child(2n)   { animation-duration:2.4s; animation-delay:-.7s; }
+  .twinkle:nth-child(3n)   { animation-duration:4.1s; animation-delay:-1.9s; }
+  @keyframes twinkle { from { opacity:.25; } to { opacity:1; } }
+
+  .cloud-layer { animation: cloudFade var(--cycle) linear infinite; }
+  @keyframes cloudFade {
+    0% { opacity:.45; } 10%,45% { opacity:1; }
+    62%,88% { opacity:.1; } 98% { opacity:.45; } 100% { opacity:.45; }
+  }
+  .clouds { animation: cloudDrift 90s linear infinite; }
+  @keyframes cloudDrift { from { transform:translateX(-140px); } to { transform:translateX(820px); } }
+  .clouds.slow { animation-duration:130s; animation-delay:-45s; }
+
+  /* architecture lights */
+  .lights { animation: lightsOn var(--cycle) linear infinite; opacity:0; }
+  @keyframes lightsOn {
+    0%   { opacity:.45; } 10% { opacity:0; }
+    50%  { opacity:0; }   63% { opacity:1; }
+    88%  { opacity:1; }   98% { opacity:.45; } 100% { opacity:.45; }
+  }
+  .beacon { animation: beacon 2.4s ease-in-out infinite; }
+  @keyframes beacon { 0%,72% { opacity:.15; } 82%,100% { opacity:1; } }
+
+  /* river */
+  .water-night { animation: night var(--cycle) linear infinite; opacity:0; }
+  .ripples-a { animation: rippleA 9s linear infinite; }
+  .ripples-b { animation: rippleB 13s linear infinite; }
+  @keyframes rippleA { from { transform:translateX(-26px); } to { transform:translateX(26px); } }
+  @keyframes rippleB { from { transform:translateX(22px); } to { transform:translateX(-22px); } }
+  .boat-far { animation: bob 6s ease-in-out infinite; }
+  .boat-near { animation: bob 4.5s ease-in-out infinite reverse; }
+  @keyframes bob { 0%,100% { transform:translateY(0) rotate(0deg); } 50% { transform:translateY(2px) rotate(.35deg); } }
+</style>
+</head>
+<body>
+<svg viewBox="0 0 750 750" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Shanghai Lujiazui skyline with infinite day and night animation">
+<defs>
+  <linearGradient id="skyDay" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#0a5aa6"/><stop offset=".45" stop-color="#2b8fd2"/><stop offset="1" stop-color="#8acbea"/>
+  </linearGradient>
+  <linearGradient id="skyDusk" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#22255c"/><stop offset=".42" stop-color="#a04a58"/><stop offset=".72" stop-color="#ed884b"/><stop offset="1" stop-color="#ffd08a"/>
+  </linearGradient>
+  <linearGradient id="skyNight" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#020612"/><stop offset=".55" stop-color="#081834"/><stop offset="1" stop-color="#1b3157"/>
+  </linearGradient>
+  <linearGradient id="waterDay" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#2f6fa6"/><stop offset=".5" stop-color="#1d5b93"/><stop offset="1" stop-color="#123f70"/>
+  </linearGradient>
+  <linearGradient id="waterNight" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#132b4d"/><stop offset="1" stop-color="#040d20"/>
+  </linearGradient>
+  <linearGradient id="glassBlue" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#2a567b"/><stop offset=".28" stop-color="#7ba9c4"/><stop offset=".52" stop-color="#3a6d96"/><stop offset="1" stop-color="#173650"/>
+  </linearGradient>
+  <linearGradient id="glassDark" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#0e2b45"/><stop offset=".35" stop-color="#276087"/><stop offset=".7" stop-color="#123c5c"/><stop offset="1" stop-color="#081e33"/>
+  </linearGradient>
+  <linearGradient id="glassGold" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#5f6c5c"/><stop offset=".4" stop-color="#b6b78b"/><stop offset=".7" stop-color="#8f9a72"/><stop offset="1" stop-color="#465744"/>
+  </linearGradient>
+  <linearGradient id="glassGreen" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#0f5c5a"/><stop offset=".4" stop-color="#40b9a8"/><stop offset=".72" stop-color="#1a857e"/><stop offset="1" stop-color="#0b494e"/>
+  </linearGradient>
+  <linearGradient id="stone" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#b7b6a8"/><stop offset=".5" stop-color="#e4ddc9"/><stop offset="1" stop-color="#9e9f92"/>
+  </linearGradient>
+  <linearGradient id="pearlLeg" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#8c8f86"/><stop offset=".45" stop-color="#eee9db"/><stop offset="1" stop-color="#9a9e93"/>
+  </linearGradient>
+  <radialGradient id="pearlSphere" cx=".34" cy=".3" r=".78">
+    <stop offset="0" stop-color="#ffb7ad"/><stop offset=".35" stop-color="#dc6f74"/><stop offset=".72" stop-color="#a93e56"/><stop offset="1" stop-color="#6b2440"/>
+  </radialGradient>
+  <radialGradient id="glassOrb" cx=".32" cy=".28" r=".8">
+    <stop offset="0" stop-color="#c8f2e2"/><stop offset=".35" stop-color="#54b9a8"/><stop offset=".7" stop-color="#237a7c"/><stop offset="1" stop-color="#123f51"/>
+  </radialGradient>
+  <radialGradient id="sunGlow">
+    <stop offset="0" stop-color="#fff9d8" stop-opacity=".95"/><stop offset=".45" stop-color="#ffd97a" stop-opacity=".45"/><stop offset="1" stop-color="#ffb85e" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="reflectPink" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#ff8fae" stop-opacity=".55"/><stop offset="1" stop-color="#ff8fae" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="reflectWarm" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#ffd68a" stop-opacity=".5"/><stop offset="1" stop-color="#ffd68a" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="reflectCool" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#a6e7f0" stop-opacity=".45"/><stop offset="1" stop-color="#a6e7f0" stop-opacity="0"/>
+  </linearGradient>
+  <mask id="moonMask">
+    <rect x="-30" y="-30" width="60" height="60" fill="#fff"/>
+    <circle cx="8" cy="-6" r="15" fill="#000"/>
+  </mask>
+  <filter id="blurBig" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="7"/></filter>
+  <filter id="blurSmall" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.2"/></filter>
+
+  <pattern id="winA" width="11" height="15" patternUnits="userSpaceOnUse">
+    <rect x="2" y="3" width="6" height="9" fill="#143a58" opacity=".62"/>
+  </pattern>
+  <pattern id="winB" width="8" height="11" patternUnits="userSpaceOnUse">
+    <rect x="1.5" y="2" width="5" height="7" fill="#123654" opacity=".6"/>
+  </pattern>
+  <pattern id="warmA" width="11" height="15" patternUnits="userSpaceOnUse">
+    <rect x="2" y="3" width="6" height="9" fill="#ffd79a" opacity=".92"/>
+  </pattern>
+  <pattern id="warmB" width="8" height="11" patternUnits="userSpaceOnUse">
+    <rect x="1.5" y="2" width="5" height="7" fill="#ffce85" opacity=".9"/>
+  </pattern>
+  <pattern id="floorLines" width="12" height="12" patternUnits="userSpaceOnUse">
+    <path d="M0 11.5 H12" stroke="#e0f4f6" stroke-width=".7" opacity=".32"/>
+  </pattern>
+  <clipPath id="shanghaiClip">
+    <path d="M640 607 C647 450 646 260 655 42 L688 40 C681 250 695 455 705 607 Z"/>
+  </clipPath>
+  <clipPath id="orbClip"><circle cx="455" cy="532" r="43"/></clipPath>
+  <clipPath id="domeClip"><path d="M110 560 A52 52 0 0 1 214 560 Z"/></clipPath>
+</defs>
+
+<!-- sky -->
+<rect width="750" height="750" fill="url(#skyDay)"/>
+<rect width="750" height="750" class="dusk" fill="url(#skyDusk)"/>
+<rect width="750" height="750" class="night" fill="url(#skyNight)"/>
+
+<g class="stars" fill="#ffffff">
+  <circle class="twinkle" cx="36" cy="44" r="1.2"/><circle class="twinkle" cx="92" cy="112" r=".8"/>
+  <circle class="twinkle" cx="148" cy="58" r="1"/><circle class="twinkle" cx="196" cy="146" r=".7"/>
+  <circle class="twinkle" cx="244" cy="36" r="1.1"/><circle class="twinkle" cx="288" cy="96" r=".8"/>
+  <circle class="twinkle" cx="332" cy="52" r="1.3"/><circle class="twinkle" cx="386" cy="128" r=".9"/>
+  <circle class="twinkle" cx="428" cy="64" r=".7"/><circle class="twinkle" cx="474" cy="150" r="1.1"/>
+  <circle class="twinkle" cx="518" cy="38" r=".9"/><circle class="twinkle" cx="564" cy="108" r="1.2"/>
+  <circle class="twinkle" cx="608" cy="60" r=".8"/><circle class="twinkle" cx="652" cy="140" r="1"/>
+  <circle class="twinkle" cx="702" cy="78" r="1.1"/><circle class="twinkle" cx="738" cy="164" r=".8"/>
+  <circle class="twinkle" cx="18" cy="196" r=".8"/><circle class="twinkle" cx="76" cy="252" r="1"/>
+  <circle class="twinkle" cx="124" cy="204" r=".7"/><circle class="twinkle" cx="170" cy="272" r=".9"/>
+  <circle class="twinkle" cx="222" cy="224" r="1.1"/><circle class="twinkle" cx="266" cy="288" r=".7"/>
+  <circle class="twinkle" cx="312" cy="212" r=".9"/><circle class="twinkle" cx="358" cy="268" r="1.2"/>
+  <circle class="twinkle" cx="406" cy="206" r=".8"/><circle class="twinkle" cx="452" cy="286" r="1"/>
+  <circle class="twinkle" cx="498" cy="222" r=".7"/><circle class="twinkle" cx="546" cy="292" r="1.1"/>
+  <circle class="twinkle" cx="592" cy="234" r=".9"/><circle class="twinkle" cx="638" cy="300" r=".8"/>
+  <circle class="twinkle" cx="684" cy="240" r="1.2"/><circle class="twinkle" cx="726" cy="306" r=".9"/>
+  <circle class="twinkle" cx="52" cy="330" r=".7"/><circle class="twinkle" cx="206" cy="356" r=".9"/>
+  <circle class="twinkle" cx="342" cy="340" r=".7"/><circle class="twinkle" cx="480" cy="352" r=".8"/>
+  <circle class="twinkle" cx="618" cy="360" r=".9"/><circle class="twinkle" cx="742" cy="392" r=".7"/>
+</g>
+
+<g class="sun">
+  <circle r="46" fill="url(#sunGlow)"/>
+  <circle r="17" fill="#fff3bd"/>
+  <circle r="12" fill="#fffdf0"/>
+</g>
+<g class="moon">
+  <circle r="30" fill="#dce9ff" opacity=".18" filter="url(#blurSmall)"/>
+  <g mask="url(#moonMask)">
+    <circle r="16" fill="#f4f7ff"/>
+    <circle cx="-4" cy="-7" r="2.8" fill="#ccd8ed" opacity=".55"/>
+    <circle cx="0" cy="6" r="2" fill="#ccd8ed" opacity=".45"/>
+    <circle cx="-8" cy="4" r="1.4" fill="#ccd8ed" opacity=".4"/>
+  </g>
+</g>
+
+<g class="cloud-layer" fill="#ffffff">
+  <g class="clouds">
+    <ellipse cx="0" cy="136" rx="62" ry="9"/><ellipse cx="46" cy="129" rx="40" ry="7"/>
+    <ellipse cx="318" cy="222" rx="74" ry="8"/><ellipse cx="372" cy="216" rx="44" ry="6"/>
+    <ellipse cx="612" cy="176" rx="56" ry="7"/>
+  </g>
+  <g class="clouds slow" opacity=".7">
+    <ellipse cx="0" cy="290" rx="84" ry="6"/><ellipse cx="200" cy="322" rx="52" ry="5"/>
+    <ellipse cx="508" cy="264" rx="66" ry="6"/><ellipse cx="700" cy="336" rx="48" ry="5"/>
+  </g>
+</g>
+
+<!-- distant haze skyline -->
+<g opacity=".5">
+  <path d="M0 430 H34 V600 H0 Z M184 452 H218 V600 H184 Z M282 436 H306 V600 H282 Z
+           M402 448 H424 V600 H402 Z M566 426 H586 V600 H566 Z M598 446 H620 V600 H598 Z
+           M712 410 H750 V600 H712 Z" fill="#4a7da0"/>
+</g>
+
+<!-- left bank high-rises -->
+<g>
+  <path d="M0 352 H52 V600 H0 Z" fill="url(#glassDark)"/>
+  <path d="M0 352 H52 V600 H0 Z" fill="url(#winB)"/>
+  <path d="M0 352 H52 V600 H0 Z" fill="url(#warmB)" class="lights"/>
+  <path d="M8 352 V600 M24 352 V600 M40 352 V600" stroke="#9dc0d4" stroke-width=".8" opacity=".45"/>
+  <path d="M6 347 H22 V352 H6 Z M32 345 H46 V352 H32 Z" fill="#c6d0cd"/>
+
+  <path d="M112 370 L162 362 V600 H112 Z" fill="#aebbb9"/>
+  <path d="M112 370 L162 362 V600 H112 Z" fill="url(#winA)"/>
+  <path d="M112 370 L162 362 V600 H112 Z" fill="url(#warmA)" class="lights"/>
+
+  <path d="M172 374 L214 368 V600 H172 Z" fill="#cbbda3"/>
+  <path d="M172 374 L214 368 V600 H172 Z" fill="url(#winB)"/>
+  <path d="M172 374 L214 368 V600 H172 Z" fill="url(#warmB)" class="lights"/>
+
+  <path d="M60 424 L100 418 V600 H60 Z" fill="#93a6a9"/>
+  <path d="M60 424 L100 418 V600 H60 Z" fill="url(#winB)"/>
+  <path d="M60 424 L100 418 V600 H60 Z" fill="url(#warmB)" class="lights"/>
+
+  <path d="M0 466 L28 460 V600 H0 Z" fill="#d3d1c1"/>
+  <path d="M0 466 L28 460 V600 H0 Z" fill="url(#winB)"/>
+</g>
+
+<!-- dark tower with sloped crown -->
+<g>
+  <path d="M226 342 Q226 334 234 334 H268 L276 600 H220 Z" fill="url(#glassDark)"/>
+  <path d="M226 342 Q226 334 234 334 H268 L276 600 H220 Z" fill="url(#winB)"/>
+  <path d="M226 342 Q226 334 234 334 H268 L276 600 H220 Z" fill="url(#warmB)" class="lights"/>
+  <path d="M234 334 L236 600 M250 334 L250 600 M264 334 L270 600" stroke="#a4c6da" stroke-width="1" opacity=".5"/>
+  <path d="M230 340 L236 600" stroke="#d9edf6" stroke-width="4" opacity=".22"/>
+</g>
+
+<!-- gold-green glass tower -->
+<g>
+  <path d="M428 292 L470 284 L480 600 H422 Z" fill="url(#glassGold)"/>
+  <path d="M428 292 L470 284 L480 600 H422 Z" fill="url(#floorLines)"/>
+  <path d="M434 292 L438 600 M450 288 L452 600 M466 285 L470 600" stroke="#e5e0ba" stroke-width=".9" opacity=".4"/>
+  <path d="M428 292 L470 284 L480 600 H422 Z" fill="url(#warmB)" class="lights" fill-opacity=".65"/>
+</g>
+
+<!-- Shanghai Tower -->
+<g>
+  <path d="M640 607 C647 450 646 260 655 42 L688 40 C681 250 695 455 705 607 Z" fill="url(#glassGreen)"/>
+  <g clip-path="url(#shanghaiClip)">
+    <rect x="630" y="35" width="90" height="580" fill="url(#floorLines)"/>
+    <path d="M648 607 C654 450 653 260 662 42 M658 607 C662 450 662 260 670 42 M668 607 C670 450 670 260 678 42 M678 607 C678 450 678 260 684 42 M688 607 C686 450 686 260 688 42"
+          fill="none" stroke="#c9f2ec" stroke-width="1.1" opacity=".45"/>
+    <path d="M634 150 Q674 164 708 150 M634 300 Q674 314 708 300 M634 450 Q674 464 708 450 M634 560 Q674 574 708 560"
+          fill="none" stroke="#e2fbf5" stroke-width="1.2" opacity=".35"/>
+    <path d="M669 40 L674 607" stroke="#f0ffff" stroke-width="7" opacity=".14"/>
+    <rect x="630" y="35" width="90" height="580" fill="url(#warmB)" class="lights" fill-opacity=".35"/>
+  </g>
+  <path d="M655 42 L688 40 L687 46 L655 48 Z" fill="#d6efec" opacity=".75"/>
+  <circle cx="671" cy="41" r="1.6" fill="#ff5a63" class="beacon"/>
+</g>
+
+<!-- right green glass block and white grid block -->
+<g>
+  <path d="M706 372 L750 364 V610 H706 Z" fill="url(#glassGreen)"/>
+  <path d="M706 372 L750 364 V610 H706 Z" fill="url(#winB)"/>
+  <path d="M706 372 L750 364 V610 H706 Z" fill="url(#warmB)" class="lights"/>
+  <path d="M584 432 L680 428 V600 H584 Z" fill="#e2e6e3"/>
+  <path d="M584 432 L680 428 V600 H584 Z" fill="url(#winB)"/>
+  <path d="M584 432 L680 428 V600 H584 Z" fill="url(#warmB)" class="lights"/>
+  <path d="M556 492 L584 488 V600 H556 Z" fill="#d6dcd6"/>
+  <path d="M556 492 L584 488 V600 H556 Z" fill="url(#winB)"/>
+</g>
+
+<!-- Shanghai World Financial Center -->
+<g>
+  <path fill-rule="evenodd" d="M488 607 L495 210 L549 210 L558 607 Z M505 244 L509 222 L535 222 L531 244 Z" fill="url(#glassBlue)"/>
+  <path fill-rule="evenodd" d="M488 607 L495 210 L549 210 L558 607 Z M505 244 L509 222 L535 222 L531 244 Z" fill="url(#winB)"/>
+  <path fill-rule="evenodd" d="M488 607 L495 210 L549 210 L558 607 Z M505 244 L509 222 L535 222 L531 244 Z" fill="url(#warmB)" class="lights"/>
+  <path d="M495 210 L488 607 M549 210 L558 607" stroke="#c3dbe6" stroke-width="1.6" fill="none" opacity=".75"/>
+  <path d="M504 210 L500 607 M520 210 L520 607 M538 210 L544 607" stroke="#d3e9f2" stroke-width=".9" fill="none" opacity=".35"/>
+  <path d="M495 210 L549 210 L547 204 L497 204 Z" fill="#c3d9e2" opacity=".8"/>
+  <path d="M503 246 L533 246 L530 250 L506 250 Z" fill="#0d2a41" opacity=".7"/>
+</g>
+
+<!-- Jin Mao Tower -->
+<g>
+  <path d="M490 607 H546 L542 500 H494 Z M494 500 H542 L538 455 H498 Z M498 455 H538 L534 415 H502 Z
+           M502 415 H534 L530 380 H506 Z M506 380 H530 L526 350 H510 Z M510 350 H526 L523 325 H513 Z"
+        fill="url(#glassBlue)"/>
+  <path d="M490 607 H546 L542 500 H494 Z M494 500 H542 L538 455 H498 Z M498 455 H538 L534 415 H502 Z
+           M502 415 H534 L530 380 H506 Z M506 380 H530 L526 350 H510 Z M510 350 H526 L523 325 H513 Z"
+        fill="url(#winB)"/>
+  <path d="M490 607 H546 L542 500 H494 Z M494 500 H542 L538 455 H498 Z M498 455 H538 L534 415 H502 Z
+           M502 415 H534 L530 380 H506 Z M506 380 H530 L526 350 H510 Z M510 350 H526 L523 325 H513 Z"
+        fill="url(#warmB)" class="lights"/>
+  <path d="M488 500 H548 M493 455 H543 M497 415 H539 M501 380 H535 M505 350 H531 M508 325 H528"
+        stroke="#e6c98b" stroke-width="2" fill="none" opacity=".85"/>
+  <path d="M516 325 L519 232 L522 325 Z" fill="#c3d3d6"/>
+  <path d="M519 232 L520 325" stroke="#f2f6f2" stroke-width="1" opacity=".7"/>
+  <circle cx="519" cy="232" r="2.4" fill="#ff5a60" class="beacon"/>
+</g>
+
+<defs>
+  <clipPath id="lowerSphere"><circle cx="106" cy="445" r="34"/></clipPath>
+  <clipPath id="upperSphere"><circle cx="108" cy="145" r="39"/></clipPath>
+</defs>
+
+<!-- classical riverside hall -->
+<g>
+  <path d="M188 500 L206 482 H392 L410 500 Z" fill="#4b5a55"/>
+  <path d="M196 496 L210 486 H388 L402 496 Z" fill="#657268"/>
+  <path d="M276 482 L300 467 L324 482 Z" fill="#6d796f"/>
+  <circle cx="300" cy="488" r="6" fill="#e9e2cb" stroke="#7b7f6e" stroke-width="1.5"/>
+  <path d="M195 500 H403 V596 H195 Z" fill="#d7c9ad"/>
+  <path d="M191 498 H407 V505 H191 Z M192 550 H406 V555 H192 Z M192 590 H406 V596 H192 Z" fill="#f0e6cf"/>
+  <path d="M203 550 V530 A8 8 0 0 1 219 530 V550 Z M224 550 V530 A8 8 0 0 1 240 530 V550 Z
+           M245 550 V530 A8 8 0 0 1 261 530 V550 Z M266 550 V530 A8 8 0 0 1 282 530 V550 Z
+           M287 550 V530 A8 8 0 0 1 303 530 V550 Z M308 550 V530 A8 8 0 0 1 324 530 V550 Z
+           M329 550 V530 A8 8 0 0 1 345 530 V550 Z M350 550 V530 A8 8 0 0 1 366 530 V550 Z
+           M371 550 V530 A8 8 0 0 1 387 530 V550 Z" fill="#344657"/>
+  <path d="M203 550 V530 A8 8 0 0 1 219 530 V550 Z M224 550 V530 A8 8 0 0 1 240 530 V550 Z
+           M245 550 V530 A8 8 0 0 1 261 530 V550 Z M266 550 V530 A8 8 0 0 1 282 530 V550 Z
+           M287 550 V530 A8 8 0 0 1 303 530 V550 Z M308 550 V530 A8 8 0 0 1 324 530 V550 Z
+           M329 550 V530 A8 8 0 0 1 345 530 V550 Z M350 550 V530 A8 8 0 0 1 366 530 V550 Z
+           M371 550 V530 A8 8 0 0 1 387 530 V550 Z" fill="#ffd79b" class="lights"/>
+  <path d="M205 561 H217 V583 H205 Z M226 561 H238 V583 H226 Z M247 561 H259 V583 H247 Z
+           M268 561 H280 V583 H268 Z M289 561 H301 V583 H289 Z M310 561 H322 V583 H310 Z
+           M331 561 H343 V583 H331 Z M352 561 H364 V583 H352 Z M373 561 H385 V583 H373 Z" fill="#6b6e64"/>
+  <path d="M205 561 H217 V583 H205 Z M226 561 H238 V583 H226 Z M247 561 H259 V583 H247 Z
+           M268 561 H280 V583 H268 Z M289 561 H301 V583 H289 Z M310 561 H322 V583 H310 Z
+           M331 561 H343 V583 H331 Z M352 561 H364 V583 H352 Z M373 561 H385 V583 H373 Z" fill="#ffce87" class="lights" fill-opacity=".8"/>
+  <path d="M199 500 V596 M220 500 V596 M241 500 V596 M262 500 V596 M283 500 V596 M304 500 V596
+           M325 500 V596 M346 500 V596 M367 500 V596 M391 500 V596" stroke="#b2a689" stroke-width="2" opacity=".8"/>
+</g>
+
+<!-- glass dome -->
+<g>
+  <path d="M110 560 A52 52 0 0 1 214 560 Z" fill="url(#glassOrb)"/>
+  <g clip-path="url(#domeClip)">
+    <rect x="105" y="505" width="115" height="60" fill="url(#floorLines)"/>
+    <path d="M162 506 V560 M140 512 Q130 538 132 560 M184 512 Q194 538 192 560 M122 526 Q114 546 116 560 M202 526 Q210 546 208 560"
+          fill="none" stroke="#e0f8ef" stroke-width="1.1" opacity=".45"/>
+    <path d="M114 540 Q162 553 210 540 M123 522 Q162 534 201 522" fill="none" stroke="#e0f8ef" stroke-width="1" opacity=".4"/>
+    <path d="M110 560 A52 52 0 0 1 214 560 Z" fill="#ffd79b" class="lights" fill-opacity=".12"/>
+  </g>
+  <path d="M106 560 H218 V567 H106 Z" fill="#d5d4c4"/>
+</g>
+
+<!-- glass sphere -->
+<g>
+  <circle cx="455" cy="532" r="43" fill="url(#glassOrb)"/>
+  <g clip-path="url(#orbClip)">
+    <path d="M455 489 V575 M435 493 Q419 532 435 571 M475 493 Q491 532 475 571 M421 507 Q405 532 421 557 M489 507 Q505 532 489 557"
+          fill="none" stroke="#ddf6ee" stroke-width="1.1" opacity=".5"/>
+    <path d="M413 512 Q455 528 497 512 M412 532 Q455 548 498 532 M413 552 Q455 568 497 552" fill="none" stroke="#ddf6ee" stroke-width="1.1" opacity=".5"/>
+    <path d="M430 494 Q420 532 430 570" fill="none" stroke="#f2fffb" stroke-width="4" opacity=".2"/>
+    <circle cx="455" cy="532" r="43" fill="#ffd79b" class="lights" fill-opacity=".1"/>
+  </g>
+  <path d="M418 573 H492 L496 590 H414 Z" fill="#d4d5c6"/>
+  <path d="M422 578 H488" stroke="#f1ecdc" stroke-width="2"/>
+</g>
+
+<!-- Oriental Pearl Tower -->
+<g>
+  <path d="M94 458 C84 512 56 566 24 600 L42 600 C72 560 100 506 110 466 Z" fill="url(#pearlLeg)"/>
+  <path d="M122 458 C132 512 160 566 192 600 L174 600 C144 560 116 506 106 466 Z" fill="url(#pearlLeg)"/>
+  <path d="M102 460 L118 460 L122 600 L98 600 Z" fill="url(#pearlLeg)"/>
+  <path d="M60 566 L150 534 M52 586 L162 550" stroke="#ccc8b9" stroke-width="4" fill="none"/>
+  <path d="M18 598 H198 V607 H18 Z" fill="#b6b7ab"/>
+
+  <path d="M101 411 L111 411 L114 184 L99 184 Z" fill="url(#pearlLeg)"/>
+  <path d="M99 396 Q106 400 114 396 M99 360 Q106 364 114 360 M99 322 Q106 326 114 322 M99 284 Q106 288 114 284 M99 246 Q106 250 114 246 M99 214 Q106 218 114 214"
+        fill="none" stroke="#c55060" stroke-width="3"/>
+  <path d="M88 210 Q106 216 124 210 L120 218 Q106 224 92 218 Z" fill="#d4d0c1"/>
+  <circle cx="106" cy="385" r="9" fill="url(#pearlSphere)"/>
+  <circle cx="106" cy="332" r="10" fill="url(#pearlSphere)"/>
+  <circle cx="106" cy="272" r="8" fill="url(#pearlSphere)"/>
+
+  <circle cx="106" cy="445" r="34" fill="url(#pearlSphere)"/>
+  <g clip-path="url(#lowerSphere)" fill="none" stroke="#ffd2c4" stroke-width="1.5" opacity=".5">
+    <ellipse cx="106" cy="445" rx="34" ry="9"/><ellipse cx="106" cy="425" rx="34" ry="8"/>
+    <ellipse cx="106" cy="465" rx="34" ry="8"/><ellipse cx="106" cy="409" rx="34" ry="6"/>
+    <ellipse cx="106" cy="481" rx="34" ry="6"/>
+    <path d="M106 411 V479 M88 413 Q80 445 88 477 M124 413 Q132 445 124 477"/>
+  </g>
+  <circle cx="106" cy="445" r="34" fill="#ff5a8a" opacity=".35" filter="url(#blurSmall)" class="lights"/>
+
+  <path d="M103 106 L113 106 L112 34 L104 34 Z" fill="url(#pearlLeg)"/>
+  <path d="M104 96 Q108 99 112 96 M104 80 Q108 83 112 80 M104 62 Q108 65 112 62 M104 48 Q108 51 112 48"
+        fill="none" stroke="#c55060" stroke-width="2.4"/>
+  <circle cx="108" cy="145" r="39" fill="url(#pearlSphere)"/>
+  <g clip-path="url(#upperSphere)" fill="none" stroke="#ffd4c6" stroke-width="1.6" opacity=".5">
+    <ellipse cx="108" cy="145" rx="39" ry="10"/><ellipse cx="108" cy="122" rx="39" ry="9"/>
+    <ellipse cx="108" cy="168" rx="39" ry="9"/><ellipse cx="108" cy="104" rx="39" ry="7"/>
+    <ellipse cx="108" cy="186" rx="39" ry="7"/>
+    <path d="M108 106 V184 M88 108 Q78 145 88 182 M128 108 Q138 145 128 182"/>
+  </g>
+  <circle cx="108" cy="145" r="39" fill="#ff5a8a" opacity=".35" filter="url(#blurSmall)" class="lights"/>
+  <circle cx="108" cy="30" r="4" fill="url(#pearlSphere)"/>
+  <path d="M108 34 V0" stroke="#d2d5ce" stroke-width="3"/>
+  <path d="M105 24 H111 M106 12 H110" stroke="#e7e7dd" stroke-width="2"/>
+  <circle cx="108" cy="2" r="2.5" fill="#ff4d5e" class="beacon"/>
+</g>
+
+
+<!-- trees along the bund -->
+<g>
+  <path d="M214 604 V588 M236 604 V584 M262 604 V590 M292 604 V586 M320 604 V590 M348 604 V584
+           M376 604 V588 M404 604 V590 M432 604 V586 M460 604 V590 M488 604 V586 M516 604 V590"
+        stroke="#5b4a34" stroke-width="2.4"/>
+  <g fill="#285338">
+    <circle cx="214" cy="586" r="12"/><circle cx="236" cy="582" r="14"/><circle cx="262" cy="588" r="11"/>
+    <circle cx="292" cy="584" r="13"/><circle cx="320" cy="588" r="12"/><circle cx="348" cy="582" r="14"/>
+    <circle cx="376" cy="586" r="12"/><circle cx="404" cy="588" r="13"/><circle cx="432" cy="584" r="12"/>
+    <circle cx="460" cy="588" r="12"/><circle cx="488" cy="584" r="13"/><circle cx="516" cy="588" r="11"/>
+    <circle cx="225" cy="594" r="10"/><circle cx="278" cy="594" r="9"/><circle cx="334" cy="595" r="10"/>
+    <circle cx="390" cy="595" r="9"/><circle cx="446" cy="595" r="10"/><circle cx="502" cy="595" r="9"/>
+  </g>
+  <g fill="#3d7449" opacity=".85">
+    <circle cx="230" cy="579" r="8"/><circle cx="286" cy="580" r="7"/><circle cx="342" cy="578" r="8"/>
+    <circle cx="398" cy="581" r="7"/><circle cx="454" cy="580" r="8"/><circle cx="510" cy="581" r="7"/>
+  </g>
+  <g fill="#b4552f">
+    <circle cx="538" cy="590" r="12"/><circle cx="562" cy="586" r="13"/><circle cx="588" cy="592" r="11"/>
+    <circle cx="612" cy="588" r="12"/><circle cx="550" cy="598" r="9"/><circle cx="600" cy="599" r="9"/>
+  </g>
+  <g fill="#d88345" opacity=".8">
+    <circle cx="568" cy="581" r="7"/><circle cx="606" cy="582" r="6"/>
+  </g>
+  <path d="M370 594 L370 578 M364 578 H376 M366 578 L370 570 L374 578" stroke="#eee9d9" stroke-width="1.6" fill="none"/>
+</g>
+
+<defs>
+  <pattern id="railPosts" width="14" height="20" patternUnits="userSpaceOnUse">
+    <path d="M3 0 V20" stroke="#edeee4" stroke-width="2.2"/>
+  </pattern>
+</defs>
+<path d="M0 608 H750 V622 H0 Z" fill="url(#stone)"/>
+<path d="M0 604 H750 V609 H0 Z" fill="#e7e6d8"/>
+<path d="M0 612 H750 V615 H0 Z" fill="#8e9489" opacity=".7"/>
+<rect x="0" y="594" width="750" height="16" fill="url(#railPosts)"/>
+<path d="M0 596 H750 M0 602 H750" stroke="#f2f2e8" stroke-width="1.6" opacity=".95"/>
+<path d="M0 618 H750" stroke="#6e7c7d" stroke-width="2" opacity=".6"/>
+
+<!-- river -->
+<rect x="0" y="620" width="750" height="130" fill="url(#waterDay)"/>
+<rect x="0" y="620" width="750" height="130" class="water-night"/>
+
+<!-- daylight reflections -->
+<g filter="url(#blurBig)">
+  <path d="M106 620 L94 750 H120 Z" fill="url(#reflectPink)" opacity=".8"/>
+  <path d="M190 620 L172 750 H214 Z" fill="url(#reflectCool)" opacity=".5"/>
+  <path d="M300 620 L286 750 H322 Z" fill="url(#reflectWarm)" opacity=".45"/>
+  <path d="M520 620 L508 750 H540 Z" fill="url(#reflectCool)" opacity=".55"/>
+  <path d="M674 620 L660 750 H692 Z" fill="url(#reflectCool)" opacity=".6"/>
+</g>
+
+<!-- night reflections of lit windows -->
+<g class="lights" filter="url(#blurSmall)">
+  <path d="M106 620 L100 750 H112 Z" fill="#ff8fae" opacity=".7"/>
+  <path d="M106 620 L94 750 H118 Z" fill="#ff8fae" opacity=".3"/>
+  <path d="M300 620 L294 750 H306 Z" fill="#ffd68a" opacity=".65"/>
+  <path d="M520 620 L514 750 H526 Z" fill="#ffd68a" opacity=".6"/>
+  <path d="M674 620 L668 750 H680 Z" fill="#9fe2d4" opacity=".55"/>
+  <path d="M455 620 L448 750 H462 Z" fill="#ffd68a" opacity=".45"/>
+</g>
+
+<!-- animated surface ripples -->
+<g class="ripples-a" fill="none" stroke="#c9e4f4" stroke-width="1.3" opacity=".28">
+  <path d="M18 634 q12 -2 24 0 t24 0 M158 640 q14 -2 28 0 t28 0 M318 632 q12 -2 24 0 t24 0
+           M470 638 q14 -2 28 0 t28 0 M610 630 q12 -2 24 0 t24 0 M690 644 q10 -2 20 0 t20 0"/>
+  <path d="M60 662 q16 -3 32 0 t32 0 M220 668 q14 -2 28 0 t28 0 M380 660 q16 -3 32 0 t32 0
+           M540 666 q14 -2 28 0 t28 0 M650 674 q16 -3 32 0 t32 0"/>
+  <path d="M12 700 q18 -3 36 0 t36 0 M170 710 q14 -2 28 0 t28 0 M330 694 q18 -3 36 0 t36 0
+           M500 704 q14 -2 28 0 t28 0 M620 714 q18 -3 36 0 t36 0"/>
+  <path d="M90 738 q16 -3 32 0 t32 0 M270 736 q14 -2 28 0 t28 0 M450 736 q16 -3 32 0 t32 0
+           M630 740 q14 -2 28 0 t28 0"/>
+</g>
+<g class="ripples-b" fill="none" stroke="#e7f4fb" stroke-width=".9" opacity=".2">
+  <path d="M0 626 q10 -2 20 0 t20 0 M120 628 q10 -2 20 0 t20 0 M250 626 q10 -2 20 0 t20 0
+           M400 628 q10 -2 20 0 t20 0 M560 626 q10 -2 20 0 t20 0 M700 630 q10 -2 20 0 t20 0"/>
+  <path d="M40 648 q12 -2 24 0 t24 0 M200 652 q12 -2 24 0 t24 0 M360 648 q12 -2 24 0 t24 0
+           M520 652 q12 -2 24 0 t24 0 M680 656 q12 -2 24 0 t24 0"/>
+  <path d="M0 680 q14 -2 28 0 t28 0 M140 686 q12 -2 24 0 t24 0 M300 680 q14 -2 28 0 t28 0
+           M460 686 q12 -2 24 0 t24 0 M600 690 q14 -2 28 0 t28 0"/>
+  <path d="M30 722 q14 -2 28 0 t28 0 M210 726 q12 -2 24 0 t24 0 M390 720 q14 -2 28 0 t28 0
+           M570 726 q12 -2 24 0 t24 0"/>
+</g>
+
+<!-- small distance boat -->
+<g opacity=".85">
+  <path d="M126 610 Q142 616 160 610 L157 616 Q142 620 129 616 Z" fill="#edf0ec"/>
+  <path d="M136 605 H151 L153 611 H134 Z" fill="#f6f6f2"/>
+  <path d="M138 607 H143 V610 H138 Z M146 607 H150 V610 H146 Z" fill="#6d8ea4"/>
+</g>
+
+<!-- tour boat -->
+<g class="boat-far">
+  <path d="M10 606 Q44 617 88 606 L84 617 Q48 625 14 617 Z" fill="#edf1ec"/>
+  <path d="M14 613 Q48 621 84 613 L83 618 Q48 624 15 618 Z" fill="#bf4b4b"/>
+  <path d="M34 598 H70 L72 607 H32 Z" fill="#f5f6f1"/>
+  <path d="M37 600 H45 V605 H37 Z M49 600 H57 V605 H49 Z M61 600 H68 V605 H61 Z" fill="#5c8198"/>
+  <path d="M44 598 V594 H60 V598" stroke="#f5f6f1" stroke-width="1.5" fill="none"/>
+  <path d="M8 619 q10 2 20 0 M80 620 q10 2 18 0" stroke="#d8ecf5" stroke-width="1.2" fill="none" opacity=".5"/>
+</g>
+
+<!-- tugboat -->
+<g class="boat-near">
+  <path d="M578 628 Q636 642 700 628 L691 647 Q636 656 586 644 Z" fill="#223f5e"/>
+  <path d="M582 633 Q636 645 696 633 L693 639 Q636 650 585 639 Z" fill="#d4514c"/>
+  <path d="M618 612 H660 L666 630 H614 Z" fill="#e8ece8"/>
+  <path d="M622 616 H632 V625 H622 Z M636 616 H646 V625 H636 Z M650 616 H658 V625 H650 Z" fill="#4b7390"/>
+  <path d="M660 612 V603 H674 V628" stroke="#e8ece8" stroke-width="3" fill="none"/>
+  <path d="M663 605 H672" stroke="#c94d4d" stroke-width="2"/>
+  <circle cx="626" cy="639" r="2.6" fill="#f6d479"/>
+  <circle cx="676" cy="641" r="2.6" fill="#f6d479"/>
+  <path d="M704 640 q14 2 26 0 M706 647 q18 3 30 0" stroke="#d8ecf5" stroke-width="1.2" fill="none" opacity=".5"/>
+  <path d="M574 645 q-12 3 -22 0 M580 651 q-14 3 -24 0" stroke="#d8ecf5" stroke-width="1" fill="none" opacity=".4"/>
+</g>
+
+
+</svg>
+</body>
+</html>
