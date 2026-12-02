@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shanghai Lujiazui · Day &amp; Night (spec_01)</title>
+<style>
+  /* Master day/night cycle: 40s. Phases: day 0-20%, dusk 20-32%, night 32-68%, dawn 70-80%, day 80-100%. */
+  html,body{margin:0;height:100%;background:#04060c}
+  body{display:grid;place-items:center}
+  svg{width:min(100vw,100vh);height:min(100vw,100vh);display:block}
+  .skyDay  {animation:aDay   40s linear infinite}
+  .skyDusk {animation:aDusk  40s linear infinite}
+  .skyNight,.nightOnly{animation:aNight 40s linear infinite}
+  .dayOnly {animation:aDay   40s linear infinite}
+  .win,.nightGlow{animation:aWin 40s linear infinite}
+  #tintCity{animation:aTint  40s linear infinite}
+  #tintWater{animation:aTintW 40s linear infinite}
+  #clouds  {animation:aCloud 40s linear infinite}
+  #moonOrbit{animation:aMoon 40s linear infinite}
+  @keyframes aDay  {0%,18%{opacity:1}28%,72%{opacity:0}82%,100%{opacity:1}}
+  @keyframes aDusk {0%,16%{opacity:0}25%{opacity:.9}34%,66%{opacity:0}75%{opacity:.9}84%,100%{opacity:0}}
+  @keyframes aNight{0%,20%{opacity:0}32%,68%{opacity:1}80%,100%{opacity:0}}
+  @keyframes aTint {0%,20%{opacity:0}32%,68%{opacity:.8}80%,100%{opacity:0}}
+  @keyframes aTintW{0%,20%{opacity:0}32%,68%{opacity:.85}80%,100%{opacity:0}}
+  @keyframes aWin  {0%,24%{opacity:0}34%,66%{opacity:1}76%,100%{opacity:0}}
+  @keyframes aCloud{0%,18%{opacity:.9;filter:brightness(1)}30%,68%{opacity:.22;filter:brightness(.4)}80%,100%{opacity:.9;filter:brightness(1)}}
+  @keyframes aMoon {0%,26%{opacity:0}32%,62%{opacity:1}72%,100%{opacity:0}}
+  .tw,.tw2,.tw3{transform-box:fill-box;transform-origin:center}
+  #stars circle{animation:twk 3s ease-in-out infinite alternate}
+  #stars .tw2{animation-delay:-1.1s;animation-duration:4.2s}
+  #stars .tw3{animation-delay:-2.3s;animation-duration:5.5s}
+  @keyframes twk{from{opacity:.2}to{opacity:1}}
+  .cloudDrift{animation:drift 110s linear infinite}
+  .cloudDriftSlow{animation:drift 165s linear infinite}
+  @keyframes drift{from{transform:translateX(0)}to{transform:translateX(1240px)}}
+  .shim1{animation:shimA 8s  ease-in-out infinite alternate}
+  .shim2{animation:shimB 11s ease-in-out infinite alternate}
+  @keyframes shimA{from{transform:translateX(0)}to{transform:translateX(-32px)}}
+  @keyframes shimB{from{transform:translateX(0)}to{transform:translateX(26px)}}
+  .bob{animation:bob 6s ease-in-out infinite alternate}
+  @keyframes bob{from{transform:translate(0,0)}to{transform:translate(-10px,1.5px)}}
+  .beacon{animation:blink 1.8s steps(2,jump-none) infinite}
+  @keyframes blink{0%,55%{opacity:1}56%,100%{opacity:.08}}
+  .ferry{animation:ferry 95s linear infinite}
+  @keyframes ferry{from{transform:translateX(0)}to{transform:translateX(1160px)}}
+  .wake{stroke-dasharray:14 10;animation:wake 1.1s linear infinite}
+  @keyframes wake{to{stroke-dashoffset:-24}}
+  .glit{animation:glit 2.2s ease-in-out infinite alternate}
+  .glit2{animation:glit 3.1s ease-in-out infinite alternate;animation-delay:-1s}
+  @keyframes glit{from{opacity:.15}to{opacity:.8}}
+</style>
+</head>
+<body>
+<svg viewBox="0 0 720 720" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="Shanghai Lujiazui skyline animated day and night cycle">
+<defs>
+  <linearGradient id="gSkyDay" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#1a6fe0"/><stop offset=".45" stop-color="#3d92ec"/>
+    <stop offset=".8" stop-color="#9cc9f2"/><stop offset="1" stop-color="#dcedf9"/>
+  </linearGradient>
+  <linearGradient id="gSkyDusk" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#2c4a86"/><stop offset=".35" stop-color="#7a5b90"/>
+    <stop offset=".68" stop-color="#d97a5f"/><stop offset=".9" stop-color="#f7b96b"/>
+    <stop offset="1" stop-color="#fbd9a0"/>
+  </linearGradient>
+  <linearGradient id="gSkyNight" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#04081c"/><stop offset=".5" stop-color="#0a1430"/>
+    <stop offset=".85" stop-color="#14264d"/><stop offset="1" stop-color="#1d3563"/>
+  </linearGradient>
+  <linearGradient id="gWater" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#5f8fc6"/><stop offset=".4" stop-color="#3a6db0"/><stop offset="1" stop-color="#2c568f"/>
+  </linearGradient>
+  <radialGradient id="gSun" cx=".5" cy=".5" r=".5">
+    <stop offset="0" stop-color="#fffbe6"/><stop offset=".55" stop-color="#ffd75e"/><stop offset="1" stop-color="#ffb43c"/>
+  </radialGradient>
+  <radialGradient id="gSunGlow" cx=".5" cy=".5" r=".5">
+    <stop offset="0" stop-color="#ffd75e" stop-opacity=".55"/><stop offset="1" stop-color="#ffd75e" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="gMoon" cx=".4" cy=".38" r=".75">
+    <stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#eae5cd"/><stop offset="1" stop-color="#c9c3a4"/>
+  </radialGradient>
+  <radialGradient id="gMoonGlow" cx=".5" cy=".5" r=".5">
+    <stop offset="0" stop-color="#cfe0ff" stop-opacity=".5"/><stop offset="1" stop-color="#cfe0ff" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="gPearlUp" cx=".35" cy=".3" r=".85">
+    <stop offset="0" stop-color="#e88a86"/><stop offset=".55" stop-color="#c2504f"/><stop offset="1" stop-color="#7e2f35"/>
+  </radialGradient>
+  <radialGradient id="gPearlLow" cx=".38" cy=".3" r=".85">
+    <stop offset="0" stop-color="#efe4d8"/><stop offset=".45" stop-color="#cfa294"/><stop offset="1" stop-color="#96705f"/>
+  </radialGradient>
+  <radialGradient id="gDome" cx=".38" cy=".3" r=".9">
+    <stop offset="0" stop-color="#a8d4e4"/><stop offset=".35" stop-color="#4f92ba"/>
+    <stop offset=".72" stop-color="#2a5e8c"/><stop offset="1" stop-color="#143a5f"/>
+  </radialGradient>
+  <linearGradient id="gCy" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#155089"/><stop offset=".5" stop-color="#0e3a70"/><stop offset="1" stop-color="#0a2b58"/>
+  </linearGradient>
+  <linearGradient id="gTeal" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#4a80b4"/><stop offset=".55" stop-color="#2f5e94"/><stop offset="1" stop-color="#24517e"/>
+  </linearGradient>
+  <linearGradient id="gSwfc" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#3a6b9f"/><stop offset=".5" stop-color="#1e4470"/><stop offset="1" stop-color="#12365f"/>
+  </linearGradient>
+  <linearGradient id="gST" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#7d93a8"/><stop offset=".45" stop-color="#b9c8d6"/><stop offset=".8" stop-color="#dfe8ef"/><stop offset="1" stop-color="#8fa2b4"/>
+  </linearGradient>
+  <linearGradient id="gGreen" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#3f8a52"/><stop offset="1" stop-color="#276b3c"/>
+  </linearGradient>
+  <linearGradient id="gJm" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#c4b596"/><stop offset=".5" stop-color="#d8cbb4"/><stop offset="1" stop-color="#a89877"/>
+  </linearGradient>
+  <!-- window / facade patterns -->
+  <pattern id="pLat" width="10" height="10" patternUnits="userSpaceOnUse">
+    <path d="M0,10 L10,0 M-2,2 L2,-2 M8,12 L12,8 M0,0 L10,10" stroke="#f2e3cf" stroke-width=".8" fill="none" opacity=".85"/>
+  </pattern>
+  <pattern id="pLatBand" width="11" height="11" patternUnits="userSpaceOnUse">
+    <rect width="11" height="11" fill="#b8433f"/>
+    <path d="M0,11 L11,0 M-2,2 L2,-2 M9,13 L13,9 M0,0 L11,11" stroke="#e9d3bd" stroke-width="1" fill="none"/>
+  </pattern>
+  <pattern id="pDome" width="8" height="9" patternUnits="userSpaceOnUse">
+    <path d="M0,0 V9 M0,0 H8" stroke="#ffffff" stroke-width=".8" opacity=".45" fill="none"/>
+  </pattern>
+  <pattern id="pWinGrey" width="9" height="11" patternUnits="userSpaceOnUse">
+    <rect x="1.5" y="2" width="5" height="6.5" fill="#5a6a78" opacity=".75"/>
+  </pattern>
+  <pattern id="pWinDense" width="7" height="9" patternUnits="userSpaceOnUse">
+    <rect x="1" y="1.5" width="4" height="5.5" fill="#66707a" opacity=".7"/>
+  </pattern>
+  <pattern id="pWinBrown" width="7" height="12" patternUnits="userSpaceOnUse">
+    <rect x="1.5" width="3.5" height="12" fill="#7a4a35" opacity=".85"/>
+  </pattern>
+  <pattern id="pV" width="5" height="6" patternUnits="userSpaceOnUse">
+    <path d="M0,0 V6" stroke="#ffffff" stroke-width=".8" opacity=".18" fill="none"/>
+  </pattern>
+  <pattern id="pJmV" width="6" height="14" patternUnits="userSpaceOnUse">
+    <path d="M0,0 V14" stroke="#6b5c42" stroke-width=".9" opacity=".55" fill="none"/>
+  </pattern>
+  <pattern id="pSt" width="60" height="5" patternUnits="userSpaceOnUse">
+    <path d="M0,0 H60" stroke="#4a647e" stroke-width="1" opacity=".6" fill="none"/>
+  </pattern>
+  <pattern id="pGreenBand" width="10" height="9" patternUnits="userSpaceOnUse">
+    <rect width="10" height="3.5" fill="#1f5a30" opacity=".8"/>
+    <path d="M0,0 V9" stroke="#bfe6c4" stroke-width=".7" opacity=".35" fill="none"/>
+  </pattern>
+  <!-- night lit-window patterns -->
+  <pattern id="pWinLit" width="12" height="16" patternUnits="userSpaceOnUse">
+    <rect x="2" y="3" width="4" height="3.2" fill="#ffd98a" opacity=".9"/>
+    <rect x="8" y="10" width="2.5" height="3" fill="#fff3c8" opacity=".75"/>
+  </pattern>
+  <pattern id="pWinLitSparse" width="16" height="20" patternUnits="userSpaceOnUse">
+    <rect x="3" y="4" width="3" height="4" fill="#ffd98a" opacity=".85"/>
+    <rect x="10" y="13" width="2.5" height="3.5" fill="#ffe9b0" opacity=".7"/>
+  </pattern>
+  <pattern id="pWinLitBlue" width="12" height="16" patternUnits="userSpaceOnUse">
+    <rect x="2" y="3" width="4" height="3" fill="#bfe0ff" opacity=".85"/>
+    <rect x="8" y="10" width="2.5" height="3" fill="#8fc0f0" opacity=".7"/>
+  </pattern>
+  <radialGradient id="gDomeLit" cx=".5" cy=".55" r=".65">
+    <stop offset="0" stop-color="#3fe0cf" stop-opacity=".6"/><stop offset="1" stop-color="#3fe0cf" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="gPearlLit" cx=".5" cy=".5" r=".5">
+    <stop offset="0" stop-color="#ff5f95" stop-opacity=".85"/><stop offset="1" stop-color="#ff5f95" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="stPink" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#ff7d9e" stop-opacity=".55"/><stop offset="1" stop-color="#ff7d9e" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="stWarm" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#ffd08a" stop-opacity=".5"/><stop offset="1" stop-color="#ffd08a" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="stWhite" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#cfe4ff" stop-opacity=".5"/><stop offset="1" stop-color="#cfe4ff" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="stGreen" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#5fd08a" stop-opacity=".4"/><stop offset="1" stop-color="#5fd08a" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="stTeal" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#4fd0c8" stop-opacity=".45"/><stop offset="1" stop-color="#4fd0c8" stop-opacity="0"/>
+  </linearGradient>
+  <pattern id="pBand" width="6" height="7" patternUnits="userSpaceOnUse">
+    <path d="M0,0 H6 M0,0 V7" stroke="#ffffff" stroke-width=".7" opacity=".28" fill="none"/>
+  </pattern>
+  <pattern id="pArch" width="22" height="48" patternUnits="userSpaceOnUse">
+    <path d="M2,48 V13 a9,9 0 0 1 18,0 V48 Z" fill="#41606e"/>
+    <path d="M4,48 V14 a7,7 0 0 1 14,0 V48 Z" fill="#54798c" opacity=".7"/>
+  </pattern>
+  <filter id="fSoft" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3"/></filter>
+  <filter id="fGlow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="7"/></filter>
+  <clipPath id="cDomeR"><circle cx="416" cy="490" r="46"/></clipPath>
+  <clipPath id="cLS"><circle cx="118" cy="432" r="47"/></clipPath>
+  <clipPath id="cUS"><circle cx="107" cy="138" r="30"/></clipPath>
+</defs>
+
+<!-- ============ SKY ============ -->
+<rect width="720" height="720" fill="url(#gSkyDay)" class="skyDay"/>
+<rect width="720" height="720" fill="url(#gSkyDusk)" class="skyDusk"/>
+<rect width="720" height="720" fill="url(#gSkyNight)" class="skyNight"/>
+<g id="stars" class="nightOnly" fill="#e8f0ff">
+  <circle class="tw"  cx="40"  cy="40"  r="1.1"/><circle class="tw2" cx="95"  cy="90"  r="0.8"/>
+  <circle class="tw3" cx="150" cy="35"  r="1.3"/><circle class="tw"  cx="205" cy="120" r="0.7"/>
+  <circle class="tw2" cx="250" cy="60"  r="1"/>  <circle class="tw3" cx="310" cy="30"  r="0.9"/>
+  <circle class="tw"  cx="360" cy="100" r="1.2"/><circle class="tw2" cx="400" cy="55"  r="0.7"/>
+  <circle class="tw3" cx="450" cy="25"  r="1.1"/><circle class="tw"  cx="500" cy="85"  r="0.9"/>
+  <circle class="tw2" cx="545" cy="40"  r="1.3"/><circle class="tw3" cx="590" cy="120" r="0.8"/>
+  <circle class="tw"  cx="640" cy="70"  r="1"/>  <circle class="tw2" cx="688" cy="130" r="0.9"/>
+  <circle class="tw3" cx="30"  cy="170" r="0.8"/><circle class="tw"  cx="120" cy="200" r="1.1"/>
+  <circle class="tw2" cx="225" cy="175" r="0.7"/><circle class="tw3" cx="330" cy="215" r="1"/>
+  <circle class="tw"  cx="430" cy="165" r="0.8"/><circle class="tw2" cx="520" cy="200" r="1.2"/>
+  <circle class="tw3" cx="610" cy="185" r="0.7"/><circle class="tw"  cx="690" cy="240" r="1"/>
+  <circle class="tw2" cx="60"  cy="270" r="0.9"/><circle class="tw3" cx="170" cy="300" r="1.1"/>
+  <circle class="tw"  cx="280" cy="265" r="0.7"/><circle class="tw2" cx="390" cy="300" r="0.9"/>
+  <circle class="tw3" cx="480" cy="260" r="1.2"/><circle class="tw"  cx="560" cy="310" r="0.7"/>
+  <circle class="tw2" cx="655" cy="330" r="1"/><circle class="tw3" cx="100" cy="350" r="0.8"/>
+  <circle class="tw"  cx="240" cy="345" r="1"/><circle class="tw2" cx="350" cy="365" r="0.7"/>
+  <circle class="tw3" cx="455" cy="350" r="0.9"/>
+</g>
+<!-- sun: rises left, sets right during day phase -->
+<g id="sunOrbit">
+  <circle r="46" fill="url(#gSunGlow)"/><circle r="22" fill="url(#gSun)"/>
+  <animateMotion dur="40s" repeatCount="indefinite" calcMode="linear"
+    path="M -40 640 Q 360 -160 760 640" keyPoints="0;0.07;1;1" keyTimes="0;0.04;0.26;1"/>
+</g>
+<!-- moon: rises after dusk, sets at dawn -->
+<g id="moonOrbit">
+  <circle r="34" fill="url(#gMoonGlow)"/>
+  <circle r="14" fill="url(#gMoon)"/>
+  <circle cx="-4" cy="-3" r="3"   fill="#cfc9ad" opacity=".55"/>
+  <circle cx="3"  cy="4"  r="2"   fill="#cfc9ad" opacity=".5"/>
+  <circle cx="5"  cy="-5" r="1.4" fill="#cfc9ad" opacity=".5"/>
+  <animateMotion dur="40s" repeatCount="indefinite" calcMode="linear"
+    path="M 40 660 Q 330 -140 790 660" keyPoints="1;1;0;1" keyTimes="0;0.28;0.281;1"/>
+</g>
+<!-- clouds -->
+<g id="clouds" fill="#ffffff" filter="url(#fSoft)">
+  <g class="cloudDrift"><g transform="translate(-420,0)">
+    <ellipse cx="260" cy="92" rx="42" ry="12"/><ellipse cx="294" cy="85" rx="28" ry="10"/><ellipse cx="230" cy="87" rx="24" ry="9"/>
+  </g></g>
+  <g class="cloudDrift" style="animation-duration:95s"><g transform="translate(-420,0)">
+    <ellipse cx="320" cy="158" rx="36" ry="10"/><ellipse cx="350" cy="152" rx="22" ry="8"/>
+  </g></g>
+  <g class="cloudDriftSlow"><g transform="translate(-420,0)">
+    <ellipse cx="300" cy="62" rx="30" ry="8"/><ellipse cx="325" cy="57" rx="18" ry="7"/>
+  </g></g>
+</g>
+<!-- birds (day) -->
+<g class="dayOnly" stroke="#16324f" stroke-width="1.6" fill="none" opacity=".7">
+  <path d="M150,100 q4,-5 8,0 q4,-5 8,0"/><path d="M186,118 q3,-4 6,0 q3,-4 6,0"/><path d="M214,94 q3,-4 6,0 q3,-4 6,0"/>
+</g>
+
+<!-- ============ CITY (isolated so night tint multiplies on buildings only) ============ -->
+<g id="city" style="isolation:isolate">
+  <!-- far left slabs -->
+  <rect id="bFarL" x="-6" y="455" width="26" height="123" fill="#c9c4b8"/>
+  <rect id="bLeft1" x="-4" y="470" width="78" height="108" fill="#d8d4c8"/><use href="#bLeft1" fill="url(#pWinGrey)"/>
+  <rect id="bLeft2" x="44" y="428" width="54" height="150" fill="url(#gTeal)"/><use href="#bLeft2" fill="url(#pBand)"/>
+  <rect x="42" y="424" width="58" height="6" fill="#d8d4c8"/>
+  <!-- Convention Center: left dome + hall + right dome -->
+  <polygon points="132,472 196,576 178,576 126,476" fill="#d9cdb8" stroke="#a08e72" stroke-width=".6"/><!-- Pearl right leg, behind dome -->
+  <circle id="bDomeL" cx="152" cy="486" r="44" fill="url(#gDome)"/><use href="#bDomeL" fill="url(#pDome)"/>
+  <rect x="108" y="516" width="88" height="58" fill="#d9d2c0"/><rect x="110" y="522" width="84" height="12" fill="url(#pWinDense)"/>
+  <rect id="bConv" x="186" y="466" width="208" height="108" fill="#cdb994"/>
+  <rect x="184" y="466" width="212" height="5" fill="#e2d3b2"/>
+  <rect x="192" y="474" width="196" height="46" fill="url(#pArch)"/>
+  <rect x="190" y="526" width="200" height="42" fill="#bfae90"/><rect x="190" y="526" width="200" height="42" fill="url(#pWinDense)"/>
+  <g fill="#e8e2d2"><!-- cupolas -->
+    <rect x="291" y="452" width="10" height="14"/><polygon points="289,452 303,452 296,441" fill="#2e7d8a"/><rect x="295.4" y="433" width="1.2" height="8"/>
+    <rect x="311" y="449" width="10" height="14"/><polygon points="309,449 323,449 316,438" fill="#2e7d8a"/><rect x="315.4" y="430" width="1.2" height="8"/>
+  </g>
+  <line x1="341" y1="400" x2="341" y2="470" stroke="#9aa2ad" stroke-width="2"/>
+  <line x1="337" y1="412" x2="345" y2="412" stroke="#9aa2ad" stroke-width="1"/><line x1="337" y1="426" x2="345" y2="426" stroke="#9aa2ad" stroke-width="1"/>
+  <circle cx="341" cy="397" r="1.8" fill="#d0483c"/>
+  <circle id="bDomeR" cx="416" cy="490" r="46" fill="url(#gDome)"/>
+  <g clip-path="url(#cDomeR)">
+    <ellipse cx="438" cy="462" rx="22" ry="15" fill="#e0783c" opacity=".9"/>
+    <ellipse cx="404" cy="508" rx="24" ry="14" fill="#4fae62" opacity=".85"/>
+    <ellipse cx="392" cy="470" rx="14" ry="10" fill="#d8c84a" opacity=".8"/>
+    <ellipse cx="430" cy="514" rx="15" ry="10" fill="#5a8fd0" opacity=".8"/>
+    <ellipse cx="418" cy="488" rx="17" ry="12" fill="#b8523a" opacity=".75"/>
+    <ellipse cx="446" cy="492" rx="12" ry="10" fill="#3f9d68" opacity=".8"/>
+  </g>
+  <use href="#bDomeR" fill="url(#pDome)"/>
+  <rect x="368" y="522" width="96" height="52" fill="#ddd6c4"/><rect x="371" y="528" width="90" height="13" fill="url(#pWinDense)"/>
+  <!-- cylindrical glass tower + cream sail -->
+  <polygon points="266,404 292,472 266,472" fill="#d9c9a8"/>
+  <path d="M268,418 L284,446 M268,432 L280,454" stroke="#b7a67f" stroke-width="1"/>
+  <path id="bCy" d="M216,326 C216,317 266,317 266,326 L262,472 L220,472 Z" fill="url(#gCy)"/>
+  <use href="#bCy" fill="url(#pV)"/>
+  <path d="M218,322 Q241,312 264,322" stroke="#cc2f2f" stroke-width="3" fill="none" opacity=".9"/>
+  <rect x="222" y="332" width="5" height="138" fill="#7fb0dd" opacity=".45"/>
+  <rect x="328" y="452" width="28" height="26" fill="#2f5e94"/>
+  <!-- teal tower left of Jin Mao -->
+  <polygon id="bTeal" points="404,250 446,242 452,472 408,472" fill="url(#gTeal)"/><use href="#bTeal" fill="url(#pBand)"/>
+  <!-- SWFC with trapezoid aperture -->
+  <path id="bSWFC" fill-rule="evenodd" d="M466,170 L514,170 L524,472 L456,472 Z M477,177 L505,177 L499,207 L482,207 Z" fill="url(#gSwfc)"/>
+  <use href="#bSWFC" fill="url(#pV)"/>
+  <polygon points="466,170 472,170 464,472 456,472" fill="#7fb0dd" opacity=".25"/>
+  <!-- bright glass tower right of SWFC -->
+  <polygon id="bBright" points="486,238 540,232 548,472 492,472" fill="#a9c6df"/><use href="#bBright" fill="url(#pV)"/>
+  <polygon points="492,300 544,250 546,272 494,326" fill="#ffffff" opacity=".35"/>
+  <polygon points="496,400 546,350 547,364 497,416" fill="#ffffff" opacity=".22"/>
+  <!-- Jin Mao (in front of SWFC) -->
+  <g id="bJm" fill="url(#gJm)">
+    <rect x="460.6" y="204" width="1.8" height="20"/><rect x="455" y="222" width="13" height="10"/>
+    <rect x="452" y="232" width="19" height="10"/><rect x="450" y="242" width="23" height="12"/>
+    <rect x="447" y="254" width="29" height="14"/><rect x="449" y="268" width="26" height="304"/>
+    <rect x="445" y="282" width="34" height="8" opacity=".9"/><rect x="443" y="330" width="38" height="8" opacity=".9"/>
+  </g>
+  <use href="#bJm" fill="url(#pJmV)"/>
+  <!-- golden-crown terracotta tower -->
+  <rect id="bTow" x="449" y="350" width="16" height="222" fill="#8f4a33"/><use href="#bTow" fill="url(#pJmV)"/>
+  <polygon points="444,344 470,344 463,335 451,335" fill="#d4af37"/>
+  <rect x="452" y="328" width="10" height="7" fill="#b8912f"/>
+  <!-- white grid building -->
+  <rect id="bWhite" x="552" y="408" width="48" height="164" fill="#efe9dc"/><use href="#bWhite" fill="url(#pWinBrown)"/>
+  <rect x="553" y="232" width="22" height="60" fill="#f3e8c0"/>
+  <!-- Shanghai Tower -->
+  <path id="bST" d="M630,52 C636,26 660,26 666,52 L672,180 L690,560 L612,560 L624,180 Z" fill="url(#gST)"/>
+  <use href="#bST" fill="url(#pSt)"/>
+  <polygon points="660,60 666,52 690,558 678,558" fill="#ffffff" opacity=".28"/>
+  <polygon points="650,52 664,52 646,300 636,298" fill="#5d7490" opacity=".5"/>
+  <polygon points="636,300 646,300 632,480 622,476" fill="#5d7490" opacity=".45"/>
+  <polygon points="666,120 672,180 668,182 661,124" fill="#ffffff" opacity=".5"/>
+  <polygon points="672,240 678,242 674,246 668,244" fill="#ffffff" opacity=".4"/>
+  <!-- green glass tower right -->
+  <rect id="bGreenR" x="648" y="352" width="72" height="220" fill="url(#gGreen)"/><use href="#bGreenR" fill="url(#pGreenBand)"/>
+  <rect x="648" y="352" width="72" height="5" fill="#7fd08f" opacity=".6"/>
+  <!-- ORIENTAL PEARL -->
+  <g id="pearlLegs">
+    <polygon points="100,470 35,578 52,578 108,478" fill="#d9cdb8" stroke="#a08e72" stroke-width=".6"/>
+    <polygon points="112,478 103,580 120,580 124,478" fill="#cfc2ac" stroke="#a08e72" stroke-width=".6"/>
+    <circle cx="76" cy="518" r="6" fill="#cfc6b6"/><circle cx="58" cy="544" r="7.5" fill="#cfc6b6"/>
+  </g>
+  <circle id="pearlLS" cx="118" cy="432" r="47" fill="url(#gPearlLow)"/>
+  <g clip-path="url(#cLS)">
+    <rect x="71" y="412" width="94" height="36" fill="url(#pLatBand)"/>
+    <line x1="74" y1="404" x2="162" y2="404" stroke="#6b5a4a" stroke-width="2.4" stroke-dasharray="2.5 4" opacity=".6"/>
+    <line x1="74" y1="456" x2="162" y2="456" stroke="#6b5a4a" stroke-width="2.4" stroke-dasharray="2.5 4" opacity=".6"/>
+  </g>
+  <path d="M84,408 A47,47 0 0 1 152,408 L148,402 Q118,388 88,402 Z" fill="#cfc6b6" opacity=".8"/>
+  <polygon points="100,472 136,472 122,492 112,492" fill="#b7ab96"/>
+  <g id="pearlCol" fill="#d9cdb8">
+    <rect x="101" y="166" width="4" height="236"/><rect x="110" y="166" width="4" height="236"/>
+    <rect x="105" y="166" width="3" height="236" fill="#b7a88e"/>
+    <g><ellipse cx="107" cy="222" rx="8" ry="3"/><rect x="100" y="224" width="14" height="2" fill="#b8433f"/>
+       <ellipse cx="107" cy="248" rx="8" ry="3"/><rect x="100" y="250" width="14" height="2" fill="#b8433f"/>
+       <ellipse cx="107" cy="274" rx="8" ry="3"/><rect x="100" y="276" width="14" height="2" fill="#b8433f"/>
+       <ellipse cx="107" cy="300" rx="8" ry="3"/><rect x="100" y="302" width="14" height="2" fill="#b8433f"/>
+       <ellipse cx="107" cy="326" rx="8" ry="3"/><rect x="100" y="328" width="14" height="2" fill="#b8433f"/></g>
+  </g>
+  <circle cx="107" cy="358" r="5" fill="#ff9a3c"/>
+  <rect x="106.5" y="8" width="3" height="104" fill="#c9c2b4"/>
+  <circle cx="108" cy="8" r="3" fill="#b8433f"/>
+  <circle cx="107" cy="58" r="7" fill="url(#gPearlUp)"/>
+  <circle cx="107" cy="95" r="4" fill="#d8d2c4"/>
+  <circle id="pearlUS" cx="107" cy="138" r="30" fill="url(#gPearlUp)"/>
+  <use href="#pearlUS" fill="url(#pLat)"/>
+  <path d="M79,146 A30,30 0 0 0 135,146 L135,151 Q107,159 79,151 Z" fill="#cfc6b6" opacity=".9"/>
+  <!-- embankment + trees -->
+  <rect x="0" y="582" width="720" height="12" fill="#cfd3d6"/>
+  <rect x="415" y="576" width="150" height="18" fill="#e8e4da"/>
+  <rect x="0" y="591" width="720" height="3" fill="#2a4a70" opacity=".5"/>
+  <g>
+    <rect x="55" y="562" width="345" height="22" fill="#2f5527"/>
+    <g fill="#3f6b33">
+      <ellipse cx="72" cy="562" rx="20" ry="14"/><ellipse cx="104" cy="558" rx="20" ry="13"/><ellipse cx="136" cy="563" rx="21" ry="14"/>
+      <ellipse cx="170" cy="557" rx="20" ry="15"/><ellipse cx="204" cy="562" rx="22" ry="14"/><ellipse cx="238" cy="558" rx="20" ry="15"/>
+      <ellipse cx="272" cy="563" rx="21" ry="14"/><ellipse cx="306" cy="559" rx="20" ry="14"/><ellipse cx="340" cy="564" rx="20" ry="13"/>
+      <ellipse cx="374" cy="562" rx="19" ry="13"/>
+    </g>
+  </g>
+  <g>
+    <rect x="468" y="562" width="168" height="18" fill="#7c2a17"/>
+    <g fill="#a5351f">
+      <ellipse cx="478" cy="560" rx="15" ry="14"/><ellipse cx="502" cy="556" rx="16" ry="15" fill="#c2521f"/>
+      <ellipse cx="526" cy="560" rx="15" ry="14"/><ellipse cx="550" cy="555" rx="16" ry="15" fill="#c2521f"/>
+      <ellipse cx="574" cy="560" rx="15" ry="14"/><ellipse cx="598" cy="556" rx="16" ry="14" fill="#c2521f"/>
+      <ellipse cx="622" cy="561" rx="14" ry="13"/>
+    </g>
+  </g>
+  <!-- moored vessels (in city so night tint darkens them) -->
+  <g class="bob">
+    <rect x="62" y="583" width="170" height="8" fill="#8a2f24"/><rect x="62" y="581" width="170" height="2.5" fill="#c0503c"/>
+    <rect x="176" y="575" width="12" height="7" fill="#e8e4da"/>
+  </g>
+  <g>
+    <polygon points="0,576 52,576 46,592 0,592" fill="#f2f0ea"/>
+    <rect x="0" y="583" width="49" height="1.6" fill="#2f5e94"/>
+    <rect x="4" y="566" width="34" height="10" fill="#ffffff"/><rect x="10" y="559" width="20" height="7" fill="#e8e6de"/>
+    <rect x="22" y="552" width="5" height="7" fill="#d0483c"/>
+  </g>
+  <!-- night darkening over buildings only -->
+  <rect id="tintCity" width="720" height="720" fill="#131f3d" style="mix-blend-mode:multiply" opacity="0"/>
+</g>
+
+<!-- ============ NIGHT LIGHTS (on top of night tint) ============ -->
+<g id="nightLights" class="win">
+  <!-- lit windows -->
+  <rect x="-4" y="470" width="78" height="108" fill="url(#pWinLitSparse)"/>
+  <rect x="44" y="428" width="54" height="150" fill="url(#pWinLit)"/>
+  <path d="M216,326 C216,317 266,317 266,326 L262,472 L220,472 Z" fill="url(#pWinLitBlue)" opacity=".8"/>
+  <rect x="192" y="474" width="196" height="46" fill="#ffcf87" opacity=".3"/>
+  <rect x="190" y="526" width="200" height="42" fill="url(#pWinLitSparse)"/>
+  <polygon points="404,250 446,242 452,472 408,472" fill="url(#pWinLit)" opacity=".75"/>
+  <rect x="452" y="232" width="19" height="34" fill="url(#pWinLitSparse)"/>
+  <rect x="449" y="268" width="26" height="304" fill="url(#pWinLitSparse)"/>
+  <path fill-rule="evenodd" d="M466,170 L514,170 L524,472 L456,472 Z M477,177 L505,177 L499,207 L482,207 Z" fill="url(#pWinLitBlue)" opacity=".7"/>
+  <polygon points="486,238 540,232 548,472 492,472" fill="url(#pWinLit)" opacity=".5"/>
+  <rect x="449" y="350" width="16" height="222" fill="url(#pWinLitSparse)"/>
+  <rect x="552" y="408" width="48" height="164" fill="url(#pWinLitSparse)" opacity=".6"/>
+  <path d="M630,52 C636,26 660,26 666,52 L672,180 L690,560 L612,560 L624,180 Z" fill="url(#pWinLitSparse)" opacity=".55"/>
+  <rect x="648" y="352" width="72" height="220" fill="url(#pWinLitSparse)" opacity=".4"/>
+  <!-- dome inner light -->
+  <circle cx="152" cy="490" r="42" fill="url(#gDomeLit)" filter="url(#fSoft)" opacity=".7"/>
+  <circle cx="416" cy="494" r="44" fill="url(#gDomeLit)" filter="url(#fSoft)" opacity=".7"/>
+  <!-- Pearl glow + beacons -->
+  <circle cx="107" cy="138" r="38" fill="url(#gPearlLit)" filter="url(#fGlow)" opacity=".65"/>
+  <circle cx="118" cy="432" r="54" fill="url(#gPearlLit)" filter="url(#fGlow)" opacity=".6"/>
+  <circle cx="107" cy="138" r="30" fill="#ff4f8b" opacity=".25"/>
+  <circle cx="118" cy="432" r="47" fill="#ff6b8f" opacity=".18"/>
+  <circle cx="107" cy="358" r="8" fill="#ffb04c" filter="url(#fSoft)" opacity=".8"/>
+  <circle class="beacon" cx="108" cy="6" r="2.4" fill="#ff3b30"/>
+  <circle class="beacon" cx="461.5" cy="203" r="1.8" fill="#ff3b30"/>
+  <circle class="beacon" cx="648" cy="27" r="1.8" fill="#ff3b30"/>
+  <!-- golden crown uplight -->
+  <ellipse cx="457" cy="341" rx="16" ry="6" fill="#ffd75e" opacity=".5" filter="url(#fSoft)"/>
+  <!-- embankment lamps -->
+  <g class="beacon" fill="#ffd98a" opacity=".9">
+    <circle cx="20" cy="580" r="1.3"/><circle cx="44" cy="580" r="1.3"/><circle cx="250" cy="580" r="1.3"/>
+    <circle cx="274" cy="580" r="1.3"/><circle cx="298" cy="580" r="1.3"/><circle cx="428" cy="578" r="1.3"/>
+    <circle cx="452" cy="578" r="1.3"/><circle cx="476" cy="578" r="1.3"/><circle cx="500" cy="578" r="1.3"/>
+    <circle cx="660" cy="580" r="1.3"/><circle cx="684" cy="580" r="1.3"/><circle cx="708" cy="580" r="1.3"/>
+  </g>
+</g>
+
+<!-- ============ WATER ============ -->
+<g id="water" style="isolation:isolate">
+  <rect x="0" y="592" width="720" height="128" fill="url(#gWater)"/>
+  <ellipse cx="115" cy="620" rx="40" ry="13" fill="#d89a8a" opacity=".22" filter="url(#fSoft)"/>
+  <g class="shim1" stroke="#dfeef8" stroke-width="1.4" opacity=".3" stroke-linecap="round">
+    <path d="M20,606 h18 M70,602 h10 M140,612 h16 M230,604 h12 M320,610 h18 M420,602 h10 M520,612 h14 M610,604 h12 M670,616 h16
+             M60,640 h14 M180,646 h18 M300,638 h10 M450,648 h16 M580,640 h12 M660,650 h10
+             M30,678 h12 M150,686 h16 M280,676 h10 M400,688 h14 M540,680 h12 M650,690 h14"/>
+  </g>
+  <g class="shim2" stroke="#173a63" stroke-width="1.6" opacity=".28" stroke-linecap="round">
+    <path d="M45,616 h14 M120,620 h12 M210,614 h16 M350,620 h12 M470,616 h14 M560,622 h10 M640,614 h12
+             M100,658 h12 M240,662 h14 M380,656 h10 M500,664 h12 M620,658 h14
+             M70,700 h16 M200,706 h12 M340,698 h14 M480,706 h12 M600,700 h16"/>
+  </g>
+  <rect id="tintWater" x="0" y="592" width="720" height="128" fill="#0a1630" style="mix-blend-mode:multiply" opacity="0"/>
+  <!-- night city reflections on water -->
+  <g class="win" filter="url(#fSoft)">
+    <rect x="92" y="594" width="50" height="48" fill="url(#stPink)"/>
+    <rect x="150" y="594" width="240" height="32" fill="url(#stWarm)"/>
+    <rect x="396" y="594" width="56" height="38" fill="url(#stTeal)"/>
+    <rect x="448" y="594" width="82" height="46" fill="url(#stWhite)"/>
+    <rect x="606" y="594" width="86" height="52" fill="url(#stWhite)"/>
+    <rect x="652" y="594" width="68" height="40" fill="url(#stGreen)"/>
+    <rect x="216" y="594" width="50" height="34" fill="url(#stPink)" opacity=".6"/>
+  </g>
+  <!-- moon glitter -->
+  <g class="nightOnly" fill="#dfeaff">
+    <ellipse class="glit"  cx="355" cy="612" rx="14" ry="1.6"/><ellipse class="glit2" cx="362" cy="628" rx="10" ry="1.5"/>
+    <ellipse class="glit2" cx="350" cy="646" rx="16" ry="1.6"/><ellipse class="glit"  cx="366" cy="664" rx="9"  ry="1.4"/>
+    <ellipse class="glit2" cx="352" cy="684" rx="13" ry="1.6"/>
+  </g>
+</g>
+<!-- ============ VESSELS ============ -->
+<!-- crossing ferry (fully off-canvas at loop seam) -->
+<g class="ferry"><g transform="translate(-150,0)">
+  <polygon points="0,598 40,598 34,608 6,608" fill="#f2f0ea"/>
+  <rect x="8" y="591" width="22" height="7" fill="#ffffff"/><rect x="14" y="586" width="8" height="5" fill="#e8e6de"/>
+</g></g>
+<!-- wake behind underway tug -->
+<g class="wake" stroke="#eef6fb" stroke-width="3" opacity=".5" fill="none" stroke-linecap="round">
+  <path d="M448,607 h92"/><path d="M470,613 h64" opacity=".7"/>
+</g>
+<!-- tug with towed barge, photo position -->
+<g class="bob">
+  <polygon points="548,602 668,602 660,620 556,620" fill="#141319"/>
+  <rect x="588" y="588" width="52" height="14" fill="#2456a8"/>
+  <rect x="588" y="586" width="52" height="3" fill="#e8e6de"/>
+  <rect x="596" y="579" width="4" height="9" fill="#141319"/><rect x="606" y="577" width="4" height="11" fill="#141319"/>
+  <g fill="#e8e6de"><circle cx="566" cy="610" r="2"/><circle cx="584" cy="610" r="2"/><circle cx="602" cy="610" r="2"/>
+    <circle cx="620" cy="610" r="2"/><circle cx="638" cy="610" r="2"/><circle cx="654" cy="610" r="2"/></g>
+  <line x1="668" y1="606" x2="686" y2="608" stroke="#2a2a30" stroke-width="1.5"/>
+  <polygon points="686,604 718,604 714,616 690,616" fill="#7a3226"/>
+  <rect x="690" y="599" width="24" height="6" fill="#c85a30"/>
+  <circle class="nightOnly" cx="640" cy="586" r="2" fill="#ffe08a"/>
+</g>
+<!-- red channel buoy -->
+<g class="bob">
+  <polygon points="679,596 687,596 685,584 681,584" fill="#c8402e"/>
+  <circle cx="683" cy="582" r="2" fill="#e05a3c"/>
+  <g class="nightOnly"><circle class="beacon" cx="683" cy="581" r="1.4" fill="#ffd27a"/></g>
+</g>
+</svg>
+</body>
+</html>
