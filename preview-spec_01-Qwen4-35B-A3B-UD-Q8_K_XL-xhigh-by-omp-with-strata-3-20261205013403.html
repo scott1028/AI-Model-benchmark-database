@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>上海天際線 — 日夜循環动画 (spec_01)</title>
+<style>
+  html,body{margin:0;height:100%;background:#04070f;overflow:hidden}
+  svg{display:block;width:100vw;height:100vh}
+
+  /* 36s master day/night loop:
+     0-30% day | 30-42% dusk | 42-80% night | 80-92% dawn | 92-100% day */
+  #daySky  {animation:kDay 36s linear infinite}
+  #nightSky{animation:kNight 36s linear infinite}
+  #duskSky {animation:kDusk 36s linear infinite}
+  #tint    {animation:kTint 36s linear infinite}
+  #tintWater{animation:kTint 36s linear infinite}
+  #nightLights{animation:kLights 36s linear infinite}
+  #sunG    {animation:kSun 36s linear infinite}
+  #moonG   {animation:kMoon 36s linear infinite}
+  #ripplesDay{animation:kDay 36s linear infinite}
+  .tw{animation:kTw 2.8s ease-in-out infinite}
+  .tw2{animation:kTw 4.1s ease-in-out 1.3s infinite}
+  #rippleA{animation:kRip 7s ease-in-out infinite alternate}
+  #rippleB{animation:kRip 9s ease-in-out 2s infinite alternate-reverse}
+  #bargeG,#boatG{animation:kBob 4s ease-in-out infinite alternate}
+  #boatG{animation-duration:5s}
+
+  @keyframes kDay  {0%,30%{opacity:1}42%,80%{opacity:0}92%,100%{opacity:1}}
+  @keyframes kNight{0%,30%{opacity:0}42%,80%{opacity:1}92%,100%{opacity:0}}
+  @keyframes kDusk {0%,24%{opacity:0}36%{opacity:.9}46%,74%{opacity:0}86%{opacity:.9}96%,100%{opacity:0}}
+  @keyframes kTint {0%,30%{opacity:0}42%,80%{opacity:.62}92%,100%{opacity:0}}
+  @keyframes kLights{0%,32%{opacity:0}44%,78%{opacity:1}90%,100%{opacity:0}}
+  @keyframes kSun  {0%{opacity:1;transform:translate(150px,300px)}
+                    12%{transform:translate(220px,170px)}
+                    30%{opacity:1;transform:translate(330px,130px)}
+                    40%,100%{opacity:0;transform:translate(410px,260px)}}
+  @keyframes kMoon {0%,36%{opacity:0;transform:translate(0,36px)}
+                    46%,76%{opacity:1;transform:translate(0,0)}
+                    86%,100%{opacity:0;transform:translate(0,-24px)}}
+  @keyframes kTw   {0%,100%{opacity:.2}50%{opacity:1}}
+  @keyframes kRip  {from{transform:translateX(-9px)}to{transform:translateX(9px)}}
+  @keyframes kBob  {from{transform:translateY(0)}to{transform:translateY(2.2px)}}
+</style>
+</head>
+<body>
+<svg viewBox="-230 0 1180 720" preserveAspectRatio="xMidYMid slice" role="img"
+     aria-label="上海陸家嘴天際線複刻:東方明珠、金茂、環球金融中心、上海中心與黃浦江,日夜無限循環动画">
+<defs>
+  <!-- ============ gradients ============ -->
+  <linearGradient id="gSkyDay" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#0d55be"/><stop offset=".45" stop-color="#2f7fd6"/>
+    <stop offset=".78" stop-color="#7ab7e8"/><stop offset="1" stop-color="#cfe9f8"/>
+  </linearGradient>
+  <linearGradient id="gSkyNight" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#03071a"/><stop offset=".5" stop-color="#0a1633"/>
+    <stop offset=".85" stop-color="#1a2c53"/><stop offset="1" stop-color="#2a4270"/>
+  </linearGradient>
+  <linearGradient id="gDusk" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#ff8f3f" stop-opacity="0"/>
+    <stop offset=".6" stop-color="#ff8f3f" stop-opacity=".35"/>
+    <stop offset="1" stop-color="#ff6b4a" stop-opacity=".75"/>
+  </linearGradient>
+  <linearGradient id="gWaterDay" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#3d7fb5"/><stop offset=".4" stop-color="#26618f"/>
+    <stop offset="1" stop-color="#123c63"/>
+  </linearGradient>
+  <linearGradient id="gWaterNight" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#0c1c38"/><stop offset="1" stop-color="#040b1c"/>
+  </linearGradient>
+  <linearGradient id="gGlassBlue" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#bcd7ea"/><stop offset="1" stop-color="#6f9dc2"/>
+  </linearGradient>
+  <linearGradient id="gGlassBright" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#d9e9f6"/><stop offset="1" stop-color="#8fb6d6"/>
+  </linearGradient>
+  <linearGradient id="gGlassDark" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#3a6d8c"/><stop offset="1" stop-color="#16374e"/>
+  </linearGradient>
+  <linearGradient id="gGlassSteel" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#e2eaf1"/><stop offset=".5" stop-color="#aebfd0"/>
+    <stop offset="1" stop-color="#7d93a9"/>
+  </linearGradient>
+  <linearGradient id="gGlassTeal" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#a9d6c4"/><stop offset="1" stop-color="#4f8f7d"/>
+  </linearGradient>
+  <radialGradient id="gPearl" cx=".38" cy=".32" r=".9">
+    <stop offset="0" stop-color="#eba392"/><stop offset=".55" stop-color="#c05a48"/>
+    <stop offset="1" stop-color="#7e2f28"/>
+  </radialGradient>
+  <radialGradient id="gPearlNight" cx=".5" cy=".5" r=".75">
+    <stop offset="0" stop-color="#ff9dbd"/><stop offset=".6" stop-color="#e8508a"/>
+    <stop offset="1" stop-color="#a12457"/>
+  </radialGradient>
+  <linearGradient id="gConcrete" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#e6eaee"/><stop offset=".5" stop-color="#c3cad2"/>
+    <stop offset="1" stop-color="#98a2ac"/>
+  </linearGradient>
+  <linearGradient id="gClass" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#e8dcbf"/><stop offset="1" stop-color="#c6b28c"/>
+  </linearGradient>
+  <linearGradient id="gDome" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#b9dcc8"/><stop offset=".5" stop-color="#7cab94"/>
+    <stop offset="1" stop-color="#47776a"/>
+  </linearGradient>
+  <radialGradient id="gSunGlow"><stop offset="0" stop-color="#fff6cf" stop-opacity=".9"/>
+    <stop offset="1" stop-color="#fff6cf" stop-opacity="0"/></radialGradient>
+  <radialGradient id="gMoonGlow"><stop offset="0" stop-color="#eef2ff" stop-opacity=".55"/>
+    <stop offset="1" stop-color="#eef2ff" stop-opacity="0"/></radialGradient>
+  <linearGradient id="stPink" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#ff7aa2" stop-opacity=".8"/><stop offset="1" stop-color="#ff7aa2" stop-opacity="0"/></linearGradient>
+  <linearGradient id="stWarm" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#ffd27a" stop-opacity=".85"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></linearGradient>
+  <linearGradient id="stBlue" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#8fb8ff" stop-opacity=".7"/><stop offset="1" stop-color="#8fb8ff" stop-opacity="0"/></linearGradient>
+  <linearGradient id="stTeal" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#6fe0c8" stop-opacity=".65"/><stop offset="1" stop-color="#6fe0c8" stop-opacity="0"/></linearGradient>
+
+  <!-- ============ patterns ============ -->
+  <pattern id="pGridLine" width="9" height="11" patternUnits="userSpaceOnUse">
+    <path d="M9 0V11M0 11H9" stroke="#0e2a3d" stroke-width=".8" opacity=".28" fill="none"/>
+  </pattern>
+  <pattern id="pStripeV" width="5" height="8" patternUnits="userSpaceOnUse">
+    <path d="M2.5 0V8" stroke="#2c4a5e" stroke-width="1" opacity=".3" fill="none"/>
+  </pattern>
+  <pattern id="pGridWhite" width="7" height="7" patternUnits="userSpaceOnUse">
+    <path d="M7 0V7M0 7H7" stroke="#a9a294" stroke-width=".9" opacity=".6" fill="none"/>
+  </pattern>
+  <pattern id="pArchDay" width="12" height="26" patternUnits="userSpaceOnUse">
+    <path d="M2.5 24V10a3.5 3.5 0 0 1 7 0v14z" fill="#5d748c"/>
+  </pattern>
+  <pattern id="pArchNight" width="12" height="26" patternUnits="userSpaceOnUse">
+    <path d="M2.5 24V10a3.5 3.5 0 0 1 7 0v14z" fill="#ffcf7d"/>
+  </pattern>
+  <pattern id="pColDay" width="12" height="74" patternUnits="userSpaceOnUse">
+    <path d="M0 0V74" stroke="#b3a184" stroke-width="1.4" opacity=".7" fill="none"/>
+  </pattern>
+  <pattern id="pDomeHatch" width="8" height="8" patternUnits="userSpaceOnUse">
+    <path d="M0 8L8 0M-2 2L2 -2M6 10L10 6" stroke="#eafaf2" stroke-width=".8" opacity=".4" fill="none"/>
+  </pattern>
+  <pattern id="pJinBands" width="8" height="7" patternUnits="userSpaceOnUse">
+    <path d="M0 7H8" stroke="#7d8b9a" stroke-width="1" opacity=".45" fill="none"/>
+  </pattern>
+  <pattern id="pWinNightA" width="10" height="12" patternUnits="userSpaceOnUse">
+    <rect x="3" y="4" width="4" height="5" fill="#ffcf7d"/>
+  </pattern>
+  <pattern id="pWinNightB" width="12" height="14" patternUnits="userSpaceOnUse">
+    <rect x="4" y="5" width="4" height="5" fill="#ffe1a0"/>
+  </pattern>
+  <pattern id="pWinNightC" width="14" height="16" patternUnits="userSpaceOnUse">
+    <rect x="4" y="5" width="4" height="5" fill="#ffd27a"/>
+    <rect x="10" y="11" width="2" height="3" fill="#9fd8ff"/>
+  </pattern>
+
+  <!-- ============ building silhouettes (fill-less, reused for day/night) ============ -->
+  <rect id="sL1" x="0" y="352" width="50" height="200"/>
+  <rect id="sL2" x="46" y="330" width="52" height="222"/>
+  <rect id="sL3" x="118" y="368" width="54" height="184"/>
+  <polygon id="sSlab" points="208,342 240,326 266,332 266,552 208,552"/>
+  <g id="sMid"><rect x="286" y="436" width="46" height="116"/><rect x="300" y="424" width="20" height="12"/></g>
+  <g id="sAnt"><rect x="344" y="398" width="12" height="154"/><polygon points="346,398 350,380 354,398"/></g>
+  <polygon id="sSlabL" points="398,302 432,268 462,280 462,552 398,552"/>
+  <path id="sSWFC" fill-rule="evenodd"
+        d="M478 552 L494 190 L540 190 L548 552 Z M502 212 L532 212 L538 248 L496 248 Z"/>
+  <path id="sJinMao" d="M462 552 L462 446 L469 446 L469 410 L475 410 L475 374 L480 374 L480 338 L485 338
+      L485 304 L490 304 L490 268 L493 268 L497 202 L501 268 L504 268 L504 304 L509 304 L509 338 L514 338
+      L514 374 L519 374 L519 410 L525 410 L525 446 L532 446 L532 552 Z"/>
+  <polygon id="sSlabR" points="546,300 574,268 596,282 596,552 546,552"/>
+  <path id="sST" d="M618 552 C616 300 622 120 634 64 C640 44 664 44 670 64 C680 140 684 320 682 552 Z"/>
+  <rect id="sMidR" x="592" y="382" width="64" height="170"/>
+  <rect id="sGreen" x="656" y="342" width="64" height="210"/>
+  <rect id="sX1" x="-230" y="368" width="120" height="184"/>
+  <rect id="sX2" x="-120" y="340" width="110" height="212"/>
+  <rect id="sX3" x="-30" y="382" width="40" height="170"/>
+  <rect id="sX4" x="720" y="342" width="80" height="210"/>
+  <rect id="sX5" x="796" y="330" width="154" height="222"/>
+  <rect id="sGridW" x="548" y="412" width="108" height="140"/>
+  <rect id="sClass" x="162" y="478" width="230" height="74"/>
+  <circle id="sDomeL" cx="150" cy="506" r="46"/>
+  <circle id="sDomeR" cx="430" cy="504" r="48"/>
+  <g id="sPearl">
+    <rect x="98" y="6" width="4" height="60"/>
+    <circle cx="100" cy="124" r="34"/>
+    <rect x="92" y="156" width="16" height="238"/>
+    <circle cx="100" cy="205" r="5"/><circle cx="100" cy="258" r="5"/><circle cx="100" cy="311" r="5"/>
+    <circle cx="97" cy="424" r="46"/>
+    <polygon points="62,552 80,552 99,462 93,462"/>
+    <polygon points="114,552 132,552 101,462 107,462"/>
+    <rect x="93" y="462" width="8" height="90"/>
+  </g>
+  <clipPath id="cDomeL"><use href="#sDomeL"/></clipPath>
+  <clipPath id="cDomeR"><use href="#sDomeR"/></clipPath>
+  <clipPath id="cPearlTop"><circle cx="100" cy="124" r="34"/></clipPath>
+  <clipPath id="cPearlBot"><circle cx="97" cy="424" r="46"/></clipPath>
+</defs>
+
+<!-- ================= sky ================= -->
+<rect id="daySky" x="-230" y="0" width="1180" height="562" fill="url(#gSkyDay)"/>
+<g id="nightSky" opacity="0">
+  <rect x="-230" y="0" width="1180" height="562" fill="url(#gSkyNight)"/>
+  <g fill="#e8f1ff">
+    <circle class="tw" cx="20" cy="40" r="1.1"/><circle cx="60" cy="90" r=".8"/>
+    <circle class="tw2" cx="140" cy="30" r="1.3"/><circle cx="180" cy="120" r=".7"/>
+    <circle class="tw" cx="240" cy="60" r=".9" style="animation-delay:.7s"/>
+    <circle cx="300" cy="150" r=".8"/><circle class="tw2" cx="330" cy="40" r="1.2"/>
+    <circle cx="390" cy="100" r=".7"/><circle class="tw" cx="430" cy="50" r="1" style="animation-delay:1.1s"/>
+    <circle cx="470" cy="160" r=".8"/><circle class="tw2" cx="520" cy="90" r="1.2"/>
+    <circle cx="560" cy="40" r=".9"/><circle class="tw" cx="600" cy="130" r="1.1" style="animation-delay:.4s"/>
+    <circle cx="640" cy="60" r=".8"/><circle class="tw2" cx="680" cy="110" r="1.2"/>
+    <circle cx="700" cy="30" r=".9"/><circle cx="30" cy="200" r=".8"/>
+    <circle class="tw" cx="90" cy="250" r="1" style="animation-delay:1.6s"/><circle cx="160" cy="210" r=".7"/>
+    <circle cx="230" cy="260" r=".9"/><circle class="tw2" cx="300" cy="230" r="1.1"/>
+    <circle cx="370" cy="270" r=".7"/><circle cx="440" cy="220" r=".9"/>
+    <circle class="tw" cx="510" cy="260" r="1" style="animation-delay:2s"/><circle cx="580" cy="210" r=".8"/>
+    <circle cx="650" cy="250" r=".9"/><circle class="tw2" cx="700" cy="190" r="1.1"/>
+    <circle cx="50" cy="320" r=".7"/><circle cx="120" cy="350" r=".9"/>
+    <circle class="tw" cx="200" cy="320" r="1" style="animation-delay:.9s"/><circle cx="280" cy="350" r=".7"/>
+    <circle cx="360" cy="320" r=".9"/><circle class="tw2" cx="440" cy="350" r="1"/>
+    <circle cx="520" cy="320" r=".7"/><circle cx="600" cy="350" r=".9"/>
+    <circle class="tw" cx="680" cy="320" r="1" style="animation-delay:1.4s"/><circle cx="80" cy="60" r=".8"/>
+    <circle cx="260" cy="180" r=".7"/><circle class="tw2" cx="420" cy="140" r="1"/>
+    <circle cx="560" cy="180" r=".8"/><circle cx="660" cy="220" r=".7"/>
+    <circle cx="140" cy="140" r=".8"/><circle class="tw" cx="350" cy="90" r="1.1" style="animation-delay:2.3s"/>
+    <circle cx="-180" cy="60" r=".9"/><circle cx="-60" cy="140" r=".7"/>
+    <circle class="tw" cx="40" cy="80" r="1"/>
+    <circle cx="760" cy="90" r=".9"/><circle cx="860" cy="160" r=".8"/>
+    <circle class="tw2" cx="920" cy="60" r="1.1"/>
+  </g>
+</g>
+<rect id="duskSky" x="-230" y="180" width="1180" height="382" fill="url(#gDusk)" opacity="0"/>
+<g id="sunG">
+  <circle r="60" fill="url(#gSunGlow)"/><circle r="24" fill="#fff8dc"/>
+</g>
+
+<!-- ================= city (back to front) ================= -->
+<g>
+  <!-- edge extensions -->
+  <use href="#sX1" fill="url(#gGlassBlue)"/><use href="#sX1" fill="url(#pGridLine)"/>
+  <use href="#sX2" fill="url(#gGlassSteel)"/><use href="#sX2" fill="url(#pStripeV)"/>
+  <use href="#sX3" fill="url(#gGlassTeal)"/><use href="#sX3" fill="url(#pStripeV)"/>
+  <!-- left cluster -->
+  <use href="#sL2" fill="url(#gGlassSteel)"/><use href="#sL2" fill="url(#pGridLine)"/>
+  <use href="#sL1" fill="url(#gGlassBlue)"/><use href="#sL1" fill="url(#pStripeV)"/>
+  <use href="#sL3" fill="url(#gGlassBlue)"/><use href="#sL3" fill="url(#pGridLine)"/>
+
+  <!-- oriental pearl tower -->
+  <use href="#sPearl" fill="url(#gConcrete)"/>
+  <circle cx="100" cy="124" r="34" fill="url(#gPearl)"/>
+  <g clip-path="url(#cPearlTop)">
+    <rect x="66" y="102" width="68" height="4" fill="#7c2d26" opacity=".5"/>
+    <rect x="66" y="116" width="68" height="4" fill="#7c2d26" opacity=".5"/>
+    <rect x="66" y="130" width="68" height="4" fill="#7c2d26" opacity=".5"/>
+    <rect x="66" y="144" width="68" height="4" fill="#7c2d26" opacity=".5"/>
+  </g>
+  <circle cx="97" cy="424" r="46" fill="url(#gPearl)"/>
+  <g clip-path="url(#cPearlBot)">
+    <rect x="51" y="396" width="92" height="5" fill="#7c2d26" opacity=".5"/>
+    <rect x="51" y="414" width="92" height="5" fill="#7c2d26" opacity=".5"/>
+    <rect x="51" y="432" width="92" height="5" fill="#7c2d26" opacity=".5"/>
+    <rect x="51" y="450" width="92" height="5" fill="#7c2d26" opacity=".5"/>
+  </g>
+  <g fill="#d98a7a"><circle cx="100" cy="205" r="5"/><circle cx="100" cy="258" r="5"/><circle cx="100" cy="311" r="5"/></g>
+
+  <!-- dark slab with sign -->
+  <use href="#sSlab" fill="url(#gGlassDark)"/><use href="#sSlab" fill="url(#pStripeV)"/>
+  <rect x="220" y="330" width="36" height="11" fill="#f2f5f7"/>
+  <polygon points="208,342 240,326 266,332 266,340 240,334 208,350" fill="#ffffff" opacity=".3"/>
+
+  <!-- mid blocks + antenna tower -->
+  <use href="#sMid" fill="url(#gGlassTeal)"/>
+  <use href="#sAnt" fill="url(#gConcrete)"/>
+
+  <!-- bright slabs + jin mao + swfc + shanghai tower -->
+  <use href="#sSlabL" fill="url(#gGlassBright)"/><use href="#sSlabL" fill="url(#pGridLine)"/>
+  <polygon points="398,302 432,268 448,274 414,310 398,318" fill="#ffffff" opacity=".3"/>
+  <use href="#sSWFC" fill="url(#gGlassDark)"/>
+  <use href="#sSWFC" fill="url(#pStripeV)"/>
+  <polygon points="494,190 540,190 538,204 496,204" fill="#0e2a3d" opacity=".5"/>
+  <use href="#sJinMao" fill="url(#gGlassSteel)"/>
+  <use href="#sJinMao" fill="url(#pStripeV)"/>
+  <use href="#sJinMao" fill="url(#pJinBands)"/>
+  <use href="#sSlabR" fill="url(#gGlassBright)"/><use href="#sSlabR" fill="url(#pGridLine)"/>
+  <polygon points="546,300 574,268 586,276 558,308 546,314" fill="#ffffff" opacity=".28"/>
+  <use href="#sST" fill="url(#gGlassSteel)"/>
+  <g fill="none" stroke="#ffffff" stroke-width="1.6" opacity=".4">
+    <path d="M634 66 C626 200 664 320 640 550"/>
+    <path d="M652 52 C646 200 676 330 660 550"/>
+    <path d="M624 120 C640 240 622 400 648 550"/>
+  </g>
+  <path d="M618 552 C616 300 622 120 634 64" fill="none" stroke="#5c7186" stroke-width="2" opacity=".6"/>
+
+  <!-- right cluster -->
+  <use href="#sMidR" fill="url(#gGlassTeal)"/><use href="#sMidR" fill="url(#pStripeV)"/>
+  <use href="#sGridW" fill="#e8e2d4"/><use href="#sGridW" fill="url(#pGridWhite)"/>
+  <use href="#sGreen" fill="url(#gGlassTeal)"/><use href="#sGreen" fill="url(#pStripeV)"/>
+  <use href="#sX4" fill="url(#gGlassTeal)"/><use href="#sX4" fill="url(#pStripeV)"/>
+  <use href="#sX5" fill="url(#gGlassBright)"/><use href="#sX5" fill="url(#pGridLine)"/>
+
+  <!-- waterfront classical building -->
+  <use href="#sClass" fill="url(#gClass)"/>
+  <rect x="162" y="478" width="230" height="7" fill="#b7a482"/>
+  <rect x="166" y="490" width="222" height="52" fill="url(#pArchDay)"/>
+  <rect x="162" y="478" width="230" height="74" fill="url(#pColDay)" opacity=".5"/>
+  <g fill="#c03434">
+    <rect x="176" y="469" width="9" height="8"/><rect x="192" y="469" width="9" height="8"/>
+    <rect x="208" y="469" width="9" height="8"/><rect x="224" y="469" width="9" height="8"/>
+    <rect x="240" y="469" width="9" height="8"/><rect x="256" y="469" width="9" height="8"/>
+    <rect x="272" y="469" width="9" height="8"/><rect x="288" y="469" width="9" height="8"/>
+    <rect x="304" y="469" width="9" height="8"/><rect x="320" y="469" width="9" height="8"/>
+    <rect x="336" y="469" width="9" height="8"/><rect x="352" y="469" width="9" height="8"/>
+  </g>
+
+  <!-- glass domes -->
+  <use href="#sDomeL" fill="url(#gDome)"/>
+  <g clip-path="url(#cDomeL)">
+    <circle cx="132" cy="488" r="20" fill="#7fd4c0" opacity=".35"/>
+    <circle cx="168" cy="516" r="24" fill="#3f7f6d" opacity=".4"/>
+    <circle cx="140" cy="530" r="14" fill="#e8b28a" opacity=".3"/>
+  </g>
+  <use href="#sDomeL" fill="url(#pDomeHatch)"/>
+  <use href="#sDomeR" fill="url(#gDome)"/>
+  <g clip-path="url(#cDomeR)">
+    <circle cx="410" cy="484" r="22" fill="#7fd4c0" opacity=".4"/>
+    <circle cx="452" cy="510" r="26" fill="#3f7f6d" opacity=".4"/>
+    <circle cx="420" cy="532" r="16" fill="#e88ab0" opacity=".3"/>
+    <circle cx="456" cy="478" r="12" fill="#f0c46a" opacity=".3"/>
+  </g>
+  <use href="#sDomeR" fill="url(#pDomeHatch)"/>
+
+  <!-- autumn trees -->
+  <g>
+    <circle cx="470" cy="548" r="8" fill="#c05621"/><circle cx="484" cy="545" r="9" fill="#dd6b20"/>
+    <circle cx="499" cy="548" r="8" fill="#9c4221"/><circle cx="513" cy="544" r="9" fill="#c05621"/>
+    <circle cx="528" cy="548" r="8" fill="#2f855a"/><circle cx="542" cy="545" r="9" fill="#dd6b20"/>
+    <circle cx="557" cy="548" r="8" fill="#9c4221"/><circle cx="571" cy="544" r="9" fill="#c05621"/>
+    <circle cx="586" cy="548" r="8" fill="#dd6b20"/><circle cx="600" cy="545" r="9" fill="#9c4221"/>
+    <circle cx="615" cy="548" r="8" fill="#c05621"/><circle cx="629" cy="544" r="9" fill="#2f855a"/>
+    <circle cx="644" cy="548" r="8" fill="#dd6b20"/><circle cx="658" cy="546" r="8" fill="#9c4221"/>
+    <circle cx="170" cy="549" r="6" fill="#2f855a"/><circle cx="182" cy="547" r="7" fill="#38a169"/>
+    <circle cx="392" cy="549" r="6" fill="#c05621"/><circle cx="404" cy="547" r="7" fill="#dd6b20"/>
+  </g>
+
+  <!-- promenade -->
+  <rect x="-230" y="552" width="1180" height="10" fill="#d8dbde"/>
+  <rect x="-230" y="560" width="1180" height="2" fill="#9aa2ab"/>
+</g>
+
+<!-- night tint over city -->
+<rect id="tint" x="-230" y="0" width="1180" height="562" fill="#0b1526" opacity="0"/>
+<g transform="translate(560,110)">
+<g id="moonG">
+  <circle r="52" fill="url(#gMoonGlow)"/><circle r="22" fill="#eef0e6"/>
+  <circle cx="-7" cy="-4" r="4.5" fill="#d8dccd"/><circle cx="6" cy="7" r="3" fill="#d8dccd"/>
+  <circle cx="8" cy="-8" r="2.2" fill="#dfe3d5"/>
+</g>
+</g>
+
+<!-- ================= water ================= -->
+<rect x="-230" y="562" width="1180" height="158" fill="url(#gWaterDay)"/>
+<g id="ripplesDay" fill="#d9edf9" opacity=".14">
+  <rect x="60" y="576" width="90" height="2" rx="1"/><rect x="300" y="584" width="140" height="2" rx="1"/>
+  <rect x="520" y="578" width="80" height="2" rx="1"/><rect x="90" y="602" width="120" height="2" rx="1"/>
+  <rect x="420" y="608" width="150" height="2" rx="1"/><rect x="180" y="628" width="100" height="2" rx="1"/>
+  <rect x="560" y="636" width="110" height="2" rx="1"/><rect x="40" y="656" width="130" height="2" rx="1"/>
+  <rect x="330" y="668" width="160" height="2" rx="1"/><rect x="600" y="682" width="90" height="2" rx="1"/>
+  <rect x="140" y="696" width="120" height="2" rx="1"/><rect x="430" y="704" width="140" height="2" rx="1"/>
+  <rect x="-200" y="590" width="120" height="2" rx="1"/><rect x="-80" y="640" width="140" height="2" rx="1"/>
+  <rect x="740" y="600" width="130" height="2" rx="1"/><rect x="820" y="660" width="100" height="2" rx="1"/>
+</g>
+<g id="rippleA" fill="#ffffff" opacity=".14">
+  <rect x="120" y="592" width="60" height="1.6" rx="1"/><rect x="470" y="620" width="70" height="1.6" rx="1"/>
+  <rect x="240" y="676" width="80" height="1.6" rx="1"/><rect x="620" y="600" width="50" height="1.6" rx="1"/>
+</g>
+<g id="rippleB" fill="#ffffff" opacity=".12">
+  <rect x="60" y="640" width="70" height="1.6" rx="1"/><rect x="380" y="596" width="60" height="1.6" rx="1"/>
+  <rect x="540" y="664" width="80" height="1.6" rx="1"/><rect x="180" y="712" width="90" height="1.6" rx="1"/>
+</g>
+<rect id="waterNight" x="-230" y="562" width="1180" height="158" fill="url(#gWaterNight)" opacity="0"
+      style="animation:kNight 36s linear infinite"/>
+
+<!-- boats -->
+<g id="boatG">
+  <polygon points="6,588 58,588 50,599 13,599" fill="#eef2f6"/>
+  <rect x="12" y="590" width="40" height="3" fill="#2b6cb0"/>
+  <rect x="20" y="580" width="15" height="8" fill="#ffffff"/>
+</g>
+<g id="bargeG">
+  <polygon points="548,610 706,610 698,624 556,624" fill="#1a2733"/>
+  <rect x="558" y="596" width="26" height="14" fill="#2b6cb0"/>
+  <rect x="588" y="596" width="26" height="14" fill="#245e93"/>
+  <rect x="618" y="598" width="22" height="12" fill="#2f855a"/>
+  <g>
+    <rect x="644" y="602" width="10" height="8" fill="#c53030"/><rect x="654" y="602" width="10" height="8" fill="#f0f4f8"/>
+    <rect x="664" y="602" width="10" height="8" fill="#c53030"/><rect x="674" y="602" width="10" height="8" fill="#f0f4f8"/>
+    <rect x="684" y="602" width="10" height="8" fill="#c53030"/>
+  </g>
+</g>
+<rect id="tintWater" x="-230" y="562" width="1180" height="158" fill="#060d1d" opacity="0"/>
+
+<!-- ================= night lights ================= -->
+<g id="nightLights" opacity="0">
+  <use href="#sL1" fill="url(#pWinNightA)" opacity=".85"/>
+  <use href="#sL2" fill="url(#pWinNightB)" opacity=".85"/>
+  <use href="#sL3" fill="url(#pWinNightC)" opacity=".85"/>
+  <use href="#sSlab" fill="url(#pWinNightB)" opacity=".9"/>
+  <use href="#sMid" fill="url(#pWinNightC)" opacity=".9"/>
+  <use href="#sAnt" fill="url(#pWinNightA)" opacity=".9"/>
+  <use href="#sSlabL" fill="url(#pWinNightA)" opacity=".9"/>
+  <use href="#sSWFC" fill="url(#pWinNightB)" opacity=".95"/>
+  <use href="#sJinMao" fill="url(#pWinNightA)" opacity=".95"/>
+  <use href="#sSlabR" fill="url(#pWinNightB)" opacity=".9"/>
+  <use href="#sST" fill="url(#pWinNightC)" opacity=".9"/>
+  <use href="#sMidR" fill="url(#pWinNightC)" opacity=".9"/>
+  <use href="#sGridW" fill="url(#pWinNightA)" opacity=".9"/>
+  <use href="#sGreen" fill="url(#pWinNightC)" opacity=".9"/>
+  <use href="#sX1" fill="url(#pWinNightC)" opacity=".85"/>
+  <use href="#sX2" fill="url(#pWinNightA)" opacity=".85"/>
+  <use href="#sX3" fill="url(#pWinNightC)" opacity=".85"/>
+  <use href="#sX4" fill="url(#pWinNightC)" opacity=".9"/>
+  <use href="#sX5" fill="url(#pWinNightB)" opacity=".9"/>
+  <use href="#sClass" fill="url(#pArchNight)" opacity=".95"/>
+  <use href="#sDomeL" fill="url(#stTeal)" opacity=".5"/>
+  <use href="#sDomeR" fill="url(#stTeal)" opacity=".5"/>
+  <!-- oriental pearl glow -->
+  <circle cx="100" cy="124" r="34" fill="url(#gPearlNight)"/>
+  <circle cx="97" cy="424" r="46" fill="url(#gPearlNight)"/>
+  <g fill="#ff9dbd" opacity=".8"><circle cx="100" cy="205" r="5"/><circle cx="100" cy="258" r="5"/><circle cx="100" cy="311" r="5"/></g>
+  <rect x="98" y="6" width="4" height="60" fill="#ff5f8a" opacity=".7"/>
+  <circle cx="100" cy="8" r="3" fill="#ffd0dd"/>
+  <!-- water light streaks -->
+  <rect x="88" y="566" width="18" height="92" fill="url(#stPink)"/>
+  <rect x="488" y="566" width="16" height="110" fill="url(#stWarm)"/>
+  <rect x="508" y="566" width="12" height="96" fill="url(#stWarm)" opacity=".7"/>
+  <rect x="638" y="566" width="20" height="120" fill="url(#stBlue)"/>
+  <rect x="140" y="566" width="20" height="58" fill="url(#stTeal)"/>
+  <rect x="420" y="566" width="22" height="66" fill="url(#stTeal)"/>
+  <rect x="588" y="566" width="34" height="48" fill="url(#stWarm)" opacity=".6"/>
+  <rect x="330" y="566" width="60" height="40" fill="url(#stWarm)" opacity=".5"/>
+</g>
+</svg>
+</body>
+</html>
