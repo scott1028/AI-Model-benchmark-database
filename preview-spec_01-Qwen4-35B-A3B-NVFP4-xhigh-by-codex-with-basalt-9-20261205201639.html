@@ -1,0 +1,1886 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>上海 陸家嘴天際線 — 日夜無盡循環 · Lujiazui Skyline Day/Night Infinity Loop</title>
+<style>
+  *,*::before,*::after{box-sizing:border-box}
+  html,body{margin:0;padding:0;height:100%;background:#04060d;overflow:hidden}
+  body{display:grid;place-items:center;
+       font-family:"Helvetica Neue",Helvetica,Arial,"PingFang TC","Noto Sans TC",sans-serif}
+
+  .stage{position:relative;width:min(100vw,100vh);height:min(100vw,100vh);
+         max-width:1100px;max-height:1100px}
+  svg{display:block;width:100%;height:100%;pointer-events:none}
+
+  /* tree band: day / golden / night variants via CSS filter on <use> */
+  .treeNight{filter:brightness(.15) saturate(.45) hue-rotate(6deg)}
+  .treeDusk {filter:brightness(1.03) saturate(1.5) sepia(.42) hue-rotate(-10deg)}
+
+  .st {animation:tw  5s   ease-in-out infinite}
+  @keyframes tw {0%,100%{opacity:.28}50%{opacity:1}}
+  .st2{animation:tw2 7.5s ease-in-out infinite}
+  @keyframes tw2{0%,100%{opacity:.5}45%{opacity:.12}}
+
+  .hud{position:absolute;inset:auto 0 0 0;z-index:2;padding:14px 16px 16px;
+       display:flex;align-items:center;gap:12px;
+       background:linear-gradient(to top,rgba(0,0,0,.62),rgba(0,0,0,0));
+       opacity:0;transition:opacity .45s ease;pointer-events:none;
+       font-size:11px;letter-spacing:.09em;color:#dfe8f5;text-transform:uppercase}
+  .stage:hover .hud,.hud:focus-within{opacity:1;pointer-events:auto}
+  .hud button{appearance:none;border:1px solid rgba(223,232,245,.45);
+       background:rgba(10,18,34,.55);color:#eaf1fb;border-radius:999px;
+       padding:5px 14px;font:inherit;letter-spacing:.12em;cursor:pointer}
+  .hud button:hover{background:rgba(40,70,120,.7)}
+  .hud input[type=range]{flex:1;min-width:80px;accent-color:#ffcf7a;height:3px}
+  .hud .ph{min-width:9em;font-variant-numeric:tabular-nums;opacity:.85}
+  .cap{position:absolute;left:16px;top:14px;font-size:10px;letter-spacing:.22em;
+       text-transform:uppercase;color:rgba(255,255,255,.32);pointer-events:none;
+       mix-blend-mode:overlay}
+  @media (prefers-reduced-motion:reduce){.st,.st2{animation:none}}
+</style>
+</head>
+<body>
+<div class="stage">
+<svg id="art" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice"
+     role="img" aria-label="上海陸家嘴天際線日夜動畫">
+
+<defs>
+  <!-- =====================================================================
+       MASTER CLOCK · dur=96s on every animation, so the whole scene is one
+       seamless infinity loop. Shared keyTimes ("KT"):
+         0 midnight · .08 late night · .16 nautical dawn · .24 sunrise
+         .34 morning · .50 midday (the reference photo) · .62 afternoon
+         .72 sunset · .80 twilight · .88 night · 1 = 0  (loop closes)
+       ===================================================================== -->
+
+  <!-- ============================== SKY ============================== -->
+  <linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#03081a">
+      <animate attributeName="stop-color" dur="96s" repeatCount="indefinite"
+        keyTimes="0;0.08;0.16;0.24;0.34;0.5;0.62;0.72;0.8;0.88;1"
+        values="#03081a;#040b22;#0d1e46;#21467f;#2a6cc0;#0e5bc0;#1459b8;#1c4a9c;#13225a;#050c24;#03081a"/>
+    </stop>
+    <stop offset="0.42" stop-color="#061029">
+      <animate attributeName="stop-color" dur="96s" repeatCount="indefinite"
+        keyTimes="0;0.08;0.16;0.24;0.34;0.5;0.62;0.72;0.8;0.88;1"
+        values="#061029;#081334;#1b3468;#4a6fa8;#4a90d8;#2f82d8;#3a80cf;#4a6fb0;#2b3f78;#0a1740;#061029"/>
+    </stop>
+    <stop offset="0.74" stop-color="#0b1c3f">
+      <animate attributeName="stop-color" dur="96s" repeatCount="indefinite"
+        keyTimes="0;0.08;0.16;0.24;0.34;0.5;0.62;0.72;0.8;0.88;1"
+        values="#081530;#0b1c3a;#3d4f80;#9a86a0;#86bde9;#6cb0e8;#74b2e6;#c99a86;#8a5f76;#0f1f3e;#081530"/>
+    </stop>
+    <stop offset="1" stop-color="#14294f">
+      <animate attributeName="stop-color" dur="96s" repeatCount="indefinite"
+        keyTimes="0;0.08;0.16;0.24;0.34;0.5;0.62;0.72;0.8;0.88;1"
+        values="#0d1a34;#12203c;#6d6a86;#f0b184;#cfe8f7;#a9d8f2;#bfe0f4;#f6c489;#d98a63;#16264a;#0d1a34"/>
+    </stop>
+  </linearGradient>
+
+  <linearGradient id="gHaze" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#a9d8f2" stop-opacity="0">
+      <animate attributeName="stop-color" dur="96s" repeatCount="indefinite"
+        keyTimes="0;0.16;0.24;0.5;0.72;0.8;1"
+        values="#14294f;#6d6a86;#f0b184;#a9d8f2;#f6c489;#d98a63;#14294f"/>
+    </stop>
+    <stop offset="1" stop-color="#a9d8f2" stop-opacity=".66">
+      <animate attributeName="stop-color" dur="96s" repeatCount="indefinite"
+        keyTimes="0;0.16;0.24;0.5;0.72;0.8;1"
+        values="#14294f;#6d6a86;#f0b184;#a9d8f2;#f6c489;#d98a63;#14294f"/>
+      <animate attributeName="stop-opacity" dur="96s" repeatCount="indefinite"
+        keyTimes="0;0.16;0.24;0.5;0.72;0.8;1"
+        values=".18;.38;.6;.48;.6;.46;.18"/>
+    </stop>
+  </linearGradient>
+
+  <!-- ============================== SUN ============================== -->
+  <radialGradient id="gSunDisc">
+    <stop offset="0" stop-color="#fffdf2">
+      <animate attributeName="stop-color" dur="96s" repeatCount="indefinite"
+        keyTimes="0;0.16;0.26;0.5;0.74;0.84;1"
+        values="#ffe9a8;#ffcf80;#fff4d2;#fffdf2;#fff0c4;#ffb060;#ffe9a8"/>
+    </stop>
+    <stop offset="0.72" stop-color="#ffe27a">
+      <animate attributeName="stop-color" dur="96s" repeatCount="indefinite"
+        keyTimes="0;0.16;0.26;0.5;0.74;0.84;1"
+        values="#ffb64e;#ff8a3c;#ffdc86;#ffeeb0;#ff9e4e;#ff6a2e;#ffb64e"/>
+    </stop>
+    <stop offset="1" stop-color="#ffb64e" stop-opacity="0"/>
+  </radialGradient>
+
+  <radialGradient id="gSunHalo">
+    <stop offset="0" stop-color="#fff0c0" stop-opacity=".55">
+      <animate attributeName="stop-color" dur="96s" repeatCount="indefinite"
+        keyTimes="0;0.18;0.3;0.5;0.7;0.82;1"
+        values="#ffc070;#ff9a48;#fff0c0;#fff6dc;#ffcf8a;#ff8a3e;#ffc070"/>
+      <animate attributeName="stop-opacity" dur="96s" repeatCount="indefinite"
+        keyTimes="0;0.18;0.3;0.5;0.7;0.82;1"
+        values=".7;.85;.5;.34;.55;.85;.7"/>
+    </stop>
+    <stop offset="0.42" stop-color="#ffe9b0" stop-opacity=".15"/>
+    <stop offset="1" stop-color="#ffe9b0" stop-opacity="0"/>
+  </radialGradient>
+
+  <radialGradient id="gHorizonGlow">
+    <stop offset="0" stop-color="#ff9d4e" stop-opacity=".62">
+      <animate attributeName="stop-opacity" dur="96s" repeatCount="indefinite"
+        keyTimes="0;0.1;0.2;0.28;0.38;0.6;0.7;0.78;0.88;1"
+        values="0;0;.45;.62;.3;0;.35;.6;.18;0"/>
+    </stop>
+    <stop offset="0.5" stop-color="#ff7a4a" stop-opacity=".2">
+      <animate attributeName="stop-opacity" dur="96s" repeatCount="indefinite"
+        keyTimes="0;0.1;0.2;0.28;0.38;0.6;0.7;0.78;0.88;1"
+        values="0;0;.16;.24;.1;0;.12;.22;.06;0"/>
+    </stop>
+    <stop offset="1" stop-color="#ff6a3a" stop-opacity="0"/>
+  </radialGradient>
+
+  <!-- ============================== MOON ============================== -->
+  <radialGradient id="gMoonGlow">
+    <stop offset="0"   stop-color="#cfe2ff" stop-opacity=".40"/>
+    <stop offset="0.3" stop-color="#a8c8ff" stop-opacity=".14"/>
+    <stop offset="1"   stop-color="#8fb4ff" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="gMoonDisc" cx="0.38" cy="0.34">
+    <stop offset="0"    stop-color="#fffdf6"/>
+    <stop offset="0.62" stop-color="#f2ecdc"/>
+    <stop offset="1"    stop-color="#cdc6b4"/>
+  </radialGradient>
+
+  <!-- ============================= WATER ============================= -->
+  <linearGradient id="gWater" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#0d1c36">
+      <animate attributeName="stop-color" dur="96s" repeatCount="indefinite"
+        keyTimes="0;0.08;0.16;0.24;0.34;0.5;0.62;0.72;0.8;0.88;1"
+        values="#0b1830;#0d1c38;#2b4570;#6d7c98;#3f78a8;#4584b4;#417aa8;#6a6a84;#25344f;#101f3a;#0b1830"/>
+    </stop>
+    <stop offset="0.45" stop-color="#08152b">
+      <animate attributeName="stop-color" dur="96s" repeatCount="indefinite"
+        keyTimes="0;0.08;0.16;0.24;0.34;0.5;0.62;0.72;0.8;0.88;1"
+        values="#061124;#07132a;#1b3055;#41608a;#275f92;#2b689e;#285f92;#485274;#1a2946;#09152b;#061124"/>
+    </stop>
+    <stop offset="1" stop-color="#050e1f">
+      <animate attributeName="stop-color" dur="96s" repeatCount="indefinite"
+        keyTimes="0;0.08;0.16;0.24;0.34;0.5;0.62;0.72;0.8;0.88;1"
+        values="#040b1a;#050d1e;#10203c;#26405f;#17476f;#1a4c74;#17456c;#2c3c5a;#101d33;#060f20;#040b1a"/>
+    </stop>
+  </linearGradient>
+
+  <linearGradient id="gRipple" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0"   stop-color="#e2f1ff" stop-opacity="0"/>
+    <stop offset="0.5" stop-color="#e2f1ff" stop-opacity=".55"/>
+    <stop offset="1"   stop-color="#e2f1ff" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="gRippleWarm" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0"   stop-color="#ffcf92" stop-opacity="0"/>
+    <stop offset="0.5" stop-color="#ffcf92" stop-opacity=".62"/>
+    <stop offset="1"   stop-color="#ffcf92" stop-opacity="0"/>
+  </linearGradient>
+
+  <!-- ============================ FACADES ============================ -->
+  <linearGradient id="gGlassCool" x1="0.1" y1="0" x2="0.9" y2="0.35">
+    <stop offset="0" stop-color="#1b2846">
+      <animate attributeName="stop-color" dur="96s" repeatCount="indefinite"
+        keyTimes="0;0.08;0.16;0.24;0.34;0.5;0.62;0.72;0.8;0.88;1"
+        values="#121a2e;#141e36;#3d5580;#7d9cc4;#8bb9de;#9cc2e2;#90b6d8;#8a9fc4;#2a3654;#16203a;#121a2e"/>
+    </stop>
+    <stop offset="0.55" stop-color="#587fa8">
+      <animate attributeName="stop-color" dur="96s" repeatCount="indefinite"
+        keyTimes="0;0.08;0.16;0.24;0.34;0.5;0.62;0.72;0.8;0.88;1"
+        values="#0e1526;#101a2e;#33486c;#607da6;#6f9dc6;#7ba6ce;#7499bd;#68799e;#22304a;#111b2e;#0e1526"/>
+    </stop>
+    <stop offset="1" stop-color="#0e1729">
+      <animate attributeName="stop-color" dur="96s" repeatCount="indefinite"
+        keyTimes="0;0.08;0.16;0.24;0.34;0.5;0.62;0.72;0.8;0.88;1"
+        values="#0a1120;#0c1425;#24344f;#40587a;#48739c;#4a6f94;#45688c;#3f5678;#1e2a40;#0d1626;#0a1120"/>
+    </stop>
+  </linearGradient>
+
+  <linearGradient id="gGlassDark" x1="0.15" y1="0" x2="0.85" y2="0.3">
+    <stop offset="0" stop-color="#101827">
+      <animate attributeName="stop-color" dur="96s" repeatCount="indefinite"
+        keyTimes="0;0.08;0.16;0.24;0.34;0.5;0.62;0.72;0.8;0.88;1"
+        values="#0b111d;#0d1421;#22304a;#40536f;#4a6284;#4e688a;#4a6280;#415272;#1b2639;#0e1523;#0b111d"/>
+    </stop>
+    <stop offset="1" stop-color="#080d16">
+      <animate attributeName="stop-color" dur="96s" repeatCount="indefinite"
+        keyTimes="0;0.08;0.16;0.24;0.34;0.5;0.62;0.72;0.8;0.88;1"
+        values="#060a12;#070b14;#131c2c;#26344a;#2c3d58;#2f4258;#2c3d54;#263148;#121a27;#080d16;#060a12"/>
+    </stop>
+  </linearGradient>
+
+  <linearGradient id="gGlassGreen" x1="0.1" y1="0" x2="0.9" y2="0.4">
+    <stop offset="0" stop-color="#14241f">
+      <animate attributeName="stop-color" dur="96s" repeatCount="indefinite"
+        keyTimes="0;0.08;0.16;0.24;0.34;0.5;0.62;0.72;0.8;0.88;1"
+        values="#14241f;#172a24;#2f4a41;#587a6c;#6f9a88;#78a692;#719c8a;#62827a;#2f4640;#182b26;#14241f"/>
+    </stop>
+    <stop offset="1" stop-color="#0a1411">
+      <animate attributeName="stop-color" dur="96s" repeatCount="indefinite"
+        keyTimes="0;0.08;0.16;0.24;0.34;0.5;0.62;0.72;0.8;0.88;1"
+        values="#0a1411;#0c1815;#1b2c26;#35504a;#47695e;#4d7365;#496c5f;#3f5852;#1f312c;#0e1a17;#0a1411"/>
+    </stop>
+  </linearGradient>
+
+  <linearGradient id="gConcrete" x1="0.1" y1="0" x2="0.9" y2="0.3">
+    <stop offset="0" stop-color="#1e2740">
+      <animate attributeName="stop-color" dur="96s" repeatCount="indefinite"
+        keyTimes="0;0.08;0.16;0.24;0.34;0.5;0.62;0.72;0.8;0.88;1"
+        values="#141c30;#17203a;#46547a;#92a4c2;#b9cde6;#c4d8ee;#bbcee6;#a89fc0;#3c4763;#1a2338;#141c30"/>
+    </stop>
+    <stop offset="1" stop-color="#111828">
+      <animate attributeName="stop-color" dur="96s" repeatCount="indefinite"
+        keyTimes="0;0.08;0.16;0.24;0.34;0.5;0.62;0.72;0.8;0.88;1"
+        values="#0c1220;#0e1526;#2a3450;#5b6d8e;#7c96b8;#84a0c2;#7c94b6;#6e6a88;#263047;#101728;#0c1220"/>
+    </stop>
+  </linearGradient>
+
+  <linearGradient id="gStone" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#2a2a34">
+      <animate attributeName="stop-color" dur="96s" repeatCount="indefinite"
+        keyTimes="0;0.08;0.16;0.24;0.34;0.5;0.62;0.72;0.8;0.88;1"
+        values="#2a2a34;#2f2f3a;#6b6470;#cfc4b4;#e6dccb;#efe6d6;#eadfcf;#c9a894;#6a5f60;#33323c;#2a2a34"/>
+    </stop>
+    <stop offset="0.62" stop-color="#bfb4a2">
+      <animate attributeName="stop-color" dur="96s" repeatCount="indefinite"
+        keyTimes="0;0.08;0.16;0.24;0.34;0.5;0.62;0.72;0.8;0.88;1"
+        values="#20202a;#23232d;#544e58;#b5aa9a;#cdc2b0;#d6cbb8;#cfc4b1;#b09384;#564e54;#26252e;#20202a"/>
+    </stop>
+    <stop offset="1" stop-color="#191922">
+      <animate attributeName="stop-color" dur="96s" repeatCount="indefinite"
+        keyTimes="0;0.08;0.16;0.24;0.34;0.5;0.62;0.72;0.8;0.88;1"
+        values="#191922;#1c1c26;#454049;#9a9082;#b3a897;#bfb4a2;#b8ad9c;#9a7f70;#4a4348;#201f28;#191922"/>
+    </stop>
+  </linearGradient>
+
+  <linearGradient id="gPearlBody" x1="0.15" y1="0" x2="0.85" y2="0.2">
+    <stop offset="0" stop-color="#241d2c">
+      <animate attributeName="stop-color" dur="96s" repeatCount="indefinite"
+        keyTimes="0;0.08;0.16;0.24;0.34;0.5;0.62;0.72;0.8;0.88;1"
+        values="#1e1c26;#211f2c;#574554;#a89a9c;#c4b8b8;#d2c6c4;#cabdba;#ac9a9a;#4e4650;#221f2c;#1e1c26"/>
+    </stop>
+    <stop offset="1" stop-color="#150f1a">
+      <animate attributeName="stop-color" dur="96s" repeatCount="indefinite"
+        keyTimes="0;0.08;0.16;0.24;0.34;0.5;0.62;0.72;0.8;0.88;1"
+        values="#12101a;#141120;#352834;#6b5f62;#827577;#8b7f80;#86797b;#77676a;#332c36;#151220;#12101a"/>
+    </stop>
+  </linearGradient>
+
+  <!-- Oriental-Pearl spheres: lacquered pink-red glass -->
+  <radialGradient id="gPearlSphere" cx="0.36" cy="0.30" r="0.80">
+    <stop offset="0" stop-color="#e8a4b2">
+      <animate attributeName="stop-color" dur="96s" repeatCount="indefinite"
+        keyTimes="0;0.16;0.26;0.5;0.72;0.82;1"
+        values="#42202c;#5e2c3a;#c07d8c;#d698a4;#c8808e;#6e3040;#42202c"/>
+    </stop>
+    <stop offset="0.55" stop-color="#c44258">
+      <animate attributeName="stop-color" dur="96s" repeatCount="indefinite"
+        keyTimes="0;0.16;0.26;0.5;0.72;0.82;1"
+        values="#33141e;#4a1c28;#9a2c40;#b23a4e;#a03044;#54192a;#33141e"/>
+    </stop>
+    <stop offset="1" stop-color="#78202f">
+      <animate attributeName="stop-color" dur="96s" repeatCount="indefinite"
+        keyTimes="0;0.16;0.26;0.5;0.72;0.82;1"
+        values="#180a10;#220e16;#5e1a28;#78202f;#6a1c2a;#280f18;#180a10"/>
+    </stop>
+  </radialGradient>
+  <radialGradient id="gPearlGlow">
+    <stop offset="0"   stop-color="#ff86b0" stop-opacity=".95"/>
+    <stop offset="0.4" stop-color="#ff4d86" stop-opacity=".42"/>
+    <stop offset="1"   stop-color="#ff2e72" stop-opacity="0"/>
+  </radialGradient>
+
+  <!-- teal glass domes -->
+  <radialGradient id="gDome" cx="0.34" cy="0.26" r="0.88">
+    <stop offset="0" stop-color="#8cc4ac">
+      <animate attributeName="stop-color" dur="96s" repeatCount="indefinite"
+        keyTimes="0;0.16;0.26;0.5;0.72;0.82;1"
+        values="#141f1c;#18251f;#5a8874;#8fc2b0;#88b0a2;#28403a;#141f1c"/>
+    </stop>
+    <stop offset="0.6" stop-color="#4f8a76">
+      <animate attributeName="stop-color" dur="96s" repeatCount="indefinite"
+        keyTimes="0;0.16;0.26;0.5;0.72;0.82;1"
+        values="#0d1512;#101a16;#33584a;#52887a;#4d7a6e;#1a2a24;#0d1512"/>
+    </stop>
+    <stop offset="1" stop-color="#1e3a30">
+      <animate attributeName="stop-color" dur="96s" repeatCount="indefinite"
+        keyTimes="0;0.16;0.26;0.5;0.72;0.82;1"
+        values="#08120e;#0b1712;#1b2f26;#2a4c40;#26443a;#0f1e18;#08120e"/>
+    </stop>
+  </radialGradient>
+  <radialGradient id="gDomeGlow">
+    <stop offset="0"   stop-color="#8ff0d0" stop-opacity=".55"/>
+    <stop offset="0.5" stop-color="#4fd0a8" stop-opacity=".22"/>
+    <stop offset="1"   stop-color="#2fae8a" stop-opacity="0"/>
+  </radialGradient>
+
+  <!-- Shanghai Tower / SWFC glass -->
+  <linearGradient id="gTowerTwist" x1="0.05" y1="0" x2="0.95" y2="0.25">
+    <stop offset="0" stop-color="#20304e">
+      <animate attributeName="stop-color" dur="96s" repeatCount="indefinite"
+        keyTimes="0;0.08;0.16;0.24;0.34;0.5;0.62;0.72;0.8;0.88;1"
+        values="#16223a;#182640;#4a5c86;#9db0ce;#c6daf0;#d8e9fb;#cbdcf1;#a8a2bf;#44506d;#1c2640;#16223a"/>
+    </stop>
+    <stop offset="0.48" stop-color="#8fb2d4">
+      <animate attributeName="stop-color" dur="96s" repeatCount="indefinite"
+        keyTimes="0;0.08;0.16;0.24;0.34;0.5;0.62;0.72;0.8;0.88;1"
+        values="#101a2e;#121d33;#33446a;#7288ac;#93b2d4;#9dbcdD;#93b0cf;#7f83a6;#33405a;#141d31;#101a2e"/>
+    </stop>
+    <stop offset="1" stop-color="#3d5878">
+      <animate attributeName="stop-color" dur="96s" repeatCount="indefinite"
+        keyTimes="0;0.08;0.16;0.24;0.34;0.5;0.62;0.72;0.8;0.88;1"
+        values="#0d1526;#0f182a;#1e2a44;#405878;#5a7ea6;#6488b0;#5e7fa6;#556284;#243149;#111a2c;#0d1526"/>
+    </stop>
+  </linearGradient>
+
+  <linearGradient id="gSWFC" x1="0.08" y1="0" x2="0.92" y2="0.2">
+    <stop offset="0" stop-color="#93b4d6">
+      <animate attributeName="stop-color" dur="96s" repeatCount="indefinite"
+        keyTimes="0;0.08;0.16;0.24;0.34;0.5;0.62;0.72;0.8;0.88;1"
+        values="#141d33;#16203c;#3e4e78;#8496b6;#aec6e2;#c2d9f2;#b4cbe6;#948eb2;#3a4560;#18213a;#141d33"/>
+    </stop>
+    <stop offset="0.5" stop-color="#6e90b4">
+      <animate attributeName="stop-color" dur="96s" repeatCount="indefinite"
+        keyTimes="0;0.08;0.16;0.24;0.34;0.5;0.62;0.72;0.8;0.88;1"
+        values="#131c31;#151f36;#2c3a5c;#5f7396;#7f9cc2;#8daace;#86a1c5;#787a9c;#33405c;#182135;#131c31"/>
+    </stop>
+    <stop offset="1" stop-color="#2f4864">
+      <animate attributeName="stop-color" dur="96s" repeatCount="indefinite"
+        keyTimes="0;0.08;0.16;0.24;0.34;0.5;0.62;0.72;0.8;0.88;1"
+        values="#0b1220;#0c1424;#18223a;#33476a;#4c6c92;#54749c;#4e6c92;#455577;#1d283e;#0e1626;#0b1220"/>
+    </stop>
+  </linearGradient>
+
+  <!-- Jin Mao: bronze / warm stone tiers -->
+  <linearGradient id="gJinMao" x1="0.1" y1="0" x2="0.9" y2="0.25">
+    <stop offset="0" stop-color="#2a2430">
+      <animate attributeName="stop-color" dur="96s" repeatCount="indefinite"
+        keyTimes="0;0.08;0.16;0.24;0.34;0.5;0.62;0.72;0.8;0.88;1"
+        values="#1e1b24;#211e2a;#5e5560;#9c9084;#b2a798;#bcb1a2;#b5aa9b;#9c8676;#4e4750;#231f2a;#1e1b24"/>
+    </stop>
+    <stop offset="1" stop-color="#171320">
+      <animate attributeName="stop-color" dur="96s" repeatCount="indefinite"
+        keyTimes="0;0.08;0.16;0.24;0.34;0.5;0.62;0.72;0.8;0.88;1"
+        values="#100e18;#121020;#38323c;#726858;#82776a;#8a7f72;#84796c;#71604f;#302a34;#131120;#100e18"/>
+    </stop>
+  </linearGradient>
+
+  <!-- trees -->
+  <linearGradient id="gTreeBase" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#5b6b2c"/>
+    <stop offset="1" stop-color="#2d3a18"/>
+  </linearGradient>
+
+  <!-- warm / cool global grades -->
+  <radialGradient id="gWarmGrade" cx="0.5" cy="0.86" r="0.9">
+    <stop offset="0"   stop-color="#ff9a4a" stop-opacity=".55"/>
+    <stop offset="0.6" stop-color="#ff7a3a" stop-opacity=".22"/>
+    <stop offset="1"   stop-color="#e0603a" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="gVignette" cx="0.5" cy="0.46" r="0.78">
+    <stop offset="0.62" stop-color="#000000" stop-opacity="0"/>
+    <stop offset="1"    stop-color="#000308" stop-opacity=".26"/>
+  </radialGradient>
+
+  <!-- ===================== DAYTIME GLASS / STRUCTURE ===================== -->
+  <pattern id="pWinA" width="15" height="19" patternUnits="userSpaceOnUse">
+    <rect x="2.5" y="3.5" width="10" height="12" fill="#eaf4ff" opacity=".20"/>
+  </pattern>
+  <pattern id="pWinB" width="11" height="15" patternUnits="userSpaceOnUse">
+    <rect x="2" y="3" width="7" height="9" fill="#eaf4ff" opacity=".17"/>
+  </pattern>
+  <pattern id="pWinC" width="19" height="13" patternUnits="userSpaceOnUse">
+    <rect x="3" y="3" width="13" height="7" fill="#eaf4ff" opacity=".18"/>
+  </pattern>
+  <pattern id="pWinD" width="24" height="9" patternUnits="userSpaceOnUse">
+    <rect x="0" y="0" width="24" height="1" fill="#0a1424" opacity=".26"/>
+    <rect x="3" y="3" width="18" height="3" fill="#eaf4ff" opacity=".13"/>
+  </pattern>
+  <!-- vertical mullions -->
+  <pattern id="pMul" width="9" height="10" patternUnits="userSpaceOnUse">
+    <rect width="1" height="10" fill="#08111f" opacity=".30"/>
+  </pattern>
+  <!-- fine horizontal floor bands -->
+  <pattern id="pBand" width="10" height="10" patternUnits="userSpaceOnUse">
+    <rect width="10" height="1.1" fill="#08111f" opacity=".22"/>
+  </pattern>
+  <!-- Shanghai Tower spiral curtain-wall banding -->
+  <pattern id="pTwist" width="10" height="12" patternUnits="userSpaceOnUse"
+           patternTransform="rotate(-7)">
+    <rect width="10" height="1.4" fill="#0a1526" opacity=".30"/>
+    <rect y="1.4" width="10" height="1" fill="#f2f9ff" opacity=".16"/>
+  </pattern>
+  <!-- SWFC / generic diagrid -->
+  <pattern id="pDiag" width="16" height="16" patternUnits="userSpaceOnUse">
+    <path d="M0,16 L16,0 M-4,4 L4,-4 M12,20 L20,12" stroke="#0a1526"
+          stroke-width="1" opacity=".26" fill="none"/>
+  </pattern>
+  <!-- Pearl-sphere diamond lattice -->
+  <pattern id="pLat" width="14" height="14" patternUnits="userSpaceOnUse">
+    <path d="M0,7 L7,0 L14,7 L7,14 Z" stroke="#ffd9e2" stroke-width="1.1"
+          fill="none" opacity=".5"/>
+  </pattern>
+  <!-- glass-dome lattice -->
+  <pattern id="pLatG" width="17" height="17" patternUnits="userSpaceOnUse">
+    <path d="M0,8.5 L8.5,0 L17,8.5 L8.5,17 Z" stroke="#d8fff0" stroke-width="1.2"
+          fill="none" opacity=".42"/>
+  </pattern>
+  <!-- colonnade arcade -->
+  <pattern id="pArcade" width="21" height="120" patternUnits="userSpaceOnUse">
+    <rect x="0"  y="0" width="4"  height="120" fill="#8d8474" opacity=".55"/>
+    <path d="M6,120 L6,44 A7.5,7.5 0 0 1 19,44 L19,120 Z" fill="#2b2a33" opacity=".62"/>
+    <path d="M6,120 L6,44 A7.5,7.5 0 0 1 19,44 L19,120" fill="none"
+          stroke="#f4ecdc" stroke-width="1.2" opacity=".5"/>
+  </pattern>
+  <!-- balustrade -->
+  <pattern id="pBalustrade" width="13" height="14" patternUnits="userSpaceOnUse">
+    <path d="M4,14 L4,4 A2.5,3 0 0 1 9,4 L9,14 Z" fill="#efe6d6" opacity=".85"/>
+  </pattern>
+
+  <!-- ===================== NIGHT LIT-WINDOW PATTERNS =====================
+       Irregular tiles so a big facade never reads as a perfect grid.
+       ================================================================== -->
+  <pattern id="pLitA" width="58" height="74" patternUnits="userSpaceOnUse">
+    <g fill="#ffd18a">
+      <rect x="5"  y="6"  width="6.5" height="8" opacity=".80"/>
+      <rect x="20" y="6"  width="6.5" height="8" opacity=".22"/>
+      <rect x="35" y="6"  width="6.5" height="8" opacity=".52"/>
+      <rect x="5"  y="25" width="6.5" height="8" opacity=".16"/>
+      <rect x="20" y="25" width="6.5" height="8" opacity=".68"/>
+      <rect x="35" y="25" width="6.5" height="8" opacity=".38"/>
+      <rect x="50" y="25" width="6.5" height="8" opacity=".88"/>
+      <rect x="5"  y="44" width="6.5" height="8" opacity=".50"/>
+      <rect x="35" y="44" width="6.5" height="8" opacity=".76"/>
+      <rect x="50" y="44" width="6.5" height="8" opacity=".28"/>
+      <rect x="20" y="63" width="6.5" height="8" opacity=".58"/>
+      <rect x="35" y="63" width="6.5" height="8" opacity=".13"/>
+      <rect x="50" y="63" width="6.5" height="8" opacity=".64"/>
+    </g>
+  </pattern>
+  <pattern id="pLitB" width="50" height="86" patternUnits="userSpaceOnUse"
+           patternTransform="translate(7,11)">
+    <g fill="#ffe0a8">
+      <rect x="3"  y="5"  width="5" height="7" opacity=".66"/>
+      <rect x="15" y="5"  width="5" height="7" opacity=".15"/>
+      <rect x="27" y="5"  width="5" height="7" opacity=".44"/>
+      <rect x="39" y="5"  width="5" height="7" opacity=".84"/>
+      <rect x="3"  y="23" width="5" height="7" opacity=".30"/>
+      <rect x="27" y="23" width="5" height="7" opacity=".08"/>
+      <rect x="39" y="23" width="5" height="7" opacity=".50"/>
+      <rect x="15" y="41" width="5" height="7" opacity=".86"/>
+      <rect x="27" y="41" width="5" height="7" opacity=".36"/>
+      <rect x="39" y="41" width="5" height="7" opacity=".60"/>
+      <rect x="3"  y="59" width="5" height="7" opacity=".12"/>
+      <rect x="15" y="59" width="5" height="7" opacity=".54"/>
+      <rect x="39" y="59" width="5" height="7" opacity=".26"/>
+      <rect x="3"  y="77" width="5" height="7" opacity=".58"/>
+      <rect x="27" y="77" width="5" height="7" opacity=".05"/>
+      <rect x="39" y="77" width="5" height="7" opacity=".74"/>
+    </g>
+  </pattern>
+  <pattern id="pLitC" width="72" height="50" patternUnits="userSpaceOnUse"
+           patternTransform="translate(3,5)">
+    <g fill="#ffca7a">
+      <rect x="4"  y="4"  width="9" height="5" opacity=".74"/>
+      <rect x="22" y="4"  width="9" height="5" opacity=".20"/>
+      <rect x="40" y="4"  width="9" height="5" opacity=".48"/>
+      <rect x="58" y="4"  width="9" height="5" opacity=".82"/>
+      <rect x="4"  y="18" width="9" height="5" opacity=".13"/>
+      <rect x="22" y="18" width="9" height="5" opacity=".60"/>
+      <rect x="58" y="18" width="9" height="5" opacity=".32"/>
+      <rect x="4"  y="32" width="9" height="5" opacity=".54"/>
+      <rect x="40" y="32" width="9" height="5" opacity=".10"/>
+      <rect x="58" y="32" width="9" height="5" opacity=".42"/>
+      <rect x="22" y="44" width="9" height="4" opacity=".66"/>
+      <rect x="40" y="44" width="9" height="4" opacity=".50"/>
+    </g>
+  </pattern>
+  <!-- cool white LED wash for the supertalls -->
+  <pattern id="pLitLED" width="34" height="26" patternUnits="userSpaceOnUse"
+           patternTransform="rotate(-7)">
+    <g fill="#cfe8ff">
+      <rect x="3"  y="4"  width="28" height="1.5" opacity=".80"/>
+      <rect x="3"  y="12" width="28" height="1.5" opacity=".24"/>
+      <rect x="3"  y="20" width="28" height="1.5" opacity=".54"/>
+    </g>
+  </pattern>
+
+  <!-- ============================== FILTERS ============================== -->
+  <filter id="fBloom" x="-25%" y="-25%" width="150%" height="150%">
+    <feGaussianBlur stdDeviation="3.4"/>
+  </filter>
+  <filter id="fSoftGlow" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur stdDeviation="7"/>
+  </filter>
+  <filter id="fCloud" x="-40%" y="-70%" width="180%" height="240%">
+    <feGaussianBlur stdDeviation="13"/>
+  </filter>
+  <filter id="fTree" x="-15%" y="-25%" width="130%" height="150%">
+    <feGaussianBlur stdDeviation="1.5"/>
+  </filter>
+  <!-- water: mirror the skyline, break it up with drifting turbulence -->
+  <filter id="fRipple" x="-12%" y="-12%" width="124%" height="124%"
+          color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.013 0.055"
+                  numOctaves="2" seed="9" result="turb">
+      <animate attributeName="baseFrequency" dur="24s" repeatCount="indefinite"
+               values="0.013 0.055;0.017 0.068;0.013 0.055"/>
+    </feTurbulence>
+    <feDisplacementMap in="SourceGraphic" in2="turb" scale="17"
+                       xChannelSelector="R" yChannelSelector="G"/>
+    <feGaussianBlur stdDeviation="1.7"/>
+  </filter>
+
+  <!-- =====================================================================
+       SILHOUETTES.  Ground line = y 786.  Waterline = y 838.
+       Each is a bare <path>/<circle> so <use> can supply the fill.
+       ===================================================================== -->
+
+  <!-- continuous low waterfront building line (fills any sky gap) -->
+  <path id="shWf" d="M-12,786 V716 H62 V704 H182 V718 H300 V706 H424 V720
+                     H556 V704 H700 V716 H842 V702 H1012 V786 Z"/>
+
+  <!-- far-left blocks -->
+  <path id="sh01" d="M-12,786 V478 H20 V466 H46 V478 H58 V786 Z"/>
+  <path id="sh02" d="M40,786 V424 H72 V412 H112 V424 H140 V786 Z"/>
+  <path id="sh03" d="M116,786 V492 H150 V482 H182 V492 H196 V786 Z"/>
+
+  <!-- mid-rise cluster behind the Pearl's legs -->
+  <path id="sh05" d="M184,786 V512 H214 V500 H248 V512 H272 V786 Z"/>
+  <path id="sh06" d="M266,786 V600 H310 V786 Z"/>
+
+  <!-- the tall dark-curtain-wall tower -->
+  <path id="sh07" d="M304,786 V470 H318 V452 H334 V444 H376 V452 H384 V470
+                     H394 V786 Z"/>
+
+  <path id="sh08" d="M388,786 V572 H432 V786 Z"/>
+  <path id="sh09" d="M428,786 V598 H462 V786 Z"/>
+  <path id="sh10" d="M458,786 V604 H500 V786 Z"/>
+
+  <!-- Jin Mao — stepped pagoda tiers + mast -->
+  <path id="sh11" d="M560,786 V656 H566 V620 H572 V586 H578 V552 H584 V518
+                     H590 V486 H596 V456 H602 V430 H606 V412 H634 V430 H638
+                     V456 H644 V486 H650 V518 H656 V552 H662 V586 H668 V620
+                     H674 V656 H680 V786 Z"/>
+  <path id="sh11s" d="M616,412 L619,364 L623,364 L626,412 Z"/>
+
+  <!-- SWFC — tapered slab with the trapezoid aperture (evenodd = hole) -->
+  <path id="sh12" fill-rule="evenodd"
+        d="M644,786 L662,282 L742,282 L754,786 Z
+           M668,296 L736,296 L723,356 L681,356 Z"/>
+
+  <path id="sh13" d="M736,786 V440 H748 V430 H784 V440 H792 V786 Z"/>
+
+  <!-- teal-green curtain-wall tower -->
+  <path id="sh14" d="M782,786 V478 H806 V468 H872 V478 H898 V786 Z"/>
+
+  <!-- Shanghai Tower — twisted silhouette, widest at the base -->
+  <path id="sh15" d="M850,786
+                     C851,700 853,610 856,520
+                     C859,430 863,340 867,250
+                     C870,180 874,112 877,66
+                     C877,55 878,50 881,48
+                     C893,41 923,40 937,46
+                     C940,48 941,54 941,61
+                     C945,132 950,216 955,300
+                     C961,396 968,492 974,582
+                     C979,662 983,732 985,786 Z"/>
+  <path id="sh15c" d="M898,46 C906,30 918,28 926,44 Z"/>
+
+  <path id="sh16" d="M888,786 V552 H940 V540 H1012 V786 Z"/>
+  <path id="sh17" d="M964,786 V508 H1012 V786 Z"/>
+
+  <!-- = Oriental Pearl Tower = -->
+  <path id="peMast" d="M137,153 L141,18 L147,18 L151,153 Z"/>
+  <path id="peMastBars" d="M132,48 H156 M133,82 H155"
+        stroke="currentColor" stroke-width="1.6" fill="none"/>
+  <ellipse id="peCollar" cx="144" cy="149" rx="20" ry="6.5"/>
+  <circle  id="peUp"     cx="144" cy="189" r="42"/>
+  <path    id="peNeck"   d="M128,234 H160 V304 H128 Z"/>
+  <path    id="peShaft"  d="M129,300 H159 L162,558 H126 Z"/>
+  <path    id="peRings"  d="M126,324 H162 M125,358 H163 M125,392 H163
+                            M124,426 H164 M124,460 H164 M123,494 H165
+                            M123,528 H165"
+          stroke="currentColor" stroke-width="2.4" fill="none"/>
+  <circle  id="peLow"    cx="144" cy="602" r="47"/>
+  <!-- tripod columns -->
+  <path id="peLegL" d="M106,646 L126,652 L88,788 L66,788 Z"/>
+  <path id="peLegR" d="M182,646 L162,652 L200,788 L222,788 Z"/>
+  <path id="peLegC" d="M134,648 H154 V788 H134 Z"/>
+  <path id="peBrace" d="M120,672 L140,700 M104,712 L138,742 M168,672 L148,700
+                        M184,712 L150,742"
+        stroke="currentColor" stroke-width="3" fill="none"/>
+  <path id="pePlinth" d="M58,774 H230 V788 H58 Z"/>
+
+  <!-- = foreground glass domes = -->
+  <circle id="dm01" cx="227" cy="740" r="84"/>
+  <circle id="dm02" cx="598" cy="722" r="72"/>
+  <path id="dm01base" d="M150,776 H304 V790 H150 Z"/>
+  <path id="dm02base" d="M530,776 H666 V790 H530 Z"/>
+
+  <!-- = classical colonnade building = -->
+  <path id="fgBody" d="M232,788 V672 H554 V788 Z"/>
+  <path id="fgCornice" d="M222,674 V658 H564 V674 Z"/>
+  <path id="fgBalustrade" d="M228,642 H558 V658 H228 Z"/>
+  <path id="fgPavL" d="M232,660 V636 H276 V660 Z"/>
+  <path id="fgPavR" d="M510,660 V636 H554 V660 Z"/>
+  <path id="fgBase" d="M228,764 H558 V788 H228 Z"/>
+  <path id="fgLow1" d="M660,788 V664 H702 V652 H792 V664 H806 V788 Z"/>
+  <path id="fgLow2" d="M552,788 V678 H664 V788 Z"/>
+
+  <!-- distinct low waterfront blocks, drawn over the continuous band -->
+  <path id="lfA" d="M34,788 V722 H88 V712 H146 V724 H198 V788 Z"/>
+  <path id="lfB" d="M630,788 V702 H688 V692 H744 V706 H792 V788 Z"/>
+  <path id="lfC" d="M802,788 V716 H860 V708 H920 V720 H968 V788 Z"/>
+  <path id="lfD" d="M196,788 V734 H246 V788 Z"/>
+  <!-- mid-rise infill — the reference mid-ground is packed, not sparse -->
+  <path id="mfA" d="M172,788 V534 H204 V522 H246 V536 H270 V788 Z"/>
+  <path id="mfC" d="M380,788 V516 H410 V504 H448 V518 H472 V788 Z"/>
+  <path id="mfD" d="M462,788 V562 H504 V788 Z"/>
+  <path id="mfE" d="M494,788 V540 H534 V528 H568 V788 Z"/>
+  <path id="mfF" d="M566,788 V586 H612 V788 Z"/>
+  <path id="mfG" d="M736,788 V546 H782 V534 H800 V788 Z"/>
+  <path id="mfH" d="M892,788 V558 H940 V546 H962 V788 Z"/>
+  <path id="mfI" d="M946,788 V520 H1012 V788 Z"/>
+  <path id="mfJ" d="M104,788 V566 H150 V554 H178 V788 Z"/>
+
+  <!-- rooftop clutter: tanks, plant rooms, masts -->
+  <path id="roofA" d="M96,712 V700 H120 V712 Z M152,724 V714 H170 V724 Z"/>
+  <path id="roofB" d="M694,692 V680 H718 V692 Z M748,706 V696 H766 V706 Z"/>
+  <path id="roofC" d="M866,708 V696 H890 V708 Z"/>
+  <path id="mastA" d="M60,712 V682 M108,700 V674 M704,680 V654"
+        stroke="currentColor" stroke-width="1.6" fill="none"/>
+
+  <!-- = waterfront tree band (autumn + evergreen) = -->
+  <g id="treeShapes">
+    <g fill="#1f3117">
+      <ellipse cx="-28" cy="799" rx="24" ry="27"/>
+      <ellipse cx="17" cy="804" rx="26" ry="26"/>
+      <ellipse cx="64" cy="802" rx="25" ry="27"/>
+      <ellipse cx="94" cy="796" rx="24" ry="25"/>
+      <ellipse cx="135" cy="798" rx="27" ry="22"/>
+      <ellipse cx="172" cy="803" rx="33" ry="26"/>
+      <ellipse cx="203" cy="797" rx="32" ry="28"/>
+      <ellipse cx="240" cy="800" rx="25" ry="27"/>
+      <ellipse cx="261" cy="798" rx="33" ry="27"/>
+      <ellipse cx="298" cy="803" rx="29" ry="22"/>
+      <ellipse cx="325" cy="799" rx="26" ry="22"/>
+      <ellipse cx="371" cy="804" rx="34" ry="27"/>
+      <ellipse cx="390" cy="799" rx="31" ry="29"/>
+      <ellipse cx="424" cy="804" rx="32" ry="30"/>
+      <ellipse cx="479" cy="800" rx="25" ry="29"/>
+      <ellipse cx="505" cy="797" rx="36" ry="25"/>
+      <ellipse cx="539" cy="803" rx="32" ry="24"/>
+      <ellipse cx="564" cy="796" rx="32" ry="26"/>
+      <ellipse cx="592" cy="803" rx="31" ry="26"/>
+      <ellipse cx="629" cy="797" rx="29" ry="28"/>
+      <ellipse cx="679" cy="797" rx="33" ry="26"/>
+      <ellipse cx="693" cy="801" rx="36" ry="23"/>
+      <ellipse cx="740" cy="804" rx="26" ry="29"/>
+      <ellipse cx="772" cy="798" rx="33" ry="28"/>
+      <ellipse cx="821" cy="802" rx="36" ry="29"/>
+      <ellipse cx="837" cy="799" rx="24" ry="23"/>
+      <ellipse cx="888" cy="796" rx="31" ry="30"/>
+      <ellipse cx="913" cy="804" rx="34" ry="26"/>
+      <ellipse cx="936" cy="804" rx="34" ry="21"/>
+      <ellipse cx="977" cy="799" rx="27" ry="24"/>
+    </g>
+    <g fill="#35511d">
+      <ellipse cx="-7" cy="788" rx="26" ry="27"/>
+      <ellipse cx="7" cy="793" rx="20" ry="22"/>
+      <ellipse cx="41" cy="793" rx="24" ry="26"/>
+      <ellipse cx="98" cy="787" rx="24" ry="23"/>
+      <ellipse cx="120" cy="795" rx="25" ry="25"/>
+      <ellipse cx="156" cy="787" rx="25" ry="22"/>
+      <ellipse cx="192" cy="789" rx="23" ry="20"/>
+      <ellipse cx="227" cy="792" rx="25" ry="17"/>
+      <ellipse cx="262" cy="785" rx="27" ry="20"/>
+      <ellipse cx="298" cy="794" rx="21" ry="21"/>
+      <ellipse cx="337" cy="790" rx="25" ry="27"/>
+      <ellipse cx="362" cy="787" rx="24" ry="19"/>
+      <ellipse cx="408" cy="793" rx="23" ry="23"/>
+      <ellipse cx="424" cy="785" rx="23" ry="23"/>
+      <ellipse cx="475" cy="790" rx="19" ry="22"/>
+      <ellipse cx="512" cy="789" rx="21" ry="17"/>
+      <ellipse cx="533" cy="794" rx="24" ry="26"/>
+      <ellipse cx="582" cy="792" rx="24" ry="25"/>
+      <ellipse cx="602" cy="793" rx="28" ry="26"/>
+      <ellipse cx="625" cy="794" rx="23" ry="19"/>
+      <ellipse cx="665" cy="792" rx="24" ry="23"/>
+      <ellipse cx="702" cy="785" rx="25" ry="25"/>
+      <ellipse cx="754" cy="786" rx="24" ry="24"/>
+      <ellipse cx="771" cy="794" rx="23" ry="24"/>
+      <ellipse cx="800" cy="788" rx="22" ry="20"/>
+      <ellipse cx="839" cy="795" rx="26" ry="18"/>
+      <ellipse cx="886" cy="791" rx="20" ry="18"/>
+      <ellipse cx="899" cy="795" rx="29" ry="27"/>
+      <ellipse cx="948" cy="784" rx="24" ry="25"/>
+      <ellipse cx="995" cy="793" rx="23" ry="22"/>
+    </g>
+    <g fill="#4d6624">
+      <ellipse cx="-5" cy="780" rx="22" ry="19"/>
+      <ellipse cx="40" cy="779" rx="22" ry="19"/>
+      <ellipse cx="60" cy="787" rx="22" ry="16"/>
+      <ellipse cx="106" cy="779" rx="17" ry="16"/>
+      <ellipse cx="134" cy="781" rx="21" ry="16"/>
+      <ellipse cx="176" cy="787" rx="17" ry="15"/>
+      <ellipse cx="216" cy="776" rx="23" ry="15"/>
+      <ellipse cx="262" cy="777" rx="15" ry="17"/>
+      <ellipse cx="317" cy="786" rx="20" ry="20"/>
+      <ellipse cx="332" cy="778" rx="20" ry="16"/>
+      <ellipse cx="382" cy="787" rx="16" ry="14"/>
+      <ellipse cx="436" cy="779" rx="20" ry="15"/>
+      <ellipse cx="448" cy="779" rx="18" ry="15"/>
+      <ellipse cx="499" cy="776" rx="20" ry="17"/>
+      <ellipse cx="550" cy="781" rx="16" ry="16"/>
+      <ellipse cx="594" cy="777" rx="21" ry="16"/>
+      <ellipse cx="627" cy="778" rx="18" ry="20"/>
+      <ellipse cx="663" cy="781" rx="15" ry="17"/>
+      <ellipse cx="698" cy="784" rx="19" ry="17"/>
+      <ellipse cx="725" cy="782" rx="17" ry="16"/>
+      <ellipse cx="784" cy="778" rx="15" ry="14"/>
+      <ellipse cx="808" cy="781" rx="16" ry="14"/>
+      <ellipse cx="854" cy="787" rx="17" ry="13"/>
+      <ellipse cx="905" cy="784" rx="17" ry="19"/>
+      <ellipse cx="938" cy="777" rx="18" ry="15"/>
+      <ellipse cx="992" cy="777" rx="21" ry="17"/>
+    </g>
+    <g fill="#61752c">
+      <ellipse cx="-24" cy="776" rx="19" ry="11"/>
+      <ellipse cx="24" cy="776" rx="14" ry="14"/>
+      <ellipse cx="68" cy="770" rx="18" ry="14"/>
+      <ellipse cx="107" cy="775" rx="14" ry="11"/>
+      <ellipse cx="140" cy="780" rx="12" ry="14"/>
+      <ellipse cx="183" cy="779" rx="13" ry="15"/>
+      <ellipse cx="228" cy="779" rx="19" ry="15"/>
+      <ellipse cx="293" cy="775" rx="16" ry="10"/>
+      <ellipse cx="322" cy="772" rx="14" ry="15"/>
+      <ellipse cx="357" cy="780" rx="16" ry="15"/>
+      <ellipse cx="423" cy="779" rx="11" ry="14"/>
+      <ellipse cx="458" cy="778" rx="17" ry="16"/>
+      <ellipse cx="493" cy="773" rx="18" ry="13"/>
+      <ellipse cx="559" cy="779" rx="17" ry="13"/>
+      <ellipse cx="573" cy="782" rx="14" ry="15"/>
+      <ellipse cx="622" cy="772" rx="16" ry="10"/>
+      <ellipse cx="667" cy="780" rx="19" ry="13"/>
+      <ellipse cx="726" cy="782" rx="13" ry="14"/>
+      <ellipse cx="744" cy="782" rx="15" ry="12"/>
+      <ellipse cx="788" cy="777" rx="16" ry="14"/>
+      <ellipse cx="831" cy="779" rx="12" ry="16"/>
+      <ellipse cx="905" cy="774" rx="18" ry="13"/>
+      <ellipse cx="918" cy="775" rx="12" ry="14"/>
+      <ellipse cx="971" cy="782" rx="17" ry="16"/>
+    </g>
+    <g fill="#7e4a2e">
+      <ellipse cx="926" cy="783" rx="17" ry="23"/>
+      <ellipse cx="29" cy="777" rx="16" ry="19"/>
+      <ellipse cx="338" cy="785" rx="18" ry="18"/>
+      <ellipse cx="893" cy="772" rx="15" ry="15"/>
+      <ellipse cx="914" cy="780" rx="13" ry="18"/>
+      <ellipse cx="648" cy="776" rx="11" ry="20"/>
+      <ellipse cx="899" cy="783" rx="11" ry="18"/>
+      <ellipse cx="257" cy="780" rx="15" ry="23"/>
+      <ellipse cx="26" cy="775" rx="16" ry="21"/>
+      <ellipse cx="467" cy="781" rx="15" ry="22"/>
+      <ellipse cx="608" cy="778" rx="15" ry="19"/>
+      <ellipse cx="883" cy="775" rx="16" ry="20"/>
+      <ellipse cx="27" cy="781" rx="17" ry="14"/>
+      <ellipse cx="731" cy="776" rx="18" ry="14"/>
+      <ellipse cx="712" cy="778" rx="15" ry="19"/>
+      <ellipse cx="563" cy="772" rx="15" ry="19"/>
+      <ellipse cx="114" cy="783" rx="17" ry="23"/>
+      <ellipse cx="686" cy="775" rx="15" ry="21"/>
+      <ellipse cx="730" cy="774" rx="12" ry="19"/>
+      <ellipse cx="814" cy="777" rx="17" ry="23"/>
+      <ellipse cx="359" cy="776" rx="12" ry="23"/>
+      <ellipse cx="664" cy="772" rx="13" ry="17"/>
+      <ellipse cx="397" cy="774" rx="12" ry="20"/>
+      <ellipse cx="904" cy="772" rx="18" ry="19"/>
+      <ellipse cx="311" cy="771" rx="17" ry="15"/>
+      <ellipse cx="401" cy="782" rx="11" ry="22"/>
+    </g>
+    <g fill="#9c6a38">
+      <ellipse cx="775" cy="774" rx="10" ry="21"/>
+      <ellipse cx="506" cy="773" rx="12" ry="20"/>
+      <ellipse cx="839" cy="766" rx="13" ry="15"/>
+      <ellipse cx="888" cy="772" rx="14" ry="13"/>
+      <ellipse cx="790" cy="769" rx="11" ry="15"/>
+      <ellipse cx="149" cy="767" rx="15" ry="14"/>
+      <ellipse cx="170" cy="767" rx="11" ry="25"/>
+      <ellipse cx="658" cy="764" rx="15" ry="22"/>
+      <ellipse cx="63" cy="779" rx="13" ry="23"/>
+      <ellipse cx="335" cy="766" rx="15" ry="17"/>
+      <ellipse cx="711" cy="779" rx="14" ry="21"/>
+      <ellipse cx="109" cy="768" rx="14" ry="24"/>
+      <ellipse cx="620" cy="768" rx="13" ry="17"/>
+      <ellipse cx="495" cy="777" rx="13" ry="18"/>
+      <ellipse cx="590" cy="773" rx="11" ry="18"/>
+      <ellipse cx="308" cy="769" rx="16" ry="19"/>
+      <ellipse cx="589" cy="779" rx="13" ry="16"/>
+      <ellipse cx="343" cy="771" rx="13" ry="22"/>
+      <ellipse cx="964" cy="775" rx="14" ry="22"/>
+      <ellipse cx="897" cy="777" rx="17" ry="19"/>
+      <ellipse cx="770" cy="774" rx="10" ry="21"/>
+      <ellipse cx="876" cy="772" rx="16" ry="22"/>
+      <ellipse cx="829" cy="766" rx="10" ry="22"/>
+      <ellipse cx="398" cy="770" rx="13" ry="25"/>
+      <ellipse cx="794" cy="771" rx="13" ry="24"/>
+      <ellipse cx="505" cy="766" rx="11" ry="22"/>
+      <ellipse cx="913" cy="773" rx="12" ry="19"/>
+      <ellipse cx="825" cy="766" rx="15" ry="18"/>
+      <ellipse cx="731" cy="766" rx="13" ry="22"/>
+      <ellipse cx="887" cy="773" rx="15" ry="21"/>
+    </g>
+    <g fill="#a08a4c">
+      <ellipse cx="131" cy="764" rx="8" ry="9"/>
+      <ellipse cx="785" cy="771" rx="8" ry="13"/>
+      <ellipse cx="684" cy="757" rx="8" ry="12"/>
+      <ellipse cx="475" cy="759" rx="10" ry="14"/>
+      <ellipse cx="844" cy="768" rx="11" ry="15"/>
+      <ellipse cx="335" cy="767" rx="10" ry="14"/>
+      <ellipse cx="907" cy="767" rx="10" ry="10"/>
+      <ellipse cx="257" cy="765" rx="7" ry="15"/>
+      <ellipse cx="84" cy="764" rx="10" ry="10"/>
+      <ellipse cx="725" cy="766" rx="12" ry="11"/>
+      <ellipse cx="694" cy="758" rx="9" ry="14"/>
+      <ellipse cx="323" cy="761" rx="8" ry="14"/>
+      <ellipse cx="36" cy="758" rx="8" ry="14"/>
+      <ellipse cx="882" cy="769" rx="11" ry="10"/>
+      <ellipse cx="389" cy="768" rx="9" ry="10"/>
+      <ellipse cx="540" cy="767" rx="10" ry="9"/>
+      <ellipse cx="52" cy="767" rx="11" ry="13"/>
+      <ellipse cx="431" cy="761" rx="9" ry="14"/>
+      <ellipse cx="787" cy="759" rx="10" ry="13"/>
+      <ellipse cx="842" cy="763" rx="10" ry="13"/>
+      <ellipse cx="697" cy="770" rx="10" ry="13"/>
+      <ellipse cx="512" cy="768" rx="11" ry="11"/>
+    </g>
+    <g fill="#b09a63">
+      <ellipse cx="900" cy="760" rx="5" ry="11"/>
+      <ellipse cx="440" cy="760" rx="9" ry="10"/>
+      <ellipse cx="831" cy="758" rx="6" ry="11"/>
+      <ellipse cx="652" cy="758" rx="8" ry="10"/>
+      <ellipse cx="68" cy="760" rx="9" ry="8"/>
+      <ellipse cx="525" cy="763" rx="7" ry="8"/>
+      <ellipse cx="714" cy="761" rx="7" ry="10"/>
+      <ellipse cx="892" cy="761" rx="7" ry="10"/>
+      <ellipse cx="611" cy="760" rx="5" ry="9"/>
+      <ellipse cx="93" cy="757" rx="5" ry="9"/>
+      <ellipse cx="534" cy="759" rx="7" ry="8"/>
+      <ellipse cx="899" cy="755" rx="6" ry="7"/>
+      <ellipse cx="515" cy="762" rx="8" ry="8"/>
+      <ellipse cx="269" cy="755" rx="9" ry="9"/>
+    </g>
+    <g fill="#16240f" opacity=".6">
+      <rect x="-14" y="808" width="1028" height="30"/>
+    </g>
+  </g>
+
+  <!-- volumetric side shading: lit from the upper left -->
+  <linearGradient id="gShadeR" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0"    stop-color="#fff3dd" stop-opacity=".20"/>
+    <stop offset="0.40" stop-color="#ffffff" stop-opacity="0"/>
+    <stop offset="0.74" stop-color="#000a18" stop-opacity=".16"/>
+    <stop offset="1"    stop-color="#000a18" stop-opacity=".36"/>
+  </linearGradient>
+  <linearGradient id="gShadeTop" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0"   stop-color="#fff3dd" stop-opacity=".18"/>
+    <stop offset="0.3" stop-color="#ffffff" stop-opacity="0"/>
+    <stop offset="1"   stop-color="#001022" stop-opacity=".30"/>
+  </linearGradient>
+
+  <!-- =====================================================================
+       THE CITY.  One group, rendered twice: upright, and mirror-flipped
+       through feTurbulence for the Huangpu reflection.
+       ===================================================================== -->
+  <g id="cityAll">
+
+    <!-- = far background, atmospheric perspective = -->
+    <g opacity=".5">
+      <path d="M318,786 V630 H352 V614 H392 V786 Z" fill="url(#gGlassCool)"/>
+      <path d="M692,786 V648 H724 V636 H762 V786 Z" fill="url(#gGlassCool)"/>
+      <path d="M800,786 V620 H842 V786 Z"           fill="url(#gGlassCool)"/>
+      <path d="M24,786 V656 H74 V786 Z"             fill="url(#gGlassCool)"/>
+    </g>
+
+    <!-- = left cluster = -->
+    <use href="#sh01" fill="url(#gGlassCool)"/>
+    <use href="#sh01" fill="url(#pWinA)" opacity=".55"/>
+    <use href="#sh01" fill="url(#pMul)"  opacity=".45"/>
+    <use href="#sh01" fill="url(#gShadeR)"/>
+
+    <use href="#sh02" fill="url(#gGlassCool)"/>
+    <use href="#sh02" fill="url(#pWinB)" opacity=".5"/>
+    <use href="#sh02" fill="url(#pBand)" opacity=".45"/>
+    <use href="#sh02" fill="url(#gShadeR)"/>
+    <rect x="76" y="404" width="30" height="10" fill="url(#gConcrete)"/>
+
+    <use href="#sh03" fill="url(#gConcrete)"/>
+    <use href="#sh03" fill="url(#pWinC)" opacity=".5"/>
+    <use href="#sh03" fill="#c8b48e" opacity=".16"/>
+    <use href="#sh03" fill="url(#gShadeR)"/>
+
+    <use href="#sh05" fill="url(#gGlassCool)"/>
+    <use href="#sh05" fill="url(#pWinA)" opacity=".45"/>
+    <use href="#sh05" fill="url(#pBand)" opacity=".4"/>
+    <use href="#sh05" fill="url(#gShadeR)"/>
+
+    <use href="#sh06" fill="url(#gConcrete)"/>
+    <use href="#sh06" fill="url(#pWinC)" opacity=".45"/>
+    <use href="#sh06" fill="url(#gShadeR)"/>
+
+    <!-- = the tall dark curtain-wall tower = -->
+    <use href="#sh07" fill="url(#gGlassDark)"/>
+    <use href="#sh07" fill="url(#pWinB)" opacity=".42"/>
+    <use href="#sh07" fill="url(#pMul)"  opacity=".7"/>
+    <use href="#sh07" fill="url(#gShadeR)"/>
+    <rect x="318" y="486" width="66" height="7" fill="#dfeaf6" opacity=".5"/>
+    <rect x="318" y="560" width="66" height="5" fill="#dfeaf6" opacity=".35"/>
+    <rect x="334" y="424" width="42" height="6" fill="#cfdcea" opacity=".45"/>
+
+    <use href="#sh08" fill="url(#gConcrete)"/>
+    <use href="#sh08" fill="url(#pWinD)" opacity=".5"/>
+    <use href="#sh08" fill="#d8c2a0" opacity=".14"/>
+    <use href="#sh08" fill="url(#gShadeR)"/>
+
+    <use href="#sh09" fill="url(#gGlassCool)"/>
+    <use href="#sh09" fill="url(#pWinB)" opacity=".45"/>
+    <use href="#sh09" fill="#7fa8d8" opacity=".14"/>
+    <use href="#sh09" fill="url(#gShadeR)"/>
+
+    <use href="#sh10" fill="url(#gConcrete)"/>
+    <use href="#sh10" fill="url(#pWinC)" opacity=".45"/>
+    <use href="#sh10" fill="url(#gShadeR)"/>
+    <rect x="474" y="576" width="3" height="30" fill="#b9c6d6" opacity=".7"/>
+
+    <!-- = Jin Mao = -->
+    <use href="#sh11"  fill="url(#gJinMao)"/>
+    <use href="#sh11"  fill="url(#pBand)"  opacity=".55"/>
+    <use href="#sh11"  fill="url(#gShadeR)"/>
+    <use href="#sh11s" fill="url(#gConcrete)"/>
+    <g stroke="#f0e2c8" stroke-width="1.4" opacity=".45" fill="none">
+      <path d="M566,620 H674 M572,586 H668 M578,552 H662 M584,518 H656
+               M590,486 H650 M596,456 H644 M602,430 H638"/>
+    </g>
+
+    <!-- = SWFC = -->
+    <use href="#sh12" fill="url(#gSWFC)"/>
+    <use href="#sh12" fill="url(#pDiag)" opacity=".55"/>
+    <use href="#sh12" fill="url(#gShadeR)"/>
+    <g stroke="#eaf3ff" stroke-width="1" opacity=".3" fill="none">
+      <path d="M654,470 H748 M658,600 H750 M662,340 H744"/>
+    </g>
+
+    <!-- = right-hand cluster = -->
+    <use href="#sh13" fill="url(#gConcrete)"/>
+    <use href="#sh13" fill="url(#pWinC)" opacity=".5"/>
+    <use href="#sh13" fill="url(#gShadeR)"/>
+
+    <use href="#sh14" fill="url(#gGlassGreen)"/>
+    <use href="#sh14" fill="url(#pWinD)" opacity=".55"/>
+    <use href="#sh14" fill="url(#pMul)"  opacity=".4"/>
+    <use href="#sh14" fill="url(#gShadeR)"/>
+    <rect x="806" y="462" width="66" height="8" fill="#a8d0bc" opacity=".45"/>
+
+    <!-- = Shanghai Tower = -->
+    <use href="#sh15"  fill="url(#gTowerTwist)"/>
+    <use href="#sh15"  fill="url(#pTwist)" opacity=".7"/>
+    <use href="#sh15"  fill="url(#gShadeR)"/>
+    <path d="M882,786 C892,650 908,500 918,360 C926,240 930,140 932,58"
+          stroke="#f4fbff" stroke-width="2" fill="none" opacity=".28"/>
+    <path d="M862,786 C868,660 878,520 886,380 C892,260 896,150 898,66"
+          stroke="#0a1626" stroke-width="1.6" fill="none" opacity=".22"/>
+    <use href="#sh15c" fill="#dce9f6" opacity=".8"/>
+
+    <use href="#sh16" fill="url(#gConcrete)"/>
+    <use href="#sh16" fill="url(#pWinD)" opacity=".5"/>
+    <use href="#sh16" fill="url(#gShadeR)"/>
+    <use href="#sh17" fill="url(#gGlassCool)"/>
+    <use href="#sh17" fill="url(#pWinB)" opacity=".45"/>
+    <use href="#sh17" fill="url(#gShadeR)"/>
+
+    <!-- = mid-rise infill = -->
+    <use href="#mfJ" fill="url(#gGlassCool)"/>
+    <use href="#mfJ" fill="url(#pWinB)" opacity=".5"/>
+    <use href="#mfJ" fill="url(#gShadeR)"/>
+    <use href="#mfA" fill="url(#gConcrete)"/>
+    <use href="#mfA" fill="url(#pWinC)" opacity=".55"/>
+    <use href="#mfA" fill="url(#gShadeR)"/>
+    <use href="#mfC" fill="url(#gGlassCool)"/>
+    <use href="#mfC" fill="url(#pMul)"  opacity=".5"/>
+    <use href="#mfC" fill="url(#pWinB)" opacity=".4"/>
+    <use href="#mfC" fill="url(#gShadeR)"/>
+    <use href="#mfD" fill="url(#gConcrete)"/>
+    <use href="#mfD" fill="url(#pWinD)" opacity=".55"/>
+    <use href="#mfD" fill="url(#gShadeR)"/>
+    <use href="#mfE" fill="url(#gGlassCool)"/>
+    <use href="#mfE" fill="url(#pWinA)" opacity=".45"/>
+    <use href="#mfE" fill="url(#gShadeR)"/>
+    <use href="#mfF" fill="url(#gConcrete)"/>
+    <use href="#mfF" fill="url(#pWinD)" opacity=".5"/>
+    <use href="#mfF" fill="url(#gShadeR)"/>
+    <use href="#mfG" fill="url(#gGlassCool)"/>
+    <use href="#mfG" fill="url(#pWinC)" opacity=".5"/>
+    <use href="#mfG" fill="url(#gShadeR)"/>
+    <use href="#mfH" fill="url(#gConcrete)"/>
+    <use href="#mfH" fill="url(#pWinD)" opacity=".55"/>
+    <use href="#mfH" fill="url(#gShadeR)"/>
+    <use href="#mfI" fill="url(#gGlassCool)"/>
+    <use href="#mfI" fill="url(#pBand)" opacity=".5"/>
+    <use href="#mfI" fill="url(#gShadeR)"/>
+
+    <!-- = continuous waterfront building line = -->
+    <use href="#shWf" fill="url(#gConcrete)"/>
+    <use href="#shWf" fill="url(#pWinD)" opacity=".5"/>
+    <use href="#shWf" fill="url(#gShadeTop)"/>
+    <!-- vertical bays break up the long waterfront wall -->
+    <g stroke="#0a1424" stroke-width="1.2" opacity=".22" fill="none">
+      <path d="M70,716 V786 M150,712 V786 M230,720 V786 M310,714 V786
+               M470,720 V786 M550,712 V786 M630,718 V786 M710,708 V786
+               M790,716 V786 M870,706 V786 M950,718 V786"/>
+    </g>
+
+    <use href="#lfD" fill="url(#gConcrete)"/>
+    <use href="#lfD" fill="url(#pWinC)" opacity=".5"/>
+    <use href="#lfA" fill="url(#gConcrete)"/>
+    <use href="#lfA" fill="url(#pWinD)" opacity=".6"/>
+    <use href="#lfA" fill="url(#gShadeR)"/>
+    <use href="#roofA" fill="url(#gConcrete)"/>
+    <use href="#lfB" fill="url(#gGlassCool)"/>
+    <use href="#lfB" fill="url(#pWinD)" opacity=".6"/>
+    <use href="#lfB" fill="url(#gShadeR)"/>
+    <use href="#roofB" fill="url(#gConcrete)"/>
+    <use href="#lfC" fill="url(#gConcrete)"/>
+    <use href="#lfC" fill="url(#pWinD)" opacity=".6"/>
+    <use href="#lfC" fill="url(#gShadeR)"/>
+    <use href="#roofC" fill="url(#gConcrete)"/>
+    <use href="#mastA" color="#aeb9c6" opacity=".65"/>
+
+    <use href="#fgLow2" fill="url(#gConcrete)"/>
+    <use href="#fgLow2" fill="url(#pWinD)" opacity=".55"/>
+    <use href="#fgLow2" fill="url(#gShadeR)"/>
+    <use href="#fgLow1" fill="url(#gConcrete)"/>
+    <use href="#fgLow1" fill="url(#pWinD)" opacity=".55"/>
+    <use href="#fgLow1" fill="url(#gShadeR)"/>
+
+    <!-- ================= ORIENTAL PEARL TOWER ================= -->
+    <g id="pearl">
+      <use href="#peLegL" fill="url(#gPearlBody)"/>
+      <use href="#peLegR" fill="url(#gPearlBody)"/>
+      <use href="#peLegC" fill="url(#gPearlBody)"/>
+      <use href="#peBrace" color="#a8888c" opacity=".8"/>
+      <use href="#pePlinth" fill="url(#gPearlBody)"/>
+
+      <use href="#peShaft" fill="url(#gPearlBody)"/>
+      <use href="#peRings" color="#cbb0b4" opacity=".42"/>
+      <use href="#peNeck"  fill="url(#gPearlBody)"/>
+
+      <use href="#peMast" fill="url(#gPearlBody)"/>
+      <use href="#peMastBars" color="#c8aaae" opacity=".38"/>
+      <use href="#peCollar" fill="#c6bbba"/>
+
+      <use href="#peUp"  fill="url(#gPearlSphere)"/>
+      <use href="#peUp"  fill="url(#pLat)" opacity=".55"/>
+      <ellipse cx="131" cy="175" rx="14" ry="10" fill="#ffffff" opacity=".17"/>
+      <use href="#peLow" fill="url(#gPearlSphere)"/>
+      <use href="#peLow" fill="url(#pLat)" opacity=".55"/>
+      <ellipse cx="129" cy="586" rx="15" ry="11" fill="#ffffff" opacity=".16"/>
+      <path d="M97,602 A47,47 0 0 0 191,602 Z" fill="#3a0e1a" opacity=".28"/>
+    </g>
+
+    <!-- ================= left glass dome ================= -->
+    <g id="domeL">
+      <use href="#dm01" fill="url(#gDome)"/>
+      <use href="#dm01" fill="url(#pLatG)" opacity=".38"/>
+      <ellipse cx="198" cy="706" rx="22" ry="15" fill="#eafff6" opacity=".2"/>
+      <use href="#dm01base" fill="url(#gConcrete)"/>
+    </g>
+
+    <!-- ================= classical colonnade ================= -->
+    <g id="colonnade">
+      <use href="#fgBody" fill="url(#gStone)"/>
+      <use href="#fgBody" fill="url(#pArcade)" opacity=".9"/>
+      <use href="#fgBase" fill="url(#gStone)"/>
+      <rect x="228" y="762" width="330" height="4" fill="#f6eedd" opacity=".55"/>
+      <use href="#fgCornice" fill="url(#gStone)"/>
+      <rect x="222" y="670" width="342" height="5" fill="#f8f1e2" opacity=".7"/>
+      <use href="#fgBalustrade" fill="url(#gStone)"/>
+      <use href="#fgBalustrade" fill="url(#pBalustrade)"/>
+      <rect x="228" y="640" width="330" height="4" fill="#f8f1e2" opacity=".6"/>
+      <use href="#fgPavL" fill="url(#gStone)"/>
+      <use href="#fgPavR" fill="url(#gStone)"/>
+      <path d="M232,636 L254,620 L276,636 Z" fill="#b9ab95"/>
+      <path d="M510,636 L532,620 L554,636 Z" fill="#b9ab95"/>
+      <use href="#fgBody" fill="url(#gShadeR)" opacity=".7"/>
+    </g>
+
+    <!-- ================= right glass dome ================= -->
+    <g id="domeR">
+      <use href="#dm02" fill="url(#gDome)"/>
+      <use href="#dm02" fill="url(#pLatG)" opacity=".38"/>
+      <ellipse cx="574" cy="690" rx="19" ry="13" fill="#eafff6" opacity=".2"/>
+      <use href="#dm02base" fill="url(#gConcrete)"/>
+    </g>
+
+    <!-- ================= tree band ================= -->
+    <use href="#treeShapes" filter="url(#fTree)"/>
+    <g class="treeDusk" opacity="0">
+      <animate attributeName="opacity" dur="96s" repeatCount="indefinite"
+        keyTimes="0;0.12;0.2;0.28;0.36;0.6;0.68;0.76;0.84;1"
+        values="0;0;0.6;0.9;0.32;0;0.32;0.9;0.34;0"/>
+      <use href="#treeShapes" filter="url(#fTree)"/>
+    </g>
+    <g class="treeNight" opacity="0">
+      <animate attributeName="opacity" dur="96s" repeatCount="indefinite"
+        keyTimes="0;0.08;0.16;0.24;0.34;0.5;0.62;0.72;0.8;0.88;1"
+        values="1;1;0.62;0.16;0;0;0;0.22;0.62;1;1"/>
+      <use href="#treeShapes" filter="url(#fTree)"/>
+    </g>
+  </g>
+
+  <!-- =====================================================================
+       NIGHT WINDOW LIGHTS.  Rendered twice inside a bloomed <use> pair so
+       the lit glass bleeds a little, exactly like a long-exposure photo.
+       ===================================================================== -->
+  <g id="litAll">
+    <use href="#sh01" fill="url(#pLitB)"/>
+    <use href="#sh02" fill="url(#pLitA)"/>
+    <use href="#sh03" fill="url(#pLitC)"/>
+    <use href="#sh05" fill="url(#pLitB)"/>
+    <use href="#sh06" fill="url(#pLitA)"/>
+    <use href="#sh07" fill="url(#pLitC)" opacity=".8"/>
+    <use href="#sh08" fill="url(#pLitA)"/>
+    <use href="#sh09" fill="url(#pLitB)"/>
+    <use href="#sh10" fill="url(#pLitC)"/>
+    <use href="#sh11" fill="url(#pLitA)" opacity=".9"/>
+    <use href="#sh13" fill="url(#pLitB)"/>
+    <use href="#sh14" fill="url(#pLitC)"/>
+    <use href="#sh16" fill="url(#pLitA)"/>
+    <use href="#sh17" fill="url(#pLitB)"/>
+    <use href="#shWf" fill="url(#pLitC)" opacity=".85"/>
+    <use href="#mfA" fill="url(#pLitC)"/>
+    <use href="#mfC" fill="url(#pLitA)"/>
+    <use href="#mfD" fill="url(#pLitB)"/>
+    <use href="#mfE" fill="url(#pLitC)"/>
+    <use href="#mfF" fill="url(#pLitA)"/>
+    <use href="#mfG" fill="url(#pLitB)"/>
+    <use href="#mfH" fill="url(#pLitC)"/>
+    <use href="#mfI" fill="url(#pLitA)"/>
+    <use href="#mfJ" fill="url(#pLitB)"/>
+    <use href="#lfA" fill="url(#pLitB)"/>
+    <use href="#lfB" fill="url(#pLitA)"/>
+    <use href="#lfC" fill="url(#pLitC)"/>
+    <use href="#lfD" fill="url(#pLitA)" opacity=".8"/>
+    <use href="#fgLow1" fill="url(#pLitA)"/>
+    <use href="#fgLow2" fill="url(#pLitB)"/>
+    <use href="#fgBody" fill="url(#pLitC)" opacity=".95"/>
+    <use href="#dm01"   fill="url(#pLitLED)" opacity=".5"/>
+    <use href="#dm02"   fill="url(#pLitLED)" opacity=".5"/>
+    <!-- the three supertalls get a cool LED wash instead of warm windows -->
+    <use href="#sh12" fill="url(#pLitLED)" opacity=".75"/>
+    <use href="#sh15" fill="url(#pLitLED)" opacity=".8"/>
+  </g>
+
+  <!-- promenade lamps, reused for the lit pass -->
+  <g id="lampRow">
+    <g fill="#ffd79a">
+      <circle cx="40"  cy="812" r="2.6"/><circle cx="128" cy="812" r="2.6"/>
+      <circle cx="216" cy="812" r="2.6"/><circle cx="304" cy="812" r="2.6"/>
+      <circle cx="392" cy="812" r="2.6"/><circle cx="480" cy="812" r="2.6"/>
+      <circle cx="568" cy="812" r="2.6"/><circle cx="656" cy="812" r="2.6"/>
+      <circle cx="744" cy="812" r="2.6"/><circle cx="832" cy="812" r="2.6"/>
+      <circle cx="920" cy="812" r="2.6"/><circle cx="988" cy="812" r="2.6"/>
+    </g>
+  </g>
+</defs>
+
+<defs>
+  <linearGradient id="gCloud" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#ffffff" stop-opacity=".9">
+      <animate attributeName="stop-color" dur="96s" repeatCount="indefinite"
+        keyTimes="0;0.16;0.26;0.5;0.72;0.82;1"
+        values="#2b3552;#8a7f96;#ffd9b0;#ffffff;#ffcf9e;#5b5670;#2b3552"/>
+    </stop>
+    <stop offset="1" stop-color="#dfe8f5" stop-opacity=".35">
+      <animate attributeName="stop-color" dur="96s" repeatCount="indefinite"
+        keyTimes="0;0.16;0.26;0.5;0.72;0.82;1"
+        values="#161d33;#5c5470;#e8b58c;#dfeaf8;#e0a87e;#333a56;#161d33"/>
+    </stop>
+  </linearGradient>
+  <linearGradient id="gCirrus" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0"   stop-color="#ffffff" stop-opacity="0">
+      <animate attributeName="stop-color" dur="96s" repeatCount="indefinite"
+        keyTimes="0;0.24;0.5;0.72;1"
+        values="#3a4468;#ffd9b0;#ffffff;#ffcfa0;#3a4468"/>
+    </stop>
+    <stop offset="0.5" stop-color="#ffffff" stop-opacity=".55"/>
+    <stop offset="1"   stop-color="#ffffff" stop-opacity="0"/>
+  </linearGradient>
+  <radialGradient id="gGlitter" cx="0.5" cy="0" r="1">
+    <stop offset="0"   stop-color="#fff3d0" stop-opacity=".7"/>
+    <stop offset="0.5" stop-color="#ffe0a0" stop-opacity=".22"/>
+    <stop offset="1"   stop-color="#ffd080" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="gGalaxy">
+    <stop offset="0"   stop-color="#b9cbf2" stop-opacity=".16"/>
+    <stop offset="0.5" stop-color="#93a8dc" stop-opacity=".07"/>
+    <stop offset="1"   stop-color="#7f95cc" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="gGlitterCool" cx="0.5" cy="0" r="1">
+    <stop offset="0"   stop-color="#dceaff" stop-opacity=".6"/>
+    <stop offset="0.5" stop-color="#b8d4ff" stop-opacity=".18"/>
+    <stop offset="1"   stop-color="#9dc0ff" stop-opacity="0"/>
+  </radialGradient>
+  <clipPath id="clipWater"><rect x="0" y="838" width="1000" height="162"/></clipPath>
+  <clipPath id="clipSky"><rect x="0" y="0" width="1000" height="840"/></clipPath>
+</defs>
+
+<!-- ============================== SKY ============================== -->
+<rect x="0" y="0" width="1000" height="845" fill="url(#gSky)"/>
+
+<!-- ============================== STARS ============================== -->
+<g clip-path="url(#clipSky)" opacity="1">
+  <animate attributeName="opacity" dur="96s" repeatCount="indefinite"
+    keyTimes="0;0.08;0.16;0.24;0.32;0.5;0.66;0.76;0.84;0.92;1"
+    values="1;1;0.42;0.05;0;0;0;0.18;0.55;0.95;1"/>
+  <!-- faint galactic band -->
+  <ellipse cx="640" cy="176" rx="430" ry="92" fill="url(#gGalaxy)" opacity=".5"
+           transform="rotate(-22 640 176)"/>
+  <g fill="#ffffff">
+    <circle class="st" cx="23"  cy="41"  r="1.2" style="animation-delay:-.2s"/>
+    <circle class="st" cx="78"  cy="112" r="0.9" style="animation-delay:-1.4s"/>
+    <circle class="st" cx="134" cy="58"  r="1.4" style="animation-delay:-2.6s"/>
+    <circle class="st" cx="188" cy="147" r="0.8" style="animation-delay:-3.8s"/>
+    <circle class="st" cx="241" cy="86"  r="1.1" style="animation-delay:-.9s"/>
+    <circle class="st" cx="297" cy="33"  r="1.5" style="animation-delay:-2.1s"/>
+    <circle class="st" cx="352" cy="129" r="0.9" style="animation-delay:-4.3s"/>
+    <circle class="st" cx="408" cy="71"  r="1.2" style="animation-delay:-1.7s"/>
+    <circle class="st" cx="463" cy="163" r="0.8" style="animation-delay:-3.1s"/>
+    <circle class="st" cx="519" cy="47"  r="1.3" style="animation-delay:-.5s"/>
+    <circle class="st" cx="574" cy="104" r="1.0" style="animation-delay:-2.9s"/>
+    <circle class="st" cx="628" cy="152" r="0.9" style="animation-delay:-4.1s"/>
+    <circle class="st" cx="683" cy="62"  r="1.4" style="animation-delay:-1.2s"/>
+    <circle class="st" cx="737" cy="133" r="0.8" style="animation-delay:-3.5s"/>
+    <circle class="st" cx="791" cy="88"  r="1.1" style="animation-delay:-2.3s"/>
+    <circle class="st" cx="846" cy="39"  r="1.5" style="animation-delay:-.7s"/>
+    <circle class="st" cx="901" cy="121" r="0.9" style="animation-delay:-3.9s"/>
+    <circle class="st" cx="957" cy="74"  r="1.2" style="animation-delay:-1.9s"/>
+    <circle class="st" cx="47"  cy="203" r="1.0" style="animation-delay:-2.7s"/>
+    <circle class="st" cx="112" cy="264" r="0.8" style="animation-delay:-4.4s"/>
+    <circle class="st" cx="169" cy="221" r="1.3" style="animation-delay:-1.1s"/>
+    <circle class="st" cx="226" cy="288" r="0.9" style="animation-delay:-3.3s"/>
+    <circle class="st" cx="283" cy="196" r="1.1" style="animation-delay:-.4s"/>
+    <circle class="st" cx="341" cy="252" r="0.8" style="animation-delay:-2.2s"/>
+    <circle class="st" cx="398" cy="304" r="1.2" style="animation-delay:-4.6s"/>
+    <circle class="st" cx="455" cy="231" r="0.9" style="animation-delay:-1.6s"/>
+    <circle class="st" cx="512" cy="277" r="1.0" style="animation-delay:-3.7s"/>
+    <circle class="st" cx="568" cy="209" r="0.8" style="animation-delay:-.8s"/>
+    <circle class="st" cx="626" cy="263" r="1.3" style="animation-delay:-2.5s"/>
+    <circle class="st" cx="681" cy="312" r="0.9" style="animation-delay:-4.2s"/>
+    <circle class="st" cx="739" cy="228" r="1.1" style="animation-delay:-1.3s"/>
+    <circle class="st" cx="796" cy="281" r="0.8" style="animation-delay:-3.0s"/>
+    <circle class="st" cx="852" cy="214" r="1.2" style="animation-delay:-.6s"/>
+    <circle class="st" cx="910" cy="268" r="0.9" style="animation-delay:-2.8s"/>
+    <circle class="st" cx="966" cy="237" r="1.0" style="animation-delay:-4.5s"/>
+    <circle class="st" cx="31"  cy="356" r="0.9" style="animation-delay:-1.5s"/>
+    <circle class="st" cx="94"  cy="412" r="0.8" style="animation-delay:-3.4s"/>
+    <circle class="st" cx="157" cy="371" r="1.1" style="animation-delay:-.3s"/>
+    <circle class="st" cx="214" cy="438" r="0.8" style="animation-delay:-2.4s"/>
+    <circle class="st" cx="276" cy="389" r="1.0" style="animation-delay:-4.0s"/>
+    <circle class="st" cx="334" cy="447" r="0.9" style="animation-delay:-1.0s"/>
+    <circle class="st" cx="391" cy="364" r="0.8" style="animation-delay:-3.2s"/>
+    <circle class="st" cx="449" cy="421" r="1.1" style="animation-delay:-.1s"/>
+    <circle class="st" cx="507" cy="378" r="0.9" style="animation-delay:-2.0s"/>
+    <circle class="st" cx="563" cy="443" r="0.8" style="animation-delay:-4.7s"/>
+    <circle class="st" cx="621" cy="396" r="1.0" style="animation-delay:-1.8s"/>
+    <circle class="st" cx="677" cy="452" r="0.9" style="animation-delay:-3.6s"/>
+    <circle class="st" cx="734" cy="371" r="0.8" style="animation-delay:-.95s"/>
+    <circle class="st" cx="789" cy="429" r="1.1" style="animation-delay:-2.65s"/>
+    <circle class="st" cx="847" cy="384" r="0.9" style="animation-delay:-4.35s"/>
+    <circle class="st" cx="903" cy="441" r="0.8" style="animation-delay:-1.25s"/>
+    <circle class="st" cx="961" cy="398" r="1.0" style="animation-delay:-3.05s"/>
+    <circle class="st" cx="58"  cy="512" r="0.8" style="animation-delay:-2.15s"/>
+    <circle class="st" cx="121" cy="567" r="0.7" style="animation-delay:-4.15s"/>
+    <circle class="st" cx="183" cy="524" r="0.9" style="animation-delay:-.55s"/>
+    <circle class="st" cx="246" cy="581" r="0.7" style="animation-delay:-2.95s"/>
+    <circle class="st" cx="308" cy="538" r="0.8" style="animation-delay:-1.45s"/>
+    <circle class="st" cx="367" cy="594" r="0.7" style="animation-delay:-3.75s"/>
+    <circle class="st" cx="429" cy="531" r="0.9" style="animation-delay:-.75s"/>
+    <circle class="st" cx="487" cy="576" r="0.7" style="animation-delay:-2.35s"/>
+    <circle class="st" cx="546" cy="522" r="0.8" style="animation-delay:-4.55s"/>
+    <circle class="st" cx="604" cy="588" r="0.7" style="animation-delay:-1.85s"/>
+    <circle class="st" cx="663" cy="541" r="0.9" style="animation-delay:-3.25s"/>
+    <circle class="st" cx="721" cy="596" r="0.7" style="animation-delay:-.35s"/>
+    <circle class="st" cx="778" cy="529" r="0.8" style="animation-delay:-2.75s"/>
+    <circle class="st" cx="836" cy="573" r="0.7" style="animation-delay:-4.05s"/>
+    <circle class="st" cx="894" cy="534" r="0.9" style="animation-delay:-1.65s"/>
+    <circle class="st" cx="952" cy="584" r="0.7" style="animation-delay:-3.45s"/>
+    <circle class="st" cx="69"  cy="651" r="0.7" style="animation-delay:-2.55s"/>
+    <circle class="st" cx="196" cy="668" r="0.7" style="animation-delay:-.85s"/>
+    <circle class="st" cx="324" cy="643" r="0.8" style="animation-delay:-3.95s"/>
+    <circle class="st" cx="452" cy="672" r="0.7" style="animation-delay:-1.55s"/>
+    <circle class="st" cx="581" cy="649" r="0.7" style="animation-delay:-3.15s"/>
+    <circle class="st" cx="709" cy="664" r="0.8" style="animation-delay:-.25s"/>
+    <circle class="st" cx="838" cy="641" r="0.7" style="animation-delay:-2.05s"/>
+    <circle class="st" cx="964" cy="676" r="0.7" style="animation-delay:-4.25s"/>
+  </g>
+  <!-- a handful of bright stars with a cross flare -->
+  <g fill="#ffffff">
+    <g class="st2" style="animation-delay:-1s">
+      <circle cx="297" cy="33" r="2.1"/>
+      <path d="M297,20 V46 M284,33 H310" stroke="#ffffff" stroke-width=".7" opacity=".55"/>
+    </g>
+    <g class="st2" style="animation-delay:-4s">
+      <circle cx="683" cy="62" r="2.0"/>
+      <path d="M683,50 V74 M671,62 H695" stroke="#ffffff" stroke-width=".7" opacity=".5"/>
+    </g>
+    <g class="st2" style="animation-delay:-2.5s">
+      <circle cx="134" cy="58" r="1.8"/>
+      <path d="M134,47 V69 M123,58 H145" stroke="#ffffff" stroke-width=".6" opacity=".45"/>
+    </g>
+    <g class="st2" style="animation-delay:-5.5s">
+      <circle cx="846" cy="39" r="1.9"/>
+      <path d="M846,28 V50 M835,39 H857" stroke="#ffffff" stroke-width=".6" opacity=".5"/>
+    </g>
+  </g>
+</g>
+
+<!-- ============================== SUN ============================== -->
+<g id="sunTrack" opacity="0">
+  <animate attributeName="opacity" dur="96s" repeatCount="indefinite"
+    keyTimes="0;0.09;0.17;0.83;0.91;1"
+    values="0;0;1;1;0;0"/>
+  <g>
+    <animateTransform attributeName="transform" type="translate" dur="96s"
+      repeatCount="indefinite"
+      keyTimes="0;0.12;0.18;0.26;0.36;0.5;0.64;0.74;0.82;0.88;1"
+      values="-300,1180;-60,860;90,640;250,380;390,150;500,45;610,150;750,380;910,640;1060,860;1300,1180"/>
+    <circle r="320" fill="url(#gSunHalo)"/>
+    <circle r="90"  fill="url(#gSunHalo)" opacity=".7"/>
+    <circle r="31"  fill="url(#gSunDisc)"/>
+  </g>
+</g>
+
+<!-- ============================== MOON ============================== -->
+<g id="moonTrack" opacity="0">
+  <animate attributeName="opacity" dur="96s" repeatCount="indefinite"
+    keyTimes="0;0.04;0.15;0.21;0.26;0.70;0.78;0.86;0.94;1"
+    values="1;1;1;0.28;0;0;0.25;1;1;1"/>
+  <g>
+    <animateTransform attributeName="transform" type="translate" dur="96s"
+      repeatCount="indefinite"
+      keyTimes="0;0.05;0.10;0.15;0.19;0.22;0.24;0.42;0.78;0.80;0.85;0.92;1"
+      values="330,92;432,56;524,62;644,172;782,382;880,652;952,900;-320,900;-320,900;-242,660;-92,382;92,172;330,92"/>
+    <circle r="170" fill="url(#gMoonGlow)"/>
+    <circle r="27"  fill="url(#gMoonDisc)"/>
+    <g fill="#c9c2b0" opacity=".42">
+      <ellipse cx="-8"  cy="-6"  rx="7.5" ry="6.5"/>
+      <ellipse cx="9"   cy="7"   rx="5.5" ry="4.5"/>
+      <ellipse cx="4"   cy="-12" rx="3.5" ry="3"/>
+      <ellipse cx="-12" cy="9"   rx="3"   ry="2.6"/>
+      <ellipse cx="15"  cy="-6"  rx="2.6" ry="2.2"/>
+    </g>
+  </g>
+</g>
+
+<!-- ===================== HORIZON GLOW (dawn / dusk) ===================== -->
+<ellipse cx="215" cy="838" rx="430" ry="200" fill="url(#gHorizonGlow)" opacity="0">
+  <animate attributeName="opacity" dur="96s" repeatCount="indefinite"
+    keyTimes="0;0.08;0.16;0.24;0.32;0.42;0.6;0.68;0.76;0.84;1"
+    values="0;0.1;0.55;1;0.7;0;0;0.5;0.95;0.2;0"/>
+</ellipse>
+<ellipse cx="815" cy="838" rx="450" ry="210" fill="url(#gHorizonGlow)" opacity="0">
+  <animate attributeName="opacity" dur="96s" repeatCount="indefinite"
+    keyTimes="0;0.08;0.16;0.24;0.32;0.42;0.6;0.68;0.76;0.84;1"
+    values="0;0;0;0;0;0;0.15;0.7;1;0.35;0"/>
+</ellipse>
+
+<!-- ============================== CLOUDS ============================== -->
+<g id="clouds" opacity=".85">
+  <animate attributeName="opacity" dur="96s" repeatCount="indefinite"
+    keyTimes="0;0.08;0.16;0.24;0.34;0.5;0.62;0.72;0.8;0.88;1"
+    values="0.12;0.12;0.34;0.66;0.82;0.95;0.88;0.6;0.26;0.12;0.12"/>
+  <g filter="url(#fCloud)">
+    <g opacity=".55">
+      <animateTransform attributeName="transform" type="translate" dur="96s"
+        repeatCount="indefinite" values="0,0;78,7;0,0" keyTimes="0;0.5;1"/>
+      <ellipse cx="190" cy="152" rx="168" ry="27" fill="url(#gCloud)"/>
+      <ellipse cx="268" cy="138" rx="96"  ry="21" fill="url(#gCloud)"/>
+      <ellipse cx="120" cy="166" rx="88"  ry="17" fill="url(#gCloud)"/>
+    </g>
+    <g opacity=".42">
+      <animateTransform attributeName="transform" type="translate" dur="48s"
+        repeatCount="indefinite" values="0,0;-64,5;0,0" keyTimes="0;0.5;1"/>
+      <ellipse cx="700" cy="238" rx="200" ry="24" fill="url(#gCloud)"/>
+      <ellipse cx="790" cy="224" rx="110" ry="18" fill="url(#gCloud)"/>
+    </g>
+    <g opacity=".34">
+      <animateTransform attributeName="transform" type="translate" dur="32s"
+        repeatCount="indefinite" values="0,0;52,-4;0,0" keyTimes="0;0.5;1"/>
+      <ellipse cx="430" cy="352" rx="250" ry="20" fill="url(#gCloud)"/>
+      <ellipse cx="540" cy="340" rx="120" ry="14" fill="url(#gCloud)"/>
+    </g>
+    <g opacity=".26">
+      <animateTransform attributeName="transform" type="translate" dur="24s"
+        repeatCount="indefinite" values="0,0;-40,3;0,0" keyTimes="0;0.5;1"/>
+      <ellipse cx="880" cy="452" rx="180" ry="16" fill="url(#gCloud)"/>
+    </g>
+  </g>
+  <!-- high cirrus streaks -->
+  <g opacity=".17">
+    <animateTransform attributeName="transform" type="translate" dur="96s"
+      repeatCount="indefinite" values="0,0;120,0;0,0" keyTimes="0;0.5;1"/>
+    <ellipse cx="300" cy="88"  rx="290" ry="5"  fill="url(#gCirrus)"/>
+    <ellipse cx="640" cy="128" rx="230" ry="4"  fill="url(#gCirrus)"/>
+    <ellipse cx="180" cy="248" rx="200" ry="4"  fill="url(#gCirrus)"/>
+  </g>
+</g>
+
+<!-- horizon haze -->
+<rect x="0" y="560" width="1000" height="280" fill="url(#gHaze)"/>
+
+<!-- ============================== CITY ============================== -->
+<use href="#cityAll"/>
+
+<!-- ============ NIGHT: window lights (bloomed + crisp) ============ -->
+<g opacity="0">
+  <animate attributeName="opacity" dur="96s" repeatCount="indefinite"
+    keyTimes="0;0.08;0.16;0.24;0.34;0.5;0.62;0.72;0.8;0.88;1"
+    values="1;1;0.74;0.3;0.04;0;0.06;0.38;0.78;1;1"/>
+  <use href="#litAll" filter="url(#fBloom)" opacity=".8"/>
+  <use href="#litAll"/>
+  <!-- promenade lamps -->
+  <use href="#lampRow" filter="url(#fBloom)" opacity=".9"/>
+  <use href="#lampRow"/>
+  <g opacity=".55">
+    <rect x="0" y="810" width="1000" height="2" fill="#ffcf8f"/>
+  </g>
+</g>
+
+<!-- ============ NIGHT: landmark illumination ============ -->
+<g opacity="0">
+  <animate attributeName="opacity" dur="96s" repeatCount="indefinite"
+    keyTimes="0;0.08;0.16;0.24;0.34;0.5;0.62;0.72;0.8;0.88;1"
+    values="1;1;0.8;0.35;0.05;0;0.08;0.42;0.82;1;1"/>
+
+  <!-- Oriental Pearl: the spheres become lanterns -->
+  <g filter="url(#fSoftGlow)">
+    <circle cx="144" cy="189" r="66" fill="url(#gPearlGlow)">
+      <animate attributeName="r" dur="8s" repeatCount="indefinite"
+               values="68;78;68"/>
+    </circle>
+    <circle cx="144" cy="602" r="72" fill="url(#gPearlGlow)">
+      <animate attributeName="r" dur="8s" repeatCount="indefinite"
+               values="74;85;74"/>
+    </circle>
+  </g>
+  <use href="#peUp"  fill="#ff5c92" opacity=".55"/>
+  <use href="#peUp"  fill="url(#pLat)" opacity=".9"/>
+  <use href="#peLow" fill="#ff5c92" opacity=".55"/>
+  <use href="#peLow" fill="url(#pLat)" opacity=".9"/>
+  <rect x="140" y="18" width="8" height="139" fill="#ff86b4" opacity=".32"
+        filter="url(#fBloom)"/>
+
+  <!-- the two glass domes -->
+  <g filter="url(#fSoftGlow)">
+    <circle cx="227" cy="740" r="96" fill="url(#gDomeGlow)" opacity=".7"/>
+    <circle cx="598" cy="722" r="86" fill="url(#gDomeGlow)" opacity=".7"/>
+  </g>
+  <use href="#dm01" fill="#5ff0c4" opacity=".13"/>
+  <use href="#dm02" fill="#5ff0c4" opacity=".13"/>
+
+  <!-- colonnade uplights -->
+  <g filter="url(#fBloom)" opacity=".7">
+    <rect x="228" y="704" width="330" height="84" fill="#ffcf8a" opacity=".16"/>
+  </g>
+
+  <!-- supertall LED crowns -->
+  <g filter="url(#fSoftGlow)">
+    <path d="M850,786 C851,700 853,610 856,520 C859,430 863,340 867,250
+             C870,180 874,112 877,66 C877,55 878,50 881,48
+             C893,41 923,40 937,46 C940,48 941,54 941,61
+             C945,132 950,216 955,300 C961,396 968,492 974,582
+             C979,662 983,732 985,786 Z"
+          fill="none" stroke="#8fd4ff" stroke-width="4" opacity=".55"/>
+    <path d="M644,786 L662,282 L742,282 L754,786" fill="none"
+          stroke="#a8dcff" stroke-width="3" opacity=".45"/>
+  </g>
+  <use href="#sh15c" fill="#bfe8ff" opacity=".9" filter="url(#fSoftGlow)"/>
+
+  <!-- aviation beacons — 3s / 4s periods divide 96s exactly, so the loop
+       still closes seamlessly -->
+  <g filter="url(#fSoftGlow)">
+    <circle cx="912" cy="34" r="6" fill="#ff4d4d" opacity=".9">
+      <animate attributeName="opacity" dur="4s" repeatCount="indefinite"
+               values="0;1;1;0;0" keyTimes="0;0.06;0.16;0.26;1"/>
+    </circle>
+    <circle cx="702" cy="278" r="5" fill="#ff5a5a" opacity=".9">
+      <animate attributeName="opacity" dur="3s" repeatCount="indefinite"
+               values="0;0;1;1;0" keyTimes="0;0.4;0.5;0.6;1"/>
+    </circle>
+    <circle cx="620" cy="364" r="4.5" fill="#ff6a6a" opacity=".9">
+      <animate attributeName="opacity" dur="4s" repeatCount="indefinite"
+               values="0;1;0;0" keyTimes="0;0.1;0.22;1"/>
+    </circle>
+    <circle cx="144" cy="18" r="5" fill="#ff4444" opacity=".9">
+      <animate attributeName="opacity" dur="3s" repeatCount="indefinite"
+               values="1;0;0;1" keyTimes="0;0.12;0.88;1"/>
+    </circle>
+    <circle cx="355" cy="440" r="4" fill="#ff5a5a" opacity=".8">
+      <animate attributeName="opacity" dur="4s" repeatCount="indefinite"
+               values="0;0;1;0" keyTimes="0;0.5;0.6;1"/>
+    </circle>
+  </g>
+  <g fill="#ffd0d0">
+    <circle cx="912" cy="34" r="1.6">
+      <animate attributeName="opacity" dur="4s" repeatCount="indefinite"
+               values="0;1;1;0;0" keyTimes="0;0.06;0.16;0.26;1"/>
+    </circle>
+    <circle cx="702" cy="278" r="1.4">
+      <animate attributeName="opacity" dur="3s" repeatCount="indefinite"
+               values="0;0;1;1;0" keyTimes="0;0.4;0.5;0.6;1"/>
+    </circle>
+  </g>
+</g>
+
+<!-- ======================= PROMENADE / EMBANKMENT ======================= -->
+<g id="prom">
+  <rect x="0" y="822" width="1000" height="5"  fill="url(#gConcrete)"/>
+  <rect x="0" y="827" width="1000" height="12" fill="url(#gConcrete)"/>
+  <rect x="0" y="827" width="1000" height="3"  fill="#ffffff" opacity=".18"/>
+  <rect x="0" y="836" width="1000" height="4"  fill="#0a1220" opacity=".45"/>
+  <!-- railing posts -->
+  <g stroke="url(#gConcrete)" stroke-width="1.4" opacity=".75">
+    <path d="M20,816 V827 M60,816 V827 M100,816 V827 M140,816 V827
+             M180,816 V827 M220,816 V827 M260,816 V827 M300,816 V827
+             M340,816 V827 M380,816 V827 M420,816 V827 M460,816 V827
+             M500,816 V827 M540,816 V827 M580,816 V827 M620,816 V827
+             M660,816 V827 M700,816 V827 M740,816 V827 M780,816 V827
+             M820,816 V827 M860,816 V827 M900,816 V827 M940,816 V827
+             M980,816 V827"/>
+  </g>
+  <path d="M0,817 H1000" stroke="#cfd8e4" stroke-width="1.2" opacity=".55"/>
+  <!-- lamp posts -->
+  <g stroke="#b8c2d0" stroke-width="1.6" opacity=".8" fill="none">
+    <path d="M40,827 V806 M128,827 V806 M216,827 V806 M304,827 V806
+             M392,827 V806 M480,827 V806 M568,827 V806 M656,827 V806
+             M744,827 V806 M832,827 V806 M920,827 V806 M988,827 V806"/>
+  </g>
+</g>
+
+<!-- ============================== WATER ============================== -->
+<g id="water">
+  <rect x="0" y="836" width="1000" height="164" fill="url(#gWater)"/>
+
+  <!-- mirrored skyline, sheared by drifting turbulence -->
+  <g clip-path="url(#clipWater)">
+    <g transform="matrix(1,0,0,-1,0,1676)" filter="url(#fRipple)" opacity=".26">
+      <animate attributeName="opacity" dur="96s" repeatCount="indefinite"
+        keyTimes="0;0.08;0.16;0.24;0.34;0.5;0.62;0.72;0.8;0.88;1"
+        values=".34;.34;.28;.2;.16;.14;.16;.24;.3;.34;.34"/>
+      <use href="#cityAll"/>
+      <use href="#litAll"/>
+    </g>
+  </g>
+
+  <!-- landmark light columns on the water at night -->
+  <g clip-path="url(#clipWater)" opacity="0" filter="url(#fRipple)">
+    <animate attributeName="opacity" dur="96s" repeatCount="indefinite"
+      keyTimes="0;0.08;0.16;0.24;0.34;0.5;0.62;0.72;0.8;0.88;1"
+      values=".9;.9;.6;.22;0;0;0;.28;.62;.9;.9"/>
+    <g filter="url(#fBloom)">
+      <rect x="118" y="838" width="52"  height="162" fill="#ff5c92" opacity=".26"/>
+      <rect x="670" y="838" width="64"  height="162" fill="#8fd4ff" opacity=".2"/>
+      <rect x="890" y="838" width="74"  height="162" fill="#a8dcff" opacity=".22"/>
+      <rect x="192" y="838" width="72"  height="162" fill="#5ff0c4" opacity=".13"/>
+      <rect x="562" y="838" width="70"  height="162" fill="#5ff0c4" opacity=".13"/>
+      <rect x="262" y="838" width="278" height="162" fill="#ffcf8a" opacity=".1"/>
+    </g>
+  </g>
+
+  <!-- horizontal ripple streaks -->
+  <g clip-path="url(#clipWater)">
+    <g>
+      <animateTransform attributeName="transform" type="translate" dur="96s"
+        repeatCount="indefinite" values="0,0;26,0;0,0" keyTimes="0;0.5;1"/>
+      <g fill="url(#gRipple)" opacity=".55">
+        <rect x="40"  y="852"  width="180" height="2.2" rx="1.1"/>
+        <rect x="320" y="848"  width="240" height="2"   rx="1"/>
+        <rect x="640" y="856"  width="200" height="2.4" rx="1.2"/>
+        <rect x="120" y="872"  width="300" height="2.6" rx="1.3"/>
+        <rect x="500" y="878"  width="260" height="2.4" rx="1.2"/>
+        <rect x="790" y="868"  width="180" height="2.2" rx="1.1"/>
+        <rect x="20"  y="898"  width="260" height="3"   rx="1.5"/>
+        <rect x="360" y="906"  width="320" height="3"   rx="1.5"/>
+        <rect x="740" y="894"  width="240" height="2.8" rx="1.4"/>
+        <rect x="150" y="930"  width="340" height="3.4" rx="1.7"/>
+        <rect x="560" y="940"  width="300" height="3.2" rx="1.6"/>
+        <rect x="30"  y="966"  width="280" height="3.6" rx="1.8"/>
+        <rect x="400" y="974"  width="360" height="3.6" rx="1.8"/>
+        <rect x="820" y="960"  width="180" height="3.2" rx="1.6"/>
+      </g>
+    </g>
+    <g>
+      <animateTransform attributeName="transform" type="translate" dur="48s"
+        repeatCount="indefinite" values="0,0;-34,0;0,0" keyTimes="0;0.5;1"/>
+      <g fill="url(#gRipple)" opacity=".34">
+        <rect x="200" y="862"  width="140" height="1.8" rx=".9"/>
+        <rect x="460" y="886"  width="180" height="2"   rx="1"/>
+        <rect x="40"  y="918"  width="200" height="2.6" rx="1.3"/>
+        <rect x="620" y="924"  width="220" height="2.6" rx="1.3"/>
+        <rect x="260" y="952"  width="240" height="3"   rx="1.5"/>
+        <rect x="680" y="986"  width="260" height="3.4" rx="1.7"/>
+        <rect x="90"  y="990"  width="220" height="3.4" rx="1.7"/>
+      </g>
+    </g>
+    <!-- warm shimmer near the far bank -->
+    <g opacity=".4">
+      <animate attributeName="opacity" dur="96s" repeatCount="indefinite"
+        keyTimes="0;0.16;0.26;0.5;0.72;0.82;1"
+        values=".1;.3;.5;.42;.5;.28;.1"/>
+      <g fill="url(#gRippleWarm)">
+        <rect x="0"   y="842" width="260" height="2.4" rx="1.2"/>
+        <rect x="300" y="846" width="300" height="2.2" rx="1.1"/>
+        <rect x="680" y="843" width="320" height="2.4" rx="1.2"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- sun glitter track -->
+  <g clip-path="url(#clipWater)" opacity="0">
+    <animate attributeName="opacity" dur="96s" repeatCount="indefinite"
+      keyTimes="0;0.1;0.2;0.3;0.44;0.56;0.7;0.8;0.9;1"
+      values="0;0;.2;.32;.38;.32;.24;.1;0;0"/>
+    <g>
+      <animateTransform attributeName="transform" type="translate" dur="96s"
+        repeatCount="indefinite"
+        keyTimes="0;0.12;0.18;0.26;0.36;0.5;0.64;0.74;0.82;0.88;1"
+        values="-300,0;-60,0;90,0;250,0;390,0;500,0;610,0;750,0;910,0;1060,0;1300,0"/>
+      <path d="M-34,838 L34,838 L96,1000 L-96,1000 Z" fill="url(#gGlitter)"/>
+      <g fill="#fff0c8" opacity=".5">
+        <rect x="-40" y="856" width="80"  height="2" rx="1"/>
+        <rect x="-56" y="884" width="112" height="2.6" rx="1.3"/>
+        <rect x="-30" y="912" width="60"  height="2.4" rx="1.2"/>
+        <rect x="-72" y="948" width="144" height="3" rx="1.5"/>
+        <rect x="-24" y="978" width="48"  height="2.8" rx="1.4"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- moon glitter track -->
+  <g clip-path="url(#clipWater)" opacity="0">
+    <animate attributeName="opacity" dur="96s" repeatCount="indefinite"
+      keyTimes="0;0.05;0.16;0.23;0.70;0.80;0.92;1"
+      values=".8;.8;.7;0;0;.3;.8;.8"/>
+    <g>
+      <animateTransform attributeName="transform" type="translate" dur="96s"
+        repeatCount="indefinite"
+        keyTimes="0;0.05;0.10;0.15;0.19;0.22;0.24;0.42;0.80;0.85;0.92;1"
+        values="330,0;432,0;524,0;644,0;782,0;880,0;952,0;-320,0;-320,0;-92,0;92,0;330,0"/>
+      <path d="M-40,838 L40,838 L150,1000 L-150,1000 Z" fill="url(#gGlitterCool)"/>
+      <g fill="#e6f0ff" opacity=".45">
+        <rect x="-30" y="862" width="60"  height="1.8" rx=".9"/>
+        <rect x="-44" y="896" width="88"  height="2.2" rx="1.1"/>
+        <rect x="-20" y="932" width="40"  height="2.2" rx="1.1"/>
+        <rect x="-58" y="970" width="116" height="2.8" rx="1.4"/>
+      </g>
+    </g>
+  </g>
+</g>
+
+<!-- ============================== BOATS ============================== -->
+<!-- left: river tour boat -->
+<g>
+  <animateTransform attributeName="transform" type="translate" dur="96s"
+    repeatCount="indefinite" values="0,0;34,-2;0,0" keyTimes="0;0.5;1"/>
+  <g>
+    <animateTransform attributeName="transform" type="translate" dur="6s"
+      repeatCount="indefinite" values="0,0;0,1.6;0,0" keyTimes="0;0.5;1"/>
+    <path d="M-16,842 L130,842 L120,822 L-16,822 Z" fill="#e8edf4"/>
+    <path d="M-16,842 L130,842 L126,834 L-16,834 Z" fill="#1b2c44" opacity=".55"/>
+    <path d="M6,822 H104 V806 H6 Z" fill="#f4f7fb"/>
+    <rect x="12" y="810" width="86" height="8" fill="#22364f" opacity=".8"/>
+    <path d="M6,806 H104 V802 H6 Z" fill="#dfe6ef"/>
+    <rect x="86" y="792" width="12" height="12" fill="#eef2f8"/>
+    <path d="M92,792 V780" stroke="#c8d2de" stroke-width="1.4"/>
+    <g fill="#ffd79a" opacity="0">
+      <animate attributeName="opacity" dur="96s" repeatCount="indefinite"
+        keyTimes="0;0.08;0.16;0.24;0.34;0.5;0.62;0.72;0.8;0.88;1"
+        values="1;1;.7;.25;0;0;0;.3;.72;1;1"/>
+      <rect x="12" y="810" width="86" height="8" fill="#ffdc9e"/>
+      <circle cx="92" cy="798" r="2.4" fill="#fff0c8"/>
+    </g>
+    <path d="M130,840 q26,3 44,0" stroke="#dff0ff" stroke-width="2"
+          fill="none" opacity=".35"/>
+  </g>
+</g>
+
+<!-- right: cargo barge -->
+<g>
+  <animateTransform attributeName="transform" type="translate" dur="96s"
+    repeatCount="indefinite" values="0,0;-30,2;0,0" keyTimes="0;0.5;1"/>
+  <g>
+    <animateTransform attributeName="transform" type="translate" dur="8s"
+      repeatCount="indefinite" values="0,0;0,-1.8;0,0" keyTimes="0;0.5;1"/>
+    <path d="M752,884 L988,884 L976,856 L760,856 Z" fill="#2b3a52"/>
+    <path d="M752,884 L988,884 L984,874 L755,874 Z" fill="#101a2b" opacity=".7"/>
+    <rect x="752" y="850" width="236" height="7" fill="#4a5b74"/>
+    <g>
+      <rect x="768" y="832" width="42" height="19" fill="#3f6ea8"/>
+      <rect x="812" y="836" width="36" height="15" fill="#a8543a"/>
+      <rect x="850" y="830" width="46" height="21" fill="#4f7a52"/>
+      <rect x="898" y="838" width="30" height="13" fill="#8a7a4a"/>
+    </g>
+    <g fill="#0d1524" opacity=".35">
+      <rect x="768" y="832" width="42" height="3"/>
+      <rect x="850" y="830" width="46" height="3"/>
+    </g>
+    <path d="M934,850 H968 V824 H934 Z" fill="#dfe6ef"/>
+    <rect x="938" y="828" width="26" height="8" fill="#22364f" opacity=".85"/>
+    <path d="M951,824 V812" stroke="#c8d2de" stroke-width="1.4"/>
+    <g opacity="0">
+      <animate attributeName="opacity" dur="96s" repeatCount="indefinite"
+        keyTimes="0;0.08;0.16;0.24;0.34;0.5;0.62;0.72;0.8;0.88;1"
+        values="1;1;.7;.25;0;0;0;.3;.72;1;1"/>
+      <rect x="938" y="828" width="26" height="8" fill="#ffdc9e"/>
+      <circle cx="951" cy="814" r="2.6" fill="#fff0c8"/>
+      <circle cx="770" cy="852" r="2.2" fill="#ffcf8f"/>
+      <circle cx="980" cy="852" r="2.2" fill="#ff6a6a"/>
+    </g>
+    <path d="M740,882 q-30,4 -54,0" stroke="#dff0ff" stroke-width="2.4"
+          fill="none" opacity=".3"/>
+    <path d="M988,880 q22,3 38,0" stroke="#dff0ff" stroke-width="2"
+          fill="none" opacity=".22"/>
+  </g>
+</g>
+
+<!-- ============================== BIRDS ============================== -->
+<g id="birds" opacity="0" fill="none" stroke="#16202f" stroke-width="1.7"
+   stroke-linecap="round">
+  <animate attributeName="opacity" dur="96s" repeatCount="indefinite"
+    keyTimes="0;0.22;0.3;0.5;0.68;0.76;0.82;1"
+    values="0;0;0.65;0.75;0.5;0;0;0"/>
+  <g>
+    <animateTransform attributeName="transform" type="translate" dur="96s"
+      repeatCount="indefinite" begin="-8s"
+      values="-140,320;1140,190"/>
+    <path d="M0,0 q8,-7 16,0 q8,-7 16,0">
+      <animate attributeName="d" dur="1.6s" repeatCount="indefinite"
+        values="M0,0 q8,-7 16,0 q8,-7 16,0;M0,5 q8,3 16,0 q8,3 16,-5;M0,0 q8,-7 16,0 q8,-7 16,0"/>
+    </path>
+  </g>
+  <g opacity=".8">
+    <animateTransform attributeName="transform" type="translate" dur="96s"
+      repeatCount="indefinite" begin="-11s"
+      values="-140,360;1140,240"/>
+    <path d="M0,0 q6,-5 12,0 q6,-5 12,0">
+      <animate attributeName="d" dur="1.2s" repeatCount="indefinite"
+        values="M0,0 q6,-5 12,0 q6,-5 12,0;M0,4 q6,2 12,0 q6,2 12,-4;M0,0 q6,-5 12,0 q6,-5 12,0"/>
+    </path>
+  </g>
+  <g opacity=".7">
+    <animateTransform attributeName="transform" type="translate" dur="96s"
+      repeatCount="indefinite" begin="-14s"
+      values="-140,290;1140,150"/>
+    <path d="M0,0 q5,-4 10,0 q5,-4 10,0">
+      <animate attributeName="d" dur="2.4s" repeatCount="indefinite"
+        values="M0,0 q5,-4 10,0 q5,-4 10,0;M0,3 q5,2 10,0 q5,2 10,-3;M0,0 q5,-4 10,0 q5,-4 10,0"/>
+    </path>
+  </g>
+</g>
+
+<!-- ============================ GLOBAL GRADE ============================ -->
+<!-- warm cast at sunrise / sunset (plain composite: no blend-mode dependency) -->
+<rect x="0" y="0" width="1000" height="845" fill="url(#gWarmGrade)" opacity="0">
+  <animate attributeName="opacity" dur="96s" repeatCount="indefinite"
+    keyTimes="0;0.08;0.16;0.24;0.34;0.5;0.62;0.72;0.8;0.88;1"
+    values="0;0;0.15;0.34;0.2;0.02;0.13;0.36;0.2;0.03;0"/>
+</rect>
+<rect x="0" y="0" width="1000" height="1000" fill="#ff9a5a" opacity="0">
+  <animate attributeName="opacity" dur="96s" repeatCount="indefinite"
+    keyTimes="0;0.08;0.16;0.24;0.34;0.5;0.62;0.72;0.8;0.88;1"
+    values="0;0;0.03;0.055;0.035;0;0.03;0.06;0.04;0.008;0"/>
+</rect>
+<!-- cold lift just after sunset / before sunrise -->
+<rect x="0" y="0" width="1000" height="1000" fill="#4a7ad0" opacity="0">
+  <animate attributeName="opacity" dur="96s" repeatCount="indefinite"
+    keyTimes="0;0.12;0.2;0.28;0.7;0.78;0.86;0.94;1"
+    values="0;0.04;0.07;0.03;0.03;0.08;0.05;0.01;0"/>
+</rect>
+<rect x="0" y="0" width="1000" height="1000" fill="url(#gVignette)" opacity=".9"/>
+
+</svg>
+<div class="hud">
+  <button id="btnPlay" type="button">Pause</button>
+  <input id="scrub" type="range" min="0" max="1000" value="0" step="1" aria-label="時間軸" />
+  <span class="ph" id="phase">Midnight</span>
+</div>
+</div>
+<script>
+(function () {
+  var svg    = document.getElementById('art');
+  var btn    = document.getElementById('btnPlay');
+  var scrub  = document.getElementById('scrub');
+  var phaseE = document.getElementById('phase');
+  var CYCLE  = 96;
+
+  var PHASES = [
+    [0.00, 'Midnight'],     [0.09, 'Deep night'],
+    [0.17, 'Nautical dawn'], [0.22, 'Sunrise'],
+    [0.32, 'Morning'],       [0.44, 'Midday'],
+    [0.58, 'Afternoon'],    [0.70, 'Golden hour'],
+    [0.78, 'Sunset'],       [0.84, 'Twilight'],
+    [0.92, 'Night']
+  ].filter(Boolean);
+
+  var playing = true, dragging = false, raf = 0;
+
+  function cur() {
+    var t = svg.getCurrentTime();
+    return ((t % CYCLE) + CYCLE) % CYCLE;
+  }
+  function labelOf(t) {
+    var f = t / CYCLE, name = PHASES[0][1];
+    for (var i = 0; i < PHASES.length; i++) if (f >= PHASES[i][0]) name = PHASES[i][1];
+    return name;
+  }
+  function tick() {
+    var t = cur();
+    if (!dragging) scrub.value = String(Math.round(t / CYCLE * 1000));
+    phaseE.textContent = labelOf(t);
+    raf = requestAnimationFrame(tick);
+  }
+  function setPlaying(on) {
+    playing = on;
+    if (on) { svg.unpauseAnimations(); btn.textContent = 'Pause'; }
+    else    { svg.pauseAnimations();   btn.textContent = 'Play';  }
+  }
+
+  btn.addEventListener('click', function () { setPlaying(!playing); });
+
+  scrub.addEventListener('pointerdown', function () { dragging = true; });
+  window.addEventListener('pointerup',   function () { dragging = false; });
+  scrub.addEventListener('input', function () {
+    var f = Number(scrub.value) / 1000;
+    svg.setCurrentTime(f * CYCLE);
+    phaseE.textContent = labelOf(f * CYCLE);
+  });
+
+  window.addEventListener('keydown', function (e) {
+    // Space activates a focused <button> natively — don't double-toggle there.
+    if (e.code === 'Space' && e.target.tagName !== 'BUTTON') {
+      e.preventDefault(); setPlaying(!playing);
+    }
+  });
+
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion:reduce)').matches) {
+    svg.setCurrentTime(0.46 * CYCLE);   // park on the reference midday frame
+    setPlaying(false);
+  }
+  raf = requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
