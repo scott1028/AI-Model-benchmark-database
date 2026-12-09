@@ -1,0 +1,1880 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Shanghai Pudong — Day &amp; Night · SVG loop</title>
+<style>
+  :root{ --T: 26s; }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%;overflow:hidden;background:#04070d}
+  body{display:flex;align-items:center;justify-content:center;
+       background:radial-gradient(120% 90% at 50% 45%, #0a1622 0%, #05090f 70%)}
+  svg#scene{width:100vw;height:100vh;display:block;overflow:hidden}
+  text{font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+
+  /* ---- shared timings: every layer runs the same 26s cycle so they stay in sync ---- */
+  .dayLayer  {animation: kDay      var(--T) linear infinite}
+  .duskLayer {animation: kDusk     var(--T) linear infinite}
+  .nightLayer{animation: kNight    var(--T) linear infinite}
+  .stars     {animation: kStars    var(--T) linear infinite}
+  .cloudWrap {animation: kCloud    var(--T) linear infinite}
+  .sun       {animation: kSun      var(--T) linear infinite}
+  .moon      {animation: kMoon     var(--T) linear infinite}
+  .nightWin  {animation: kWins     var(--T) linear infinite}
+  .nightWin2 {animation: kWins2    var(--T) linear infinite}
+  .cityGlow  {animation: kWins2    var(--T) linear infinite}
+  .flood     {animation: kWarm     var(--T) linear infinite}
+  .waterNight{animation: kNight2   var(--T) linear infinite}
+  .lamp      {animation: kWins     var(--T) linear infinite}
+  .boatNav   {animation: kWins2    var(--T) linear infinite}
+
+  .cloudTrack1{animation: drift 170s linear infinite}
+  .cloudTrack2{animation: drift 260s linear infinite; animation-delay:-90s}
+  .birdsTrack {animation: fly 70s linear infinite}
+  .birdsTrack2{animation: fly 95s linear infinite; animation-delay:-40s}
+  .bob        {animation: bob 5.5s ease-in-out infinite; transform-box:fill-box; transform-origin:50% 60%}
+  .bob2       {animation: bob 7.5s ease-in-out infinite; animation-delay:-2s; transform-box:fill-box; transform-origin:50% 60%}
+  .star       {animation: twinkle 3.4s ease-in-out infinite}
+  .reflect    {filter:url(#fSoft); mix-blend-mode:screen; transform-box:fill-box; transform-origin:50% 50%;
+               animation: shimmerV 9s ease-in-out infinite}
+  .ripple     {transform-box:fill-box; transform-origin:50% 50%; animation: shimmerH 10s ease-in-out infinite}
+
+  @keyframes kDay{
+    0%,29%{opacity:1}
+    43%{opacity:.42}
+    52%,78%{opacity:0}
+    88%{opacity:.45}
+    100%{opacity:1}
+  }
+  @keyframes kDusk{
+    0%,29%{opacity:0}
+    40%{opacity:.82}
+    46%{opacity:1}
+    53%,85%{opacity:0}
+    91%{opacity:.92}
+    97%{opacity:.25}
+    100%{opacity:0}
+  }
+  @keyframes kNight{
+    0%,46%{opacity:0}
+    55%,79%{opacity:1}
+    87%{opacity:.4}
+    92%,100%{opacity:0}
+  }
+  @keyframes kNight2{
+    0%,47%{opacity:0}
+    57%,80%{opacity:1}
+    90%,100%{opacity:0}
+  }
+  @keyframes kStars{
+    0%,53%{opacity:0}
+    60%,79%{opacity:1}
+    86%,100%{opacity:0}
+  }
+  @keyframes kWins{
+    0%,48%{opacity:0}
+    58%,81%{opacity:.9}
+    88%,100%{opacity:0}
+  }
+  @keyframes kWins2{
+    0%,45%{opacity:0}
+    55%,84%{opacity:.85}
+    91%,100%{opacity:0}
+  }
+  @keyframes kWarm{
+    0%,30%{opacity:0}
+    43%{opacity:.35}
+    47%{opacity:.65}
+    53%{opacity:.12}
+    80%{opacity:.16}
+    86%{opacity:.06}
+    90%{opacity:.4}
+    97%,100%{opacity:0}
+  }
+  @keyframes kCloud{
+    0%,29%{opacity:.55}
+    44%{opacity:.7}
+    53%,78%{opacity:.07}
+    88%{opacity:.3}
+    100%{opacity:.55}
+  }
+  @keyframes kSun{
+    0%,6%   {transform:translate(-212px,118px); opacity:0}
+    9%      {opacity:1}
+    20%     {transform:translate(-62px,-62px);  opacity:1}
+    31%     {transform:translate(26px,-92px);   opacity:1}
+    42%     {transform:translate(196px,74px);   opacity:.95}
+    45.5%   {transform:translate(240px,128px);  opacity:0}
+    46%,100%{transform:translate(240px,128px);  opacity:0}
+  }
+  @keyframes kMoon{
+    0%,51%  {transform:translate(250px,80px);   opacity:0}
+    56%     {transform:translate(228px,26px);   opacity:.15}
+    60%     {opacity:.95}
+    70%     {transform:translate(84px,-56px);   opacity:1}
+    82%     {transform:translate(-118px,-34px); opacity:.9}
+    89%     {transform:translate(-216px,36px);  opacity:0}
+    100%    {transform:translate(-216px,36px);  opacity:0}
+  }
+  @keyframes drift{
+    0%  {transform:translateX(120px)}
+    100%{transform:translateX(-900px)}
+  }
+  @keyframes fly{
+    0%  {transform:translate(120px,0)}
+    100%{transform:translate(-860px,26px)}
+  }
+  @keyframes bob{
+    0%,100%{transform:translateY(0) rotate(0deg)}
+    50%    {transform:translateY(1.7px) rotate(-.45deg)}
+  }
+  @keyframes twinkle{
+    0%,100%{opacity:.35}
+    50%    {opacity:1}
+  }
+  @keyframes shimmerH{
+    0%,100%{transform:translateX(-4px); opacity:.24}
+    50%    {transform:translateX(4px);  opacity:.5}
+  }
+  @keyframes shimmerV{
+    0%,100%{opacity:.16; transform:scaleX(.94)}
+    50%    {opacity:.34; transform:scaleX(1.05)}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:1ms !important; animation-delay:0ms !important}
+  }
+</style>
+</head>
+<body>
+
+<svg id="scene" viewBox="0 0 745 742" preserveAspectRatio="xMidYMid meet"
+     xmlns="http://www.w3.org/2000/svg" role="img"
+     aria-label="Shanghai Pudong skyline at the Huangpu river with an endless day and night loop">
+
+<defs>
+  <!-- ================= SKY ================= -->
+  <linearGradient id="gSkyDay" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0"    stop-color="#1e70e6"/>
+    <stop offset="0.24" stop-color="#2587ec"/>
+    <stop offset="0.42" stop-color="#3499ea"/>
+    <stop offset="0.58" stop-color="#4aa3ea"/>
+    <stop offset="0.70" stop-color="#82b1de"/>
+    <stop offset="0.78" stop-color="#c3dce9"/>
+    <stop offset="0.84" stop-color="#cfe2e2"/>
+    <stop offset="1"    stop-color="#7fa9b4"/>
+  </linearGradient>
+  <linearGradient id="gSkyDusk" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0"    stop-color="#152148"/>
+    <stop offset="0.26" stop-color="#3b3a70"/>
+    <stop offset="0.48" stop-color="#8d5378"/>
+    <stop offset="0.62" stop-color="#d9745e"/>
+    <stop offset="0.72" stop-color="#f2a45c"/>
+    <stop offset="0.80" stop-color="#ffcf8a"/>
+    <stop offset="0.88" stop-color="#f6d9a8"/>
+    <stop offset="1"    stop-color="#a98a74"/>
+  </linearGradient>
+  <linearGradient id="gSkyNight" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0"    stop-color="#01030a"/>
+    <stop offset="0.24" stop-color="#050c1c"/>
+    <stop offset="0.48" stop-color="#0a1526"/>
+    <stop offset="0.66" stop-color="#12233a"/>
+    <stop offset="0.78" stop-color="#1d3450"/>
+    <stop offset="0.86" stop-color="#33465c"/>
+    <stop offset="1"    stop-color="#1b2b38"/>
+  </linearGradient>
+
+  <radialGradient id="gSun" cx="0.5" cy="0.5" r="0.5">
+    <stop offset="0"   stop-color="#fffdf0"/>
+    <stop offset="0.28" stop-color="#fff3c0"/>
+    <stop offset="0.52" stop-color="#ffd97a" stop-opacity=".9"/>
+    <stop offset="0.75" stop-color="#ffb35c" stop-opacity=".28"/>
+    <stop offset="1"   stop-color="#ff9a4d" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="gMoon" cx="0.42" cy="0.4" r="0.62">
+    <stop offset="0"   stop-color="#fffdf6"/>
+    <stop offset="0.72" stop-color="#eaf0f6"/>
+    <stop offset="1"   stop-color="#cfd9e6"/>
+  </radialGradient>
+  <radialGradient id="gMoonHalo" cx="0.5" cy="0.5" r="0.5">
+    <stop offset="0"   stop-color="#dceaff" stop-opacity=".35"/>
+    <stop offset="0.6" stop-color="#bcd7ff" stop-opacity=".12"/>
+    <stop offset="1"   stop-color="#bcd7ff" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="gCityGlow" cx="0.5" cy="1" r="0.75">
+    <stop offset="0"   stop-color="#ffb87a" stop-opacity=".55"/>
+    <stop offset="0.45" stop-color="#ff9a5a" stop-opacity=".22"/>
+    <stop offset="1"   stop-color="#ff8a4a" stop-opacity="0"/>
+  </radialGradient>
+
+  <!-- ================= WATER ================= -->
+  <linearGradient id="gWaterDay" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0"    stop-color="#7391bb"/>
+    <stop offset="0.16" stop-color="#5e8bca"/>
+    <stop offset="0.48" stop-color="#4a79b0"/>
+    <stop offset="0.8"  stop-color="#3d689c"/>
+    <stop offset="1"    stop-color="#335c8b"/>
+  </linearGradient>
+  <linearGradient id="gWaterNight" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0"    stop-color="#0a1220"/>
+    <stop offset="0.35" stop-color="#070d18"/>
+    <stop offset="1"    stop-color="#03060c"/>
+  </linearGradient>
+  <radialGradient id="gPinkRefl" cx="0.5" cy="0.4" r="0.6">
+    <stop offset="0" stop-color="#ff9f94" stop-opacity=".55"/>
+    <stop offset="1" stop-color="#ff9f94" stop-opacity="0"/>
+  </radialGradient>
+
+  <!-- ================= FACADES ================= -->
+  <linearGradient id="gGrey" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0"   stop-color="#a7b4bd"/>
+    <stop offset="0.35" stop-color="#8f9ca7"/>
+    <stop offset="0.75" stop-color="#6d7b87"/>
+    <stop offset="1"   stop-color="#53616d"/>
+  </linearGradient>
+  <linearGradient id="gGreyTall" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0"   stop-color="#b3c0c9"/>
+    <stop offset="0.4" stop-color="#93a1ac"/>
+    <stop offset="0.78" stop-color="#74828e"/>
+    <stop offset="1"   stop-color="#5c6a76"/>
+  </linearGradient>
+  <linearGradient id="gCream" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0"   stop-color="#f6efdd"/>
+    <stop offset="0.4" stop-color="#e6dcc4"/>
+    <stop offset="0.8" stop-color="#c9b995"/>
+    <stop offset="1"   stop-color="#b3a37f"/>
+  </linearGradient>
+  <linearGradient id="gWhite" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0"   stop-color="#ffffff"/>
+    <stop offset="0.45" stop-color="#f1f3f3"/>
+    <stop offset="0.82" stop-color="#dfe3e4"/>
+    <stop offset="1"   stop-color="#c6cdd0"/>
+  </linearGradient>
+  <linearGradient id="gGlassDeep" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0"    stop-color="#2d5877"/>
+    <stop offset="0.40" stop-color="#183c56"/>
+    <stop offset="0.72" stop-color="#0d2436"/>
+    <stop offset="1"    stop-color="#081824"/>
+  </linearGradient>
+  <linearGradient id="gGlassBlue" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0"   stop-color="#8ec3d9"/>
+    <stop offset="0.3" stop-color="#4a86a9"/>
+    <stop offset="0.7" stop-color="#2b5f80"/>
+    <stop offset="1"   stop-color="#173e56"/>
+  </linearGradient>
+  <linearGradient id="gGlassPale" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0"   stop-color="#f4fafc"/>
+    <stop offset="0.35" stop-color="#e2eff5"/>
+    <stop offset="0.72" stop-color="#a8c5d5"/>
+    <stop offset="1"   stop-color="#88a9bd"/>
+  </linearGradient>
+  <linearGradient id="gGlassGreen" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0"    stop-color="#8fe39a"/>
+    <stop offset="0.35" stop-color="#4fbf63"/>
+    <stop offset="0.75" stop-color="#2f9447"/>
+    <stop offset="1"    stop-color="#1e6d34"/>
+  </linearGradient>
+  <linearGradient id="gJinmao" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0"    stop-color="#e6eef3"/>
+    <stop offset="0.28" stop-color="#c7d3db"/>
+    <stop offset="0.62" stop-color="#97a6b1"/>
+    <stop offset="1"    stop-color="#71818d"/>
+  </linearGradient>
+  <linearGradient id="gGold" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0"   stop-color="#f2d49a"/>
+    <stop offset="0.4" stop-color="#dcb26e"/>
+    <stop offset="0.8" stop-color="#b3833f"/>
+    <stop offset="1"   stop-color="#8c5f2a"/>
+  </linearGradient>
+  <linearGradient id="gPearlCol" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0"   stop-color="#f7efdf"/>
+    <stop offset="0.3" stop-color="#ece0c9"/>
+    <stop offset="0.7" stop-color="#cdbd9f"/>
+    <stop offset="1"   stop-color="#a99677"/>
+  </linearGradient>
+  <radialGradient id="gPearlSphere" cx="0.38" cy="0.32" r="0.78">
+    <stop offset="0"   stop-color="#fff6ea"/>
+    <stop offset="0.55" stop-color="#ecdcc4"/>
+    <stop offset="0.86" stop-color="#c9b697"/>
+    <stop offset="1"   stop-color="#a08d70"/>
+  </radialGradient>
+  <linearGradient id="gBrick" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0"   stop-color="#a35c40"/>
+    <stop offset="0.5" stop-color="#8a4a33"/>
+    <stop offset="1"   stop-color="#6b3a28"/>
+  </linearGradient>
+  <linearGradient id="gSHT" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0"    stop-color="#9fc6dc"/>
+    <stop offset="0.18" stop-color="#d6e5ee"/>
+    <stop offset="0.42" stop-color="#f2f7fa"/>
+    <stop offset="0.62" stop-color="#c2d6e2"/>
+    <stop offset="0.84" stop-color="#87aac0"/>
+    <stop offset="1"    stop-color="#5f89a3"/>
+  </linearGradient>
+  <linearGradient id="gSHTdark" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0"   stop-color="#3c637a"/>
+    <stop offset="0.5" stop-color="#557d92"/>
+    <stop offset="1"   stop-color="#2c4d63"/>
+  </linearGradient>
+  <linearGradient id="gTreeGreen" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#4d7a34"/>
+    <stop offset="0.5" stop-color="#2f5623"/>
+    <stop offset="1" stop-color="#17301a"/>
+  </linearGradient>
+  <linearGradient id="gTreeRed" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#e0612a"/>
+    <stop offset="0.45" stop-color="#b03c17"/>
+    <stop offset="1" stop-color="#6d2410"/>
+  </linearGradient>
+  <linearGradient id="gQuay" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#f7f4ea"/>
+    <stop offset="0.5" stop-color="#e3dccb"/>
+    <stop offset="1" stop-color="#c0b49b"/>
+  </linearGradient>
+  <linearGradient id="gGround" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#25404d" stop-opacity="0"/>
+    <stop offset="1" stop-color="#1a3038" stop-opacity=".7"/>
+  </linearGradient>
+  <linearGradient id="gHaze2" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#eaf4f8" stop-opacity="0"/>
+    <stop offset="0.55" stop-color="#e6f1f5" stop-opacity=".45"/>
+    <stop offset="1" stop-color="#dcebee" stop-opacity=".2"/>
+  </linearGradient>
+  <linearGradient id="gHaze" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#cfe3ee" stop-opacity="0"/>
+    <stop offset="0.65" stop-color="#dbe9ee" stop-opacity=".55"/>
+    <stop offset="1" stop-color="#c8dbe4" stop-opacity=".28"/>
+  </linearGradient>
+  <radialGradient id="gGlobe" cx="0.36" cy="0.3" r="0.8">
+    <stop offset="0"   stop-color="#b6dbe2"/>
+    <stop offset="0.38" stop-color="#5d97aa"/>
+    <stop offset="0.74" stop-color="#285a70"/>
+    <stop offset="1"   stop-color="#103240"/>
+  </radialGradient>
+  <radialGradient id="gVignette" cx="0.5" cy="0.5" r="0.78">
+    <stop offset="0.62" stop-color="#000000" stop-opacity="0"/>
+    <stop offset="1"    stop-color="#000000" stop-opacity=".38"/>
+  </radialGradient>
+
+  <!-- ================= PATTERNS ================= -->
+  <pattern id="pGrid" width="7" height="9" patternUnits="userSpaceOnUse">
+    <rect x="0.8" y="0.8" width="5.4" height="7" fill="#0b1620" opacity=".5"/>
+  </pattern>
+  <pattern id="pGridBig" width="13" height="16" patternUnits="userSpaceOnUse">
+    <rect x="1.2" y="1.2" width="10.6" height="12" fill="#0a1a26" opacity=".42"/>
+  </pattern>
+  <pattern id="pBands" width="4" height="14" patternUnits="userSpaceOnUse">
+    <rect x="0" y="0" width="4" height="6.5" fill="#0d1f2c" opacity=".34"/>
+  </pattern>
+  <pattern id="pVertical" width="6" height="6" patternUnits="userSpaceOnUse">
+    <rect x="0" y="0" width="2.2" height="6" fill="#6f6250" opacity=".22"/>
+  </pattern>
+  <pattern id="pLitWarm" width="16" height="20" patternUnits="userSpaceOnUse">
+    <rect width="16" height="20" fill="none"/>
+    <rect x="0.6" y="0.6" width="5.4" height="7" fill="#ffcf82" opacity=".95"/>
+    <rect x="8.6" y="0.6" width="5.4" height="7" fill="#111a24" opacity=".55"/>
+    <rect x="0.6" y="10.6" width="5.4" height="7" fill="#111a24" opacity=".55"/>
+    <rect x="8.6" y="10.6" width="5.4" height="7" fill="#ffedc0" opacity=".9"/>
+  </pattern>
+  <pattern id="pLitCool" width="16" height="20" patternUnits="userSpaceOnUse">
+    <rect width="16" height="20" fill="none"/>
+    <rect x="0.6" y="0.6" width="5.4" height="7" fill="#bfe4ff" opacity=".92"/>
+    <rect x="8.6" y="0.6" width="5.4" height="7" fill="#111a24" opacity=".55"/>
+    <rect x="0.6" y="10.6" width="5.4" height="7" fill="#e9f6ff" opacity=".8"/>
+    <rect x="8.6" y="10.6" width="5.4" height="7" fill="#0b1a26" opacity=".6"/>
+  </pattern>
+  <pattern id="pLitAlt" width="16" height="20" patternUnits="userSpaceOnUse">
+    <rect width="16" height="20" fill="none"/>
+    <rect x="0.6" y="0.6" width="5.4" height="7" fill="#111a24" opacity=".6"/>
+    <rect x="8.6" y="0.6" width="5.4" height="7" fill="#ffcf82" opacity=".9"/>
+    <rect x="0.6" y="10.6" width="5.4" height="7" fill="#ffe2a8" opacity=".85"/>
+    <rect x="8.6" y="10.6" width="5.4" height="7" fill="#111a24" opacity=".6"/>
+  </pattern>
+  <pattern id="pLitGreen" width="16" height="20" patternUnits="userSpaceOnUse">
+    <rect width="16" height="20" fill="none"/>
+    <rect x="0.6" y="0.6" width="5.4" height="7" fill="#6ef29a" opacity=".85"/>
+    <rect x="8.6" y="0.6" width="5.4" height="7" fill="#0b2014" opacity=".6"/>
+    <rect x="0.6" y="10.6" width="5.4" height="7" fill="#0b2014" opacity=".6"/>
+    <rect x="8.6" y="10.6" width="5.4" height="7" fill="#d4ffe2" opacity=".8"/>
+  </pattern>
+
+  <!-- ================= FILTERS / MASKS ================= -->
+  <filter id="fSoft" x="-40%" y="-10%" width="180%" height="130%">
+    <feGaussianBlur stdDeviation="2.4"/>
+  </filter>
+  <filter id="fGlow" x="-80%" y="-80%" width="260%" height="260%">
+    <feGaussianBlur stdDeviation="4.5" result="b"/>
+    <feMerge>
+      <feMergeNode in="b"/>
+      <feMergeNode in="SourceGraphic"/>
+    </feMerge>
+  </filter>
+  <filter id="fGrain" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch" result="n"/>
+    <feColorMatrix in="n" type="saturate" values="0"/>
+    <feComponentTransfer><feFuncA type="linear" slope="0.55"/></feComponentTransfer>
+  </filter>
+  <filter id="fGlowBig" x="-120%" y="-120%" width="340%" height="340%">
+    <feGaussianBlur stdDeviation="9"/>
+  </filter>
+
+  <mask id="mSWFC" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse">
+    <rect x="470" y="170" width="120" height="330" fill="#fff"/>
+    <polygon points="511,198 549,198 545,248 515,248" fill="#000"/>
+  </mask>
+  <clipPath id="clipAll"><rect x="0" y="0" width="745" height="742"/></clipPath>
+  <clipPath id="clipJinmao"><path d="M470 470 L470 398 L473 398 L473 372 L476 372 L476 344 L479 344 L479 316 L481 316 L481 290 L483 290 L483 266 L485 266 L485 246 L487 246 L487 230 L505 230 L505 246 L507 246 L507 266 L509 266 L509 290 L511 290 L511 316 L513 316 L513 344 L516 344 L516 372 L519 372 L519 398 L522 398 L522 470 Z"/></clipPath>
+  <clipPath id="clipSHT"><path d="M652 470 C659 402 668 334 677 272 C685 210 690 157 694 110 L695 62 Q697 52 704 51 L709 51 Q716 54 718 64 L718 112 C722 160 728 213 734 272 C740 334 742 402 745 470 Z"/></clipPath>
+  <clipPath id="clipPearlBig"><ellipse cx="104" cy="138" rx="43" ry="44"/></clipPath>
+  <clipPath id="clipPearlLow"><ellipse cx="103" cy="440" rx="44" ry="45"/></clipPath>
+  <clipPath id="clipDomeL"><ellipse cx="184" cy="541" rx="47" ry="45"/></clipPath>
+  <clipPath id="clipDomeR"><ellipse cx="452" cy="534" rx="45" ry="43"/></clipPath>
+  <clipPath id="clipWater"><rect x="0" y="604" width="745" height="138"/></clipPath>
+</defs>
+
+<!-- ================================================================== SKY -->
+<g clip-path="url(#clipAll)">
+<g id="sky">
+  <rect id="skyDay"  class="dayLayer"   x="0" y="0" width="745" height="742" fill="url(#gSkyDay)"/>
+  <rect id="skyDusk" class="duskLayer"  x="0" y="0" width="745" height="742" fill="url(#gSkyDusk)"/>
+  <rect id="skyNight" class="nightLayer" x="0" y="0" width="745" height="742" fill="url(#gSkyNight)"/>
+
+  <!-- faint day haze near horizon -->
+  <g class="dayLayer">
+    <ellipse cx="330" cy="560" rx="420" ry="70" fill="url(#gHaze)" opacity=".5"/>
+  </g>
+
+  <!-- stars -->
+  <g id="gStars" class="stars"></g>
+
+  <!-- warm city glow on the horizon at night -->
+  <ellipse class="cityGlow" cx="420" cy="600" rx="420" ry="210" fill="url(#gCityGlow)" opacity="0"/>
+
+  <!-- sun -->
+  <g transform="translate(372,148)">
+    <g class="sun" opacity="0">
+      <circle cx="0" cy="0" r="58" fill="url(#gSun)"/>
+      <circle cx="0" cy="0" r="13" fill="#fffbe6"/>
+      <circle cx="0" cy="0" r="7.5" fill="#ffffff"/>
+    </g>
+  </g>
+
+  <!-- moon -->
+  <g transform="translate(372,142)">
+    <g class="moon" opacity="0">
+      <circle cx="0" cy="0" r="54" fill="url(#gMoonHalo)"/>
+      <circle cx="0" cy="0" r="15.5" fill="url(#gMoon)"/>
+      <circle cx="-4" cy="-3" r="3.2" fill="#d7dfe8" opacity=".7"/>
+      <circle cx="4"  cy="4"  r="2.1" fill="#cfd8e2" opacity=".6"/>
+      <circle cx="5"  cy="-5" r="1.5" fill="#dfe6ee" opacity=".6"/>
+      <circle cx="-6" cy="5"  r="1.2" fill="#dfe6ee" opacity=".5"/>
+    </g>
+  </g>
+
+  <!-- clouds -->
+  <g class="cloudWrap" filter="url(#fSoft)">
+    <g class="cloudTrack1">
+      <g fill="#ffffff" opacity=".32">
+        <path d="M120 246 q14-12 34-6 q10-10 28-4 q18-2 22 10 q10 2 8 12 l-92 0 z"/>
+        <path d="M430 300 q18-14 40-4 q16-12 36 0 q24 0 24 16 l-100 0 z" opacity=".7"/>
+        <path d="M560 190 q12-9 26-3 q12-8 24 2 q14 1 12 10 l-62 0 z" opacity=".6"/>
+      </g>
+    </g>
+    <g class="cloudTrack2">
+      <g fill="#ffffff" opacity=".28">
+        <path d="M250 170 q16-10 36-3 q14-9 30 3 q16 1 14 11 l-80 0 z" opacity=".6"/>
+        <path d="M620 270 q14-9 32-2 q12-8 26 2 q14 1 12 12 l-70 0 z" opacity=".7"/>
+        <path d="M60 330 q12-8 28-2 q10-7 22 2 q12 1 10 10 l-60 0 z" opacity=".5"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- birds -->
+  <g class="birdsTrack"><g id="gBirds1" class="dayLayer"></g></g>
+  <g class="birdsTrack2"><g id="gBirds2" class="dayLayer"></g></g>
+</g>
+
+<!-- ================================================================== SKYLINE -->
+<g id="city">
+
+  <!-- ---------- far background silhouettes ---------- -->
+  <g id="farRow" opacity=".55">
+    <rect x="280" y="452" width="18" height="120" fill="#a9c1cf"/>
+    <rect x="392" y="446" width="14" height="130" fill="#a9c1cf"/>
+    <rect x="412" y="462" width="22" height="114" fill="#b5cbd8"/>
+  </g>
+
+  <!-- ---------- LEFT CLUSTER ---------- -->
+  <g id="towerL1">
+    <rect x="0" y="332" width="26" height="258" fill="url(#gGrey)"/>
+    <rect x="0" y="332" width="26" height="258" fill="url(#pGrid)" opacity=".6"/>
+    <rect x="0" y="332" width="2.4" height="258" fill="#dbe6ea" opacity=".55"/>
+    <rect x="24" y="332" width="2" height="258" fill="#33424e" opacity=".7"/>
+    <rect x="3" y="318" width="14" height="14" fill="#8494a0"/>
+    <rect x="9" y="304" width="1.2" height="16" fill="#5c6b77"/>
+    <g class="nightWin2"><rect x="0" y="332" width="26" height="258" fill="url(#pLitWarm)" opacity=".85"/></g>
+  </g>
+
+  <g id="towerL2">
+    <rect x="26" y="352" width="24" height="238" fill="url(#gGreyTall)"/>
+    <rect x="26" y="352" width="24" height="238" fill="url(#pVertical)" opacity=".9"/>
+    <rect x="26" y="352" width="24" height="238" fill="url(#pGridBig)" opacity=".35"/>
+    <rect x="30" y="352" width="2" height="238" fill="#e9f1f4" opacity=".4"/>
+    <g class="nightWin"><rect x="26" y="352" width="24" height="238" fill="url(#pLitCool)" opacity=".9"/></g>
+  </g>
+
+  <!-- white striped slab -->
+  <g id="towerL3">
+    <rect x="48" y="412" width="44" height="178" fill="url(#gCream)"/>
+    <g stroke="#bcae93" stroke-width="1.1" opacity=".75">
+      <line x1="52" y1="412" x2="52" y2="590"/><line x1="57" y1="412" x2="57" y2="590"/>
+      <line x1="62" y1="412" x2="62" y2="590"/><line x1="67" y1="412" x2="67" y2="590"/>
+      <line x1="72" y1="412" x2="72" y2="590"/><line x1="77" y1="412" x2="77" y2="590"/>
+      <line x1="82" y1="412" x2="82" y2="590"/><line x1="87" y1="412" x2="87" y2="590"/>
+    </g>
+    <g stroke="#8f816a" stroke-width=".8" opacity=".4">
+      <line x1="48" y1="440" x2="92" y2="440"/><line x1="48" y1="476" x2="92" y2="476"/>
+      <line x1="48" y1="512" x2="92" y2="512"/><line x1="48" y1="548" x2="92" y2="548"/>
+    </g>
+    <rect x="48" y="404" width="44" height="8" fill="#e9e0cc"/>
+    <rect x="86" y="412" width="6" height="178" fill="#8d8168" opacity=".45"/>
+    <g class="nightWin"><rect x="48" y="412" width="44" height="178" fill="url(#pLitWarm)" opacity=".55"/></g>
+  </g>
+
+  <!-- slab behind the pearl -->
+  <g id="towerL4">
+    <rect x="92" y="344" width="52" height="146" fill="url(#gGreyTall)"/>
+    <rect x="92" y="344" width="52" height="146" fill="url(#pBands)" opacity=".8"/>
+    <rect x="92" y="344" width="3" height="146" fill="#dde8ec" opacity=".4"/>
+    <rect x="96" y="334" width="44" height="10" fill="#7e8d99"/>
+    <g class="nightWin2"><rect x="92" y="344" width="52" height="146" fill="url(#pLitCool)" opacity=".8"/></g>
+  </g>
+
+  <!-- beige tower with terracotta bands -->
+  <g id="towerL5">
+    <rect x="142" y="352" width="50" height="214" fill="url(#gCream)"/>
+    <g fill="#b3705a" opacity=".55">
+      <rect x="142" y="372" width="50" height="4"/>
+      <rect x="142" y="404" width="50" height="4"/>
+      <rect x="142" y="436" width="50" height="4"/>
+      <rect x="142" y="468" width="50" height="4"/>
+      <rect x="142" y="500" width="50" height="4"/>
+      <rect x="142" y="532" width="50" height="4"/>
+    </g>
+    <rect x="155" y="382" width="22" height="7" fill="#c0392b" opacity=".9"/>
+    <rect x="142" y="352" width="50" height="214" fill="url(#pGrid)" opacity=".3"/>
+    <rect x="186" y="352" width="6" height="214" fill="#8d7a58" opacity=".4"/>
+    <g class="nightWin"><rect x="142" y="352" width="50" height="214" fill="url(#pLitWarm)" opacity=".6"/></g>
+  </g>
+
+  <!-- cream block under the left dome -->
+  <g id="towerL6">
+    <rect x="142" y="470" width="64" height="120" fill="url(#gCream)"/>
+    <rect x="142" y="470" width="64" height="120" fill="url(#pGridBig)" opacity=".45"/>
+    <rect x="142" y="470" width="64" height="6" fill="#f4ecda"/>
+    <rect x="196" y="470" width="10" height="120" fill="#a89a7d" opacity=".45"/>
+    <g class="nightWin2"><rect x="142" y="470" width="64" height="120" fill="url(#pLitWarm)" opacity=".6"/></g>
+  </g>
+
+  <!-- low white block at the far left waterline -->
+  <g id="towerL7">
+    <rect x="0" y="556" width="44" height="36" fill="#eef1f0"/>
+    <rect x="0" y="556" width="44" height="36" fill="url(#pGridBig)" opacity=".25"/>
+    <rect x="0" y="552" width="44" height="5" fill="#fbfcfb"/>
+  </g>
+
+  <!-- roof masts -->
+  <g stroke="#8e9aa4" stroke-width="1">
+    <line x1="10" y1="334" x2="10" y2="312"/><line x1="36" y1="352" x2="36" y2="330"/>
+    <line x1="150" y1="352" x2="150" y2="332"/><line x1="186" y1="352" x2="186" y2="340"/>
+    <line x1="448" y1="388" x2="448" y2="372"/><line x1="612" y1="330" x2="612" y2="312"/>
+    <line x1="640" y1="300" x2="640" y2="284"/><line x1="648" y1="330" x2="648" y2="316"/>
+  </g>
+  <g fill="#e04a32">
+    <circle cx="10" cy="310" r="1.2"/><circle cx="150" cy="330" r="1.2"/><circle cx="640" cy="282" r="1.1"/>
+  </g>
+
+  <g id="leftExtra">
+    <rect x="60" y="430" width="20" height="160" fill="url(#gWhite)"/>
+    <rect x="60" y="430" width="20" height="160" fill="url(#pGrid)" opacity=".5"/>
+    <rect x="60" y="430" width="20" height="4" fill="#ffffff"/>
+    <g class="nightWin"><rect x="60" y="430" width="20" height="160" fill="url(#pLitWarm)" opacity=".5"/></g>
+    <rect x="118" y="418" width="24" height="172" fill="url(#gCream)"/>
+    <rect x="118" y="418" width="24" height="172" fill="url(#pGrid)" opacity=".5"/>
+    <rect x="118" y="418" width="2.2" height="172" fill="#fdf6e6" opacity=".55"/>
+    <rect x="138" y="418" width="4" height="172" fill="#a3916f" opacity=".5"/>
+    <g class="nightWin2"><rect x="118" y="418" width="24" height="172" fill="url(#pLitWarm)" opacity=".45"/></g>
+  </g>
+
+  <!-- ====================================================== ORIENTAL PEARL -->
+  <g id="pearl">
+    <!-- rear shafts -->
+    <g fill="url(#gPearlCol)">
+      <rect x="76" y="186" width="13" height="292" opacity=".85"/>
+      <rect x="119" y="186" width="13" height="292" opacity=".85"/>
+    </g>
+    <g fill="#8e7c5f" opacity=".35">
+      <rect x="76" y="186" width="3" height="292"/>
+      <rect x="129" y="186" width="3" height="292"/>
+    </g>
+
+    <!-- main shaft -->
+    <rect x="89" y="180" width="30" height="262" fill="url(#gPearlCol)"/>
+    <rect x="106" y="180" width="13" height="262" fill="#a08a68" opacity=".6"/>
+    <rect x="89" y="180" width="4" height="262" fill="#fbf3e2" opacity=".55"/>
+    <!-- shaft rings (lit at night) -->
+    <g>
+      <g fill="#cf7a58">
+        <rect x="86" y="200" width="36" height="4.6" rx="1"/>
+        <rect x="86" y="228" width="36" height="4.6" rx="1"/>
+        <rect x="86" y="256" width="36" height="4.6" rx="1"/>
+        <rect x="86" y="284" width="36" height="4.6" rx="1"/>
+        <rect x="86" y="312" width="36" height="4.6" rx="1"/>
+        <rect x="86" y="340" width="36" height="4.6" rx="1"/>
+        <rect x="86" y="368" width="36" height="4.6" rx="1"/>
+        <rect x="86" y="396" width="36" height="4.6" rx="1"/>
+      </g>
+      <g fill="#8f3f2c" opacity=".5">
+        <rect x="86" y="204.6" width="36" height="1.8"/>
+        <rect x="86" y="232.6" width="36" height="1.8"/>
+        <rect x="86" y="260.6" width="36" height="1.8"/>
+        <rect x="86" y="288.6" width="36" height="1.8"/>
+        <rect x="86" y="316.6" width="36" height="1.8"/>
+        <rect x="86" y="344.6" width="36" height="1.8"/>
+        <rect x="86" y="372.6" width="36" height="1.8"/>
+        <rect x="86" y="400.6" width="36" height="1.8"/>
+      </g>
+    </g>
+    <!-- shaft windows -->
+    <g fill="#2c4a5e" opacity=".45">
+      <rect x="93" y="210" width="22" height="12" rx="1"/>
+      <rect x="93" y="238" width="22" height="12" rx="1"/>
+      <rect x="93" y="266" width="22" height="12" rx="1"/>
+      <rect x="93" y="294" width="22" height="12" rx="1"/>
+      <rect x="93" y="322" width="22" height="12" rx="1"/>
+      <rect x="93" y="350" width="22" height="12" rx="1"/>
+      <rect x="93" y="378" width="22" height="12" rx="1"/>
+    </g>
+
+    <!-- lower sphere -->
+    <g>
+      <ellipse cx="103" cy="440" rx="44" ry="45" fill="url(#gPearlSphere)"/>
+      <g clip-path="url(#clipPearlLow)">
+        <g id="gPearlD2"></g>
+        <g stroke="#ad3439" stroke-width="1.6" opacity=".95" fill="none">
+          <path d="M59 440 L147 440"/>
+          <path d="M62 424 q41 -22 82 0" />
+          <path d="M62 456 q41 22 82 0"/>
+          <path d="M66 412 q37 -16 74 0"/>
+          <path d="M66 470 q37 16 74 0"/>
+          <path d="M73 400 q30 -10 60 0"/>
+          <path d="M73 482 q30 10 60 0"/>
+        </g>
+        <g stroke="#ad3439" stroke-width="1.2" opacity=".7">
+          <line x1="78" y1="396" x2="94" y2="485"/>
+          <line x1="92" y1="395" x2="104" y2="485"/>
+          <line x1="104" y1="395" x2="114" y2="485"/>
+          <line x1="116" y1="396" x2="126" y2="482"/>
+          <line x1="130" y1="402" x2="136" y2="472"/>
+        </g>
+        <ellipse cx="86" cy="424" rx="17" ry="13" fill="#ffffff" opacity=".28"/>
+        <ellipse cx="103" cy="452" rx="40" ry="9" fill="#6f5a3f" opacity=".16"/>
+      </g>
+      <ellipse cx="103" cy="440" rx="44" ry="45" fill="none" stroke="#9b8a6d" stroke-width="1"/>
+      <!-- red crown band -->
+      <path d="M62 424 q41 -16 82 0 l0 4 q-41 -15 -82 0 z" fill="#c04a4e" opacity=".9"/>
+      <rect x="66" y="470" width="74" height="7" fill="#e8dcc6"/>
+      <rect x="66" y="470" width="74" height="7" fill="none" stroke="#b9a889" stroke-width="1"/>
+    </g>
+
+    <!-- legs -->
+    <g>
+      <!-- three splayed legs with sky gaps between them -->
+      <polygon points="89,476 102,476 52,592 30,592" fill="url(#gPearlCol)"/>
+      <polygon points="95,476 108,476 92,592 74,592" fill="url(#gPearlCol)"/>
+      <polygon points="104,476 117,476 170,592 146,592" fill="url(#gPearlCol)"/>
+      <g fill="#a8957a" opacity=".42">
+        <polygon points="89,476 94,476 34,592 30,592"/>
+        <polygon points="99,476 108,476 92,592 88,592"/>
+        <polygon points="112,476 117,476 170,592 164,592"/>
+      </g>
+      <g fill="#fbf5e8" opacity=".5">
+        <polygon points="98,476 101,476 50,592 44,592"/>
+        <polygon points="106,476 109,476 92,592 86,592"/>
+      </g>
+      <g stroke="#b7a486" stroke-width="1" opacity=".55">
+        <line x1="50" y1="592" x2="68" y2="500"/><line x1="58" y1="592" x2="76" y2="500"/>
+        <line x1="76" y1="592" x2="86" y2="500"/><line x1="84" y1="592" x2="94" y2="500"/>
+        <line x1="148" y1="592" x2="132" y2="500"/><line x1="156" y1="592" x2="140" y2="500"/>
+      </g>
+      <g stroke="#f2e8d4" stroke-width=".6" opacity=".5">
+        <line x1="42" y1="592" x2="60" y2="498"/><line x1="70" y1="592" x2="80" y2="498"/>
+      </g>
+      <!-- little sphere at the left leg joint -->
+      <circle cx="52" cy="560" r="14.5" fill="url(#gPearlSphere)"/>
+      <circle cx="52" cy="560" r="14.5" fill="none" stroke="#b8484b" stroke-width="1.1" stroke-dasharray="2.4 2.2" opacity=".8"/>
+      <ellipse cx="47" cy="554" rx="4.6" ry="3.6" fill="#ffffff" opacity=".4"/>
+    </g>
+
+    <!-- big sphere -->
+    <g>
+      <ellipse cx="104" cy="138" rx="43" ry="44" fill="url(#gPearlSphere)"/>
+      <g clip-path="url(#clipPearlBig)">
+        <g id="gPearlD1"></g>
+        <g stroke="#b03338" stroke-width="1.6" opacity=".95" fill="none">
+          <path d="M62 138 L146 138"/>
+          <path d="M64 120 q40 -20 80 0"/>
+          <path d="M64 156 q40 20 80 0"/>
+          <path d="M68 108 q36 -14 72 0"/>
+          <path d="M68 168 q36 14 72 0"/>
+          <path d="M76 96 q28 -8 56 0"/>
+          <path d="M76 180 q28 8 56 0"/>
+        </g>
+        <g stroke="#b03338" stroke-width="1.2" opacity=".72">
+          <line x1="82" y1="96" x2="94" y2="180"/>
+          <line x1="98" y1="95" x2="104" y2="181"/>
+          <line x1="110" y1="95" x2="114" y2="181"/>
+          <line x1="124" y1="97" x2="128" y2="178"/>
+        </g>
+        <g fill="#c05c5c" opacity=".26">
+          <polygon points="70,138 84,112 96,138"/>
+          <polygon points="96,138 112,112 124,138"/>
+          <polygon points="84,112 96,94 112,112"/>
+          <polygon points="124,138 138,120 146,138"/>
+          <polygon points="62,138 70,120 84,138"/>
+        </g>
+        <ellipse cx="86" cy="122" rx="18" ry="13" fill="#ffffff" opacity=".3"/>
+        <ellipse cx="104" cy="150" rx="38" ry="8" fill="#7a6448" opacity=".14"/>
+      </g>
+      <ellipse cx="104" cy="138" rx="43" ry="44" fill="none" stroke="#a2907a" stroke-width="1"/>
+      <!-- white latitude rings -->
+      <path d="M61 132 q43 -14 86 0 l0 -6 q-43 -13 -86 0 z" fill="#f2e8d6" opacity=".9"/>
+      <path d="M64 156 q40 14 80 0 l0 3 q-40 13 -80 0 z" fill="#e9ddc8" opacity=".8"/>
+      <path d="M104 94 q-43 4 -43 44 q0 -26 43 -30 q43 4 43 30 q0 -40 -43 -44 z" fill="#d8585a" opacity=".22"/>
+    </g>
+
+    <!-- mast + small spheres above -->
+    <g>
+      <rect x="101" y="92" width="6" height="26" fill="url(#gPearlCol)"/>
+      <rect x="102.6" y="60" width="2.8" height="32" fill="#dccfb8"/>
+      <circle cx="104" cy="62" r="10.5" fill="url(#gPearlSphere)"/>
+      <g stroke="#c34b4f" stroke-width=".9" opacity=".7">
+        <line x1="94" y1="62" x2="114" y2="62"/>
+        <line x1="96" y1="56" x2="112" y2="68"/>
+        <line x1="112" y1="56" x2="96" y2="68"/>
+      </g>
+      <rect x="103.2" y="30" width="1.6" height="22" fill="#d9cdb8"/>
+      <circle cx="104" cy="28" r="2.6" fill="#efe4d0"/>
+      <circle cx="104" cy="24" r="1.4" fill="#f7efe0"/>
+      <rect x="103.4" y="12" width="1.2" height="12" fill="#d9cdb8"/>
+      <circle cx="104" cy="10" r="1.1" fill="#fff7e8"/>
+    </g>
+
+    <!-- night glow -->
+    <g class="nightWin" filter="url(#fGlow)" opacity="0">
+      <ellipse cx="104" cy="138" rx="38" ry="39" fill="#ff5a70" opacity=".32"/>
+      <ellipse cx="103" cy="440" rx="39" ry="40" fill="#ff5a70" opacity=".3"/>
+      <g fill="#ffd0a0">
+        <rect x="86" y="200" width="36" height="4.6"/>
+        <rect x="86" y="228" width="36" height="4.6"/>
+        <rect x="86" y="256" width="36" height="4.6"/>
+        <rect x="86" y="284" width="36" height="4.6"/>
+        <rect x="86" y="312" width="36" height="4.6"/>
+        <rect x="86" y="340" width="36" height="4.6"/>
+        <rect x="86" y="368" width="36" height="4.6"/>
+        <rect x="86" y="396" width="36" height="4.6"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- ====================================================== MID BLOCK -->
+  <!-- blue glass cylinder tower -->
+  <g id="cylinder">
+    <path d="M231 366 q0 -8 19 -8 q19 0 19 8 l0 98 q0 12 -19 12 q-19 0 -19 -12 z" fill="url(#gGlassBlue)"/>
+    <g stroke="#dff0f8" stroke-width=".7" opacity=".45">
+      <line x1="231" y1="386" x2="269" y2="386"/><line x1="231" y1="404" x2="269" y2="404"/>
+      <line x1="231" y1="422" x2="269" y2="422"/><line x1="231" y1="440" x2="269" y2="440"/>
+      <line x1="231" y1="458" x2="269" y2="458"/>
+    </g>
+    <rect x="231" y="358" width="38" height="10" rx="5" fill="#cfd8dc"/>
+    <rect x="231" y="358" width="38" height="4" rx="2" fill="#eef3f5"/>
+    <rect x="247" y="336" width="2" height="24" fill="#b8c3c8"/>
+    <rect x="243" y="330" width="10" height="8" rx="2" fill="#d5dee2"/>
+    <rect x="262" y="366" width="7" height="110" fill="#0d2c3e" opacity=".4"/>
+    <g class="nightWin"><rect x="231" y="366" width="38" height="108" fill="url(#pLitCool)" opacity=".8"/></g>
+  </g>
+
+  <!-- slanted cream podium -->
+  <g id="slant">
+    <polygon points="202,492 250,468 276,468 276,566 202,566" fill="url(#gCream)"/>
+    <polygon points="202,492 250,468 250,566 202,566" fill="#d9c9a9" opacity=".55"/>
+    <g stroke="#a99573" stroke-width=".8" opacity=".55">
+      <line x1="210" y1="486" x2="276" y2="486"/>
+      <line x1="210" y1="506" x2="276" y2="506"/>
+      <line x1="210" y1="526" x2="276" y2="526"/>
+      <line x1="210" y1="546" x2="276" y2="546"/>
+    </g>
+    <polygon points="252,470 276,470 276,566 252,566" fill="#bfae8c" opacity=".65"/>
+    <rect x="258" y="476" width="14" height="88" fill="#5d7c8d" opacity=".55"/>
+    <g class="nightWin2"><rect x="202" y="468" width="74" height="98" fill="url(#pLitWarm)" opacity=".45"/></g>
+  </g>
+
+  <!-- twin towers -->
+  <g id="twins">
+    <polygon points="302,478 324,478 314,464" fill="#7fc3b8"/>
+    <rect x="302" y="474" width="22" height="88" fill="#5fa398"/>
+    <rect x="302" y="474" width="22" height="88" fill="url(#pGridBig)" opacity=".5"/>
+    <rect x="302" y="474" width="2.4" height="88" fill="#cdeae2" opacity=".5"/>
+    <g class="nightWin"><rect x="302" y="474" width="22" height="88" fill="url(#pLitCool)" opacity=".7"/></g>
+
+    <polygon points="328,484 350,484 339,472" fill="#8aa6b4"/>
+    <rect x="328" y="481" width="22" height="81" fill="#7697a8"/>
+    <rect x="328" y="481" width="22" height="81" fill="url(#pGridBig)" opacity=".5"/>
+    <rect x="328" y="481" width="2.4" height="81" fill="#e0eef4" opacity=".5"/>
+    <g class="nightWin2"><rect x="328" y="481" width="22" height="81" fill="url(#pLitWarm)" opacity=".6"/></g>
+  </g>
+
+  <!-- slim tower with a needle spire -->
+  <g id="spireTower">
+    <rect x="352" y="446" width="25" height="116" fill="#e8ddc8"/>
+    <rect x="352" y="446" width="25" height="116" fill="url(#pGrid)" opacity=".45"/>
+    <rect x="352" y="446" width="2.4" height="116" fill="#fbf4e4" opacity=".6"/>
+    <rect x="374" y="446" width="3" height="116" fill="#a99879" opacity=".5"/>
+    <rect x="362" y="420" width="2" height="30" fill="#c6b9a2"/>
+    <circle cx="363" cy="419" r="1.6" fill="#c0392b"/>
+    <rect x="356" y="440" width="17" height="7" fill="#d9cbb2"/>
+    <g class="nightWin"><rect x="352" y="446" width="25" height="116" fill="url(#pLitWarm)" opacity=".7"/></g>
+  </g>
+
+  <!-- glass hall behind the convention centre -->
+  <g id="hallTop">
+    <rect x="204" y="470" width="202" height="22" fill="url(#gGlassBlue)"/>
+    <rect x="204" y="470" width="202" height="5" fill="#cfe0e8" opacity=".5"/>
+    <g stroke="#d7e6ee" stroke-width=".7" opacity=".55">
+      <line x1="204" y1="478" x2="406" y2="478"/>
+      <line x1="220" y1="470" x2="220" y2="492"/><line x1="246" y1="470" x2="246" y2="492"/>
+      <line x1="272" y1="470" x2="272" y2="492"/><line x1="298" y1="470" x2="298" y2="492"/>
+      <line x1="324" y1="470" x2="324" y2="492"/><line x1="350" y1="470" x2="350" y2="492"/>
+      <line x1="376" y1="470" x2="376" y2="492"/>
+    </g>
+  </g>
+
+  <!-- ====================================================== RIGHT-CENTRE -->
+  <!-- dark slab behind Jin Mao -->
+  <g id="darkSlab">
+    <rect x="424" y="388" width="44" height="82" fill="url(#gGlassDeep)"/>
+    <rect x="424" y="388" width="44" height="82" fill="url(#pGridBig)" opacity=".5"/>
+    <rect x="424" y="388" width="2.6" height="82" fill="#9dc0d4" opacity=".45"/>
+    <g class="nightWin"><rect x="424" y="388" width="44" height="82" fill="url(#pLitCool)" opacity=".8"/></g>
+  </g>
+
+  <!-- SWFC — the bottle opener (behind Jin Mao) -->
+  <g id="swfc" mask="url(#mSWFC)">
+    <path d="M501 184 L557 184 Q561 190 562 200 L570 470 L484 470 Z" fill="url(#gGlassDeep)"/>
+    <path d="M501 184 L514 184 L502 470 L484 470 Z" fill="#3f6d8c" opacity=".55"/>
+    <path d="M548 184 L557 184 Q561 190 562 200 L570 470 L556 470 Z" fill="#07121b" opacity=".6"/>
+    <path d="M501 184 L557 184 Q561 190 562 200 L560 210 L498 210 Z" fill="#6fa3bd" opacity=".35"/>
+    <g stroke="#3f7fa4" stroke-width=".7" opacity=".7">
+      <line x1="499" y1="262" x2="563" y2="262"/>
+      <line x1="498" y1="292" x2="564" y2="292"/>
+      <line x1="496" y1="322" x2="565" y2="322"/>
+      <line x1="494" y1="352" x2="566" y2="352"/>
+      <line x1="492" y1="392" x2="567" y2="392"/>
+      <line x1="490" y1="432" x2="568" y2="432"/>
+    </g>
+    <g stroke="#8fc0d8" stroke-width=".55" opacity=".5">
+      <line x1="508" y1="186" x2="502" y2="470"/>
+      <line x1="524" y1="186" x2="522" y2="470"/>
+      <line x1="540" y1="186" x2="542" y2="470"/>
+      <line x1="554" y1="186" x2="557" y2="470"/>
+    </g>
+    <!-- inner shading of the trapezoid opening -->
+    <polygon points="511,198 549,198 545,248 515,248" fill="#0e2a3c" opacity=".4"/>
+    <polygon points="511,198 549,198 545,248 515,248" fill="none" stroke="#071b28" stroke-width="2.4"/>
+    <polygon points="513,199 547,199 545,206 515,206" fill="#7fb4d2" opacity=".3"/>
+    <rect x="497" y="182" width="62" height="4" fill="#8fc4dd" opacity=".55"/>
+    <g class="nightWin"><rect x="484" y="186" width="86" height="284" fill="url(#pLitCool)" opacity=".7"/></g>
+    <g class="nightWin2" filter="url(#fGlow)">
+      <path d="M501 184 L557 184" stroke="#64c8ff" stroke-width="1.6" opacity=".9"/>
+      <path d="M484 470 L501 184" stroke="#3fa6e8" stroke-width="1.2" opacity=".8"/>
+      <path d="M570 470 L557 184" stroke="#3fa6e8" stroke-width="1.2" opacity=".8"/>
+      <polygon points="511,198 549,198 545,248 515,248" stroke="#7fd4ff" stroke-width="1.2" fill="none" opacity=".9"/>
+    </g>
+  </g>
+
+  <!-- Jin Mao Tower (front of SWFC) -->
+  <g id="jinmao">
+    <g fill="url(#gJinmao)">
+      <rect x="470" y="398" width="52" height="72"/>
+      <rect x="473" y="372" width="46" height="26"/>
+      <rect x="476" y="344" width="40" height="28"/>
+      <rect x="479" y="316" width="34" height="28"/>
+      <rect x="481" y="290" width="30" height="26"/>
+      <rect x="483" y="266" width="26" height="24"/>
+      <rect x="485" y="246" width="22" height="20"/>
+      <rect x="487" y="230" width="18" height="16"/>
+    </g>
+    <!-- right-side shadow of every tier -->
+    <g fill="#7c8b96" opacity=".35">
+      <rect x="512" y="398" width="10" height="72"/>
+      <rect x="511" y="372" width="8" height="26"/>
+      <rect x="508" y="344" width="8" height="28"/>
+      <rect x="507" y="316" width="6" height="28"/>
+      <rect x="505" y="290" width="6" height="26"/>
+      <rect x="503" y="266" width="6" height="24"/>
+      <rect x="501" y="246" width="6" height="20"/>
+      <rect x="499" y="230" width="6" height="16"/>
+    </g>
+    <!-- gold vertical fins -->
+    <g stroke="#c9a458" stroke-width=".7" opacity=".8">
+      <line x1="474" y1="230" x2="474" y2="470"/>
+      <line x1="480" y1="230" x2="480" y2="470"/>
+      <line x1="486" y1="230" x2="486" y2="470"/>
+      <line x1="492" y1="230" x2="492" y2="470"/>
+      <line x1="498" y1="230" x2="498" y2="470"/>
+      <line x1="504" y1="230" x2="504" y2="470"/>
+      <line x1="510" y1="230" x2="510" y2="470"/>
+      <line x1="516" y1="230" x2="516" y2="470"/>
+    </g>
+    <g clip-path="url(#clipJinmao)" stroke="#a9b6bf" stroke-width=".4" opacity=".45">
+      <line x1="470" y1="404" x2="522" y2="404"/><line x1="470" y1="410" x2="522" y2="410"/>
+      <line x1="470" y1="416" x2="522" y2="416"/><line x1="470" y1="422" x2="522" y2="422"/>
+      <line x1="470" y1="428" x2="522" y2="428"/><line x1="470" y1="434" x2="522" y2="434"/>
+      <line x1="470" y1="440" x2="522" y2="440"/><line x1="470" y1="446" x2="522" y2="446"/>
+      <line x1="470" y1="452" x2="522" y2="452"/><line x1="470" y1="458" x2="522" y2="458"/>
+      <line x1="473" y1="378" x2="519" y2="378"/><line x1="473" y1="384" x2="519" y2="384"/>
+      <line x1="473" y1="390" x2="519" y2="390"/><line x1="476" y1="350" x2="516" y2="350"/>
+      <line x1="476" y1="356" x2="516" y2="356"/><line x1="476" y1="362" x2="516" y2="362"/>
+      <line x1="479" y1="322" x2="513" y2="322"/><line x1="479" y1="328" x2="513" y2="328"/>
+      <line x1="481" y1="296" x2="511" y2="296"/><line x1="483" y1="272" x2="509" y2="272"/>
+      <line x1="485" y1="252" x2="507" y2="252"/>
+    </g>
+    <!-- dark glazing between the fins -->
+    <g fill="#5c6a75" opacity=".3">
+      <rect x="476" y="230" width="2.2" height="240"/>
+      <rect x="488" y="230" width="2.2" height="240"/>
+      <rect x="500" y="230" width="2.2" height="240"/>
+      <rect x="512" y="230" width="2.2" height="240"/>
+      <rect x="482" y="230" width="2.2" height="240"/>
+      <rect x="494" y="230" width="2.2" height="240"/>
+      <rect x="506" y="230" width="2.2" height="240"/>
+    </g>
+    <g stroke="#93a2ac" stroke-width=".45" opacity=".5">
+      <line x1="473" y1="404" x2="519" y2="404"/><line x1="473" y1="410" x2="519" y2="410"/>
+      <line x1="473" y1="416" x2="519" y2="416"/><line x1="473" y1="422" x2="519" y2="422"/>
+      <line x1="473" y1="428" x2="519" y2="428"/><line x1="476" y1="350" x2="516" y2="350"/>
+      <line x1="476" y1="356" x2="516" y2="356"/><line x1="479" y1="322" x2="513" y2="322"/>
+      <line x1="479" y1="328" x2="513" y2="328"/><line x1="483" y1="272" x2="509" y2="272"/>
+    </g>
+    <g stroke="#4e5d68" stroke-width="1.1" opacity=".35">
+      <line x1="470" y1="399.4" x2="522" y2="399.4"/>
+      <line x1="473" y1="373.4" x2="519" y2="373.4"/>
+      <line x1="476" y1="345.4" x2="516" y2="345.4"/>
+      <line x1="479" y1="317.4" x2="513" y2="317.4"/>
+      <line x1="481" y1="291.4" x2="511" y2="291.4"/>
+      <line x1="483" y1="267.4" x2="509" y2="267.4"/>
+      <line x1="485" y1="247.4" x2="507" y2="247.4"/>
+    </g>
+    <!-- tier ledges -->
+    <g stroke="#eef4f7" stroke-width="1" opacity=".85">
+      <line x1="470" y1="398" x2="522" y2="398"/>
+      <line x1="473" y1="372" x2="519" y2="372"/>
+      <line x1="476" y1="344" x2="516" y2="344"/>
+      <line x1="479" y1="316" x2="513" y2="316"/>
+      <line x1="481" y1="290" x2="511" y2="290"/>
+      <line x1="483" y1="266" x2="509" y2="266"/>
+      <line x1="485" y1="246" x2="507" y2="246"/>
+      <line x1="487" y1="230" x2="505" y2="230"/>
+    </g>
+    <g stroke="#b6c2ca" stroke-width=".6" opacity=".5">
+      <line x1="470" y1="434" x2="522" y2="434"/>
+      <line x1="470" y1="418" x2="522" y2="418"/>
+      <line x1="473" y1="384" x2="519" y2="384"/>
+      <line x1="476" y1="358" x2="516" y2="358"/>
+      <line x1="481" y1="302" x2="511" y2="302"/>
+    </g>
+    <!-- crown + spire (stepped pagoda top) -->
+    <g fill="url(#gJinmao)">
+      <rect x="487" y="230" width="18" height="8"/>
+      <rect x="489" y="222" width="14" height="8"/>
+      <rect x="491" y="214" width="10" height="8"/>
+    </g>
+    <g fill="#d9b06c">
+      <rect x="489" y="222" width="14" height="2.4"/>
+      <rect x="491" y="214" width="10" height="2.4"/>
+      <polygon points="491,214 501,214 496,205" />
+    </g>
+    <rect x="495" y="197" width="2.6" height="9" fill="#d8bd8a"/>
+    <circle cx="496.3" cy="195.5" r="2" fill="#f3dcae"/>
+    <rect x="495.6" y="186" width="1" height="9" fill="#cbb995"/>
+    <!-- facade glass sheen -->
+    <rect x="470" y="230" width="4" height="240" fill="#ffffff" opacity=".35"/>
+    <rect x="470" y="230" width="52" height="240" fill="#7d97aa" opacity=".22"/>
+    <g class="nightWin2"><rect x="470" y="230" width="52" height="240" fill="url(#pLitWarm)" opacity=".45"/></g>
+    <g class="nightWin2" filter="url(#fGlow)">
+      <path d="M487 230 L505 230 L499 214 L493 214 Z" stroke="#ffd79a" stroke-width="1.2" fill="none" opacity=".9"/>
+      <path d="M473 372 L519 372" stroke="#ffd79a" stroke-width=".9" opacity=".7"/>
+      <path d="M470 470 L470 398" stroke="#ffd79a" stroke-width="1" opacity=".6"/>
+    </g>
+
+    <!-- gold octagonal podium -->
+    <g id="podium">
+      <rect x="460" y="438" width="62" height="24" fill="url(#gGold)"/>
+      <ellipse cx="491" cy="438" rx="31" ry="8" fill="#eccf95"/>
+      <ellipse cx="491" cy="438" rx="23" ry="5.4" fill="#cfa467"/>
+      <rect x="460" y="456" width="62" height="6" fill="#845c2e"/>
+      <g stroke="#6f4b22" stroke-width=".6" opacity=".7">
+        <line x1="468" y1="444" x2="468" y2="462"/><line x1="480" y1="444" x2="480" y2="462"/>
+        <line x1="492" y1="444" x2="492" y2="462"/><line x1="504" y1="444" x2="504" y2="462"/>
+        <line x1="516" y1="444" x2="516" y2="462"/>
+      </g>
+      <g fill="#d9b06c">
+        <rect x="486" y="416" width="9" height="22"/>
+        <rect x="488" y="410" width="5" height="6"/>
+      </g>
+      <rect x="487" y="407" width="7" height="3" fill="#f0d49c"/>
+      <g class="nightWin2">
+        <rect x="460" y="438" width="62" height="24" fill="#ffd089" opacity=".3"/>
+        <ellipse cx="491" cy="438" rx="31" ry="7" fill="#ffe3ae" opacity=".45"/>
+      </g>
+    </g>
+
+    <!-- brick shaft below -->
+    <g id="brick">
+      <rect x="470" y="470" width="46" height="96" fill="url(#gBrick)"/>
+      <rect x="470" y="470" width="46" height="96" fill="url(#pGridBig)" opacity=".55"/>
+      <rect x="470" y="470" width="2.6" height="96" fill="#c98866" opacity=".5"/>
+      <rect x="464" y="566" width="58" height="8" fill="#d8ccb6"/>
+      <g class="nightWin"><rect x="470" y="470" width="46" height="96" fill="url(#pLitWarm)" opacity=".6"/></g>
+    </g>
+  </g>
+
+  <!-- pale glass slab to the right of SWFC -->
+  <g id="paleSlab">
+    <polygon points="548,302 612,262 612,470 548,470" fill="url(#gGlassPale)"/>
+    <g stroke="#cfe0ea" stroke-width=".5" opacity=".75">
+      <line x1="548" y1="310" x2="612" y2="278"/><line x1="548" y1="334" x2="612" y2="302"/>
+      <line x1="548" y1="358" x2="612" y2="326"/><line x1="548" y1="382" x2="612" y2="350"/>
+      <line x1="548" y1="406" x2="612" y2="374"/><line x1="548" y1="430" x2="612" y2="398"/>
+      <line x1="548" y1="454" x2="612" y2="422"/>
+    </g>
+    <g stroke="#9fbccd" stroke-width=".6" opacity=".65">
+      <line x1="548" y1="322" x2="612" y2="290"/><line x1="548" y1="346" x2="612" y2="314"/>
+      <line x1="548" y1="370" x2="612" y2="338"/><line x1="548" y1="394" x2="612" y2="362"/>
+      <line x1="548" y1="418" x2="612" y2="386"/><line x1="548" y1="442" x2="612" y2="410"/>
+    </g>
+    <g stroke="#7fa4b8" stroke-width=".5" opacity=".5">
+      <line x1="560" y1="296" x2="560" y2="470"/><line x1="574" y1="286" x2="574" y2="470"/>
+      <line x1="588" y1="276" x2="588" y2="470"/><line x1="602" y1="267" x2="602" y2="470"/>
+    </g>
+    <g class="nightWin"><rect x="548" y="270" width="64" height="200" fill="url(#pLitCool)" opacity=".55"/></g>
+  </g>
+
+  <!-- white banded tower behind -->
+  <g id="whiteBanded">
+    <rect x="596" y="330" width="56" height="140" fill="#e9edee"/>
+    <rect x="596" y="330" width="56" height="140" fill="url(#pBands)" opacity=".55"/>
+    <rect x="596" y="330" width="3" height="140" fill="#ffffff" opacity=".7"/>
+    <rect x="648" y="330" width="4" height="140" fill="#b8c2c6" opacity=".5"/>
+    <g class="nightWin2"><rect x="596" y="330" width="56" height="140" fill="url(#pLitWarm)" opacity=".6"/></g>
+  </g>
+
+  <!-- small pale tower -->
+  <g id="smallTower">
+    <rect x="612" y="300" width="27" height="170" fill="#dfe7ea"/>
+    <rect x="612" y="300" width="27" height="170" fill="url(#pGridBig)" opacity=".35"/>
+    <rect x="612" y="300" width="2.4" height="170" fill="#ffffff" opacity=".6"/>
+    <rect x="617" y="292" width="17" height="8" fill="#ccd6da"/>
+    <g class="nightWin"><rect x="612" y="300" width="27" height="170" fill="url(#pLitCool)" opacity=".6"/></g>
+  </g>
+
+  <!-- ====================================================== SHANGHAI TOWER -->
+  <g id="shanghaiTower">
+    <path d="M652 470 C659 402 668 334 677 272 C685 210 690 157 694 110 L695 62 Q697 52 704 51 L709 51 Q716 54 718 64 L718 112 C722 160 728 213 734 272 C740 334 742 402 745 470 Z"
+          fill="url(#gSHT)"/>
+    <!-- dense floor lines, clipped to the twisted silhouette -->
+    <g clip-path="url(#clipSHT)">
+      <g stroke="#ffffff" stroke-width=".55" opacity=".55">
+        <line x1="650" y1="460" x2="748" y2="460"/><line x1="650" y1="452" x2="748" y2="452"/>
+        <line x1="650" y1="444" x2="748" y2="444"/><line x1="650" y1="436" x2="748" y2="436"/>
+        <line x1="650" y1="428" x2="748" y2="428"/><line x1="650" y1="420" x2="748" y2="420"/>
+        <line x1="650" y1="412" x2="748" y2="412"/><line x1="650" y1="404" x2="748" y2="404"/>
+        <line x1="650" y1="396" x2="748" y2="396"/><line x1="650" y1="388" x2="748" y2="388"/>
+        <line x1="650" y1="380" x2="748" y2="380"/><line x1="650" y1="372" x2="748" y2="372"/>
+        <line x1="650" y1="364" x2="748" y2="364"/><line x1="650" y1="356" x2="748" y2="356"/>
+        <line x1="650" y1="348" x2="748" y2="348"/><line x1="650" y1="340" x2="748" y2="340"/>
+        <line x1="650" y1="332" x2="748" y2="332"/><line x1="650" y1="324" x2="748" y2="324"/>
+        <line x1="650" y1="316" x2="748" y2="316"/><line x1="650" y1="308" x2="748" y2="308"/>
+        <line x1="650" y1="300" x2="748" y2="300"/><line x1="650" y1="292" x2="748" y2="292"/>
+        <line x1="650" y1="284" x2="748" y2="284"/><line x1="650" y1="276" x2="748" y2="276"/>
+        <line x1="650" y1="268" x2="748" y2="268"/><line x1="650" y1="260" x2="748" y2="260"/>
+        <line x1="650" y1="252" x2="748" y2="252"/><line x1="650" y1="244" x2="748" y2="244"/>
+        <line x1="650" y1="236" x2="748" y2="236"/><line x1="650" y1="228" x2="748" y2="228"/>
+        <line x1="650" y1="220" x2="748" y2="220"/><line x1="650" y1="212" x2="748" y2="212"/>
+        <line x1="650" y1="204" x2="748" y2="204"/><line x1="650" y1="196" x2="748" y2="196"/>
+        <line x1="650" y1="188" x2="748" y2="188"/><line x1="650" y1="180" x2="748" y2="180"/>
+        <line x1="650" y1="172" x2="748" y2="172"/><line x1="650" y1="164" x2="748" y2="164"/>
+        <line x1="650" y1="156" x2="748" y2="156"/><line x1="650" y1="148" x2="748" y2="148"/>
+        <line x1="650" y1="140" x2="748" y2="140"/><line x1="650" y1="132" x2="748" y2="132"/>
+        <line x1="650" y1="124" x2="748" y2="124"/><line x1="650" y1="116" x2="748" y2="116"/>
+        <line x1="650" y1="108" x2="748" y2="108"/><line x1="650" y1="100" x2="748" y2="100"/>
+        <line x1="650" y1="92" x2="748" y2="92"/><line x1="650" y1="84" x2="748" y2="84"/>
+        <line x1="650" y1="76" x2="748" y2="76"/><line x1="650" y1="68" x2="748" y2="68"/>
+        <line x1="650" y1="60" x2="748" y2="60"/>
+      </g>
+      <g stroke="#7d9fb3" stroke-width=".45" opacity=".45">
+        <line x1="690" y1="60" x2="678" y2="470"/><line x1="702" y1="60" x2="700" y2="470"/>
+        <line x1="712" y1="60" x2="722" y2="470"/><line x1="720" y1="60" x2="738" y2="470"/>
+      </g>
+      <g stroke="#4f7b91" stroke-width="1" opacity=".28">
+        <line x1="650" y1="456" x2="748" y2="456"/><line x1="650" y1="426" x2="748" y2="426"/>
+        <line x1="650" y1="396" x2="748" y2="396"/><line x1="650" y1="366" x2="748" y2="366"/>
+        <line x1="650" y1="336" x2="748" y2="336"/><line x1="650" y1="306" x2="748" y2="306"/>
+        <line x1="650" y1="276" x2="748" y2="276"/><line x1="650" y1="246" x2="748" y2="246"/>
+        <line x1="650" y1="216" x2="748" y2="216"/><line x1="650" y1="186" x2="748" y2="186"/>
+        <line x1="650" y1="156" x2="748" y2="156"/><line x1="650" y1="126" x2="748" y2="126"/>
+        <line x1="650" y1="96" x2="748" y2="96"/><line x1="650" y1="66" x2="748" y2="66"/>
+      </g>
+      <path d="M668 470 C676 392 684 320 690 252 L718 252 C726 322 736 396 742 470 Z" fill="#3f6479" opacity=".45"/>
+      <path d="M700 300 L716 300 L730 470 L706 470 Z" fill="#5b8299" opacity=".3"/>
+      <path d="M692 470 C698 380 706 300 712 220 L724 220 C728 300 736 384 742 470 Z" fill="#ffffff" opacity=".18"/>
+      <path d="M682 210 C688 160 692 120 695 62 L699 62 C698 130 696 176 694 230 Z" fill="#e9f5fb" opacity=".35"/>
+      <g clip-path="url(#clipSHT)">
+        <path d="M650 470 C654 398 660 330 666 280 C673 224 684 168 691 116 L692 210 C682 260 672 330 664 470 Z" fill="#a6cade" opacity=".3"/>
+        <path d="M748 470 C750 402 750 330 746 280 C740 224 729 168 722 116 L722 210 C732 260 740 330 748 470 Z" fill="#33586d" opacity=".5"/>
+      </g>
+      <!-- twisting shadow band -->
+      <path d="M676 470 C682 392 690 320 696 252 L714 252 C720 322 728 396 732 470 Z" fill="#5f8ba3" opacity=".28"/>
+      <!-- lower body in shade -->
+      <rect x="650" y="300" width="100" height="172" fill="#3f647c" opacity=".6"/>
+      <rect x="650" y="380" width="100" height="92" fill="#2a4c5e" opacity=".35"/>
+      <path d="M652 470 C658 412 664 356 670 312 L736 312 C740 366 742 418 745 470 Z" fill="#2f5366" opacity=".35"/>
+      <g stroke="#8fb6ca" stroke-width=".5" opacity=".5">
+        <line x1="650" y1="340" x2="748" y2="340"/><line x1="650" y1="356" x2="748" y2="356"/>
+        <line x1="650" y1="372" x2="748" y2="372"/><line x1="650" y1="388" x2="748" y2="388"/>
+        <line x1="650" y1="404" x2="748" y2="404"/><line x1="650" y1="420" x2="748" y2="420"/>
+        <line x1="650" y1="436" x2="748" y2="436"/><line x1="650" y1="452" x2="748" y2="452"/>
+      </g>
+    </g>
+    <g clip-path="url(#clipSHT)"><rect x="652" y="56" width="93" height="414" fill="#6f97ad" opacity=".12"/></g>
+    <!-- top slot -->
+    <rect x="701" y="40" width="7" height="26" rx="2" fill="#416b83" opacity=".8"/>
+    <rect x="701" y="40" width="7" height="7" fill="#e8f4fb" opacity=".8"/>
+    <path d="M698 62 Q700 57 705 57 L707 57 Q711 60 712 66" fill="none" stroke="#ffffff" stroke-width="1" opacity=".7"/>
+    <!-- lit crown lines -->
+    <g class="nightWin2" filter="url(#fGlow)">
+      <path d="M656 470 C662 404 670 336 678 274 C686 212 690 158 694 110" stroke="#8fd8ff" stroke-width="1.1" fill="none" opacity=".8"/>
+      <path d="M744 470 C738 402 732 336 726 274 C720 214 716 160 712 112" stroke="#8fd8ff" stroke-width="1.1" fill="none" opacity=".8"/>
+      <line x1="660" y1="300" x2="740" y2="300" stroke="#bff0ff" stroke-width="1.3" opacity=".6"/>
+      <line x1="670" y1="200" x2="730" y2="200" stroke="#bff0ff" stroke-width="1.2" opacity=".55"/>
+    </g>
+    <g class="nightWin"><rect x="656" y="56" width="88" height="414" fill="url(#pLitCool)" opacity=".55"/></g>
+  </g>
+
+  <!-- green tower at the far right -->
+  <g id="greenTower">
+    <rect x="704" y="366" width="41" height="106" fill="url(#gGlassGreen)"/>
+    <g stroke="#c8f5cf" stroke-width=".6" opacity=".6">
+      <line x1="712" y1="366" x2="712" y2="472"/><line x1="722" y1="366" x2="722" y2="472"/>
+      <line x1="732" y1="366" x2="732" y2="472"/><line x1="740" y1="366" x2="740" y2="472"/>
+    </g>
+    <g stroke="#2a7a3c" stroke-width=".5" opacity=".5">
+      <line x1="704" y1="390" x2="745" y2="390"/><line x1="704" y1="412" x2="745" y2="412"/>
+      <line x1="704" y1="434" x2="745" y2="434"/><line x1="704" y1="456" x2="745" y2="456"/>
+    </g>
+    <g class="nightWin"><rect x="704" y="366" width="41" height="106" fill="url(#pLitGreen)" opacity=".8"/></g>
+    <g class="nightWin2" filter="url(#fGlow)">
+      <rect x="704" y="366" width="41" height="106" fill="#4dff8a" opacity=".22"/>
+    </g>
+  </g>
+
+  <!-- green glass block at the right waterline -->
+  <g id="greenBlock">
+    <rect x="686" y="470" width="59" height="132" fill="#bfe3d0"/>
+    <rect x="686" y="470" width="59" height="132" fill="url(#pGridBig)" opacity=".35"/>
+    <rect x="686" y="470" width="59" height="30" fill="#f2f7f4"/>
+    <rect x="686" y="504" width="59" height="66" fill="url(#gGlassGreen)" opacity=".8"/>
+    <g stroke="#ffffff" stroke-width=".8" opacity=".55">
+      <line x1="698" y1="504" x2="698" y2="570"/><line x1="712" y1="504" x2="712" y2="570"/>
+      <line x1="726" y1="504" x2="726" y2="570"/><line x1="738" y1="504" x2="738" y2="570"/>
+    </g>
+    <g class="nightWin"><rect x="686" y="504" width="59" height="66" fill="url(#pLitGreen)" opacity=".7"/></g>
+  </g>
+
+  <!-- white block between the convention centre and the right office -->
+  <g id="whiteMid">
+    <rect x="498" y="518" width="60" height="84" fill="#f0f2f1"/>
+    <rect x="498" y="518" width="60" height="84" fill="url(#pGridBig)" opacity=".28"/>
+    <rect x="498" y="518" width="60" height="7" fill="#ffffff"/>
+    <rect x="552" y="518" width="6" height="84" fill="#c8cfd2" opacity=".6"/>
+    <g class="nightWin2"><rect x="498" y="518" width="60" height="84" fill="url(#pLitWarm)" opacity=".55"/></g>
+  </g>
+  <g id="whiteMid2">
+    <rect x="560" y="536" width="100" height="66" fill="#eef0ef"/>
+    <rect x="560" y="536" width="100" height="66" fill="url(#pGridBig)" opacity=".22"/>
+    <rect x="560" y="536" width="100" height="6" fill="#ffffff"/>
+  </g>
+
+  <!-- white office building on the right -->
+  <g id="whiteOffice">
+    <rect x="556" y="452" width="106" height="128" fill="url(#gWhite)"/>
+    <rect x="556" y="452" width="106" height="11" fill="#ffffff"/>
+    <!-- dark vertical window strips -->
+    <g fill="#2f3f47" opacity=".82">
+      <rect x="562" y="470" width="7" height="72" rx="1"/>
+      <rect x="574" y="470" width="7" height="72" rx="1"/>
+      <rect x="586" y="470" width="7" height="72" rx="1"/>
+      <rect x="598" y="470" width="7" height="72" rx="1"/>
+      <rect x="610" y="470" width="7" height="72" rx="1"/>
+      <rect x="622" y="470" width="7" height="72" rx="1"/>
+      <rect x="634" y="470" width="7" height="72" rx="1"/>
+      <rect x="646" y="470" width="7" height="72" rx="1"/>
+    </g>
+    <g fill="#8fa4ae" opacity=".45">
+      <rect x="563" y="472" width="2" height="68"/><rect x="575" y="472" width="2" height="68"/>
+      <rect x="587" y="472" width="2" height="68"/><rect x="599" y="472" width="2" height="68"/>
+      <rect x="611" y="472" width="2" height="68"/><rect x="623" y="472" width="2" height="68"/>
+      <rect x="635" y="472" width="2" height="68"/><rect x="647" y="472" width="2" height="68"/>
+    </g>
+    <g stroke="#cfd5d6" stroke-width=".8" opacity=".7">
+      <line x1="556" y1="486" x2="662" y2="486"/><line x1="556" y1="502" x2="662" y2="502"/>
+      <line x1="556" y1="518" x2="662" y2="518"/><line x1="556" y1="534" x2="662" y2="534"/>
+      <line x1="556" y1="550" x2="662" y2="550"/>
+    </g>
+    <rect x="652" y="452" width="10" height="128" fill="#b6bfc2" opacity=".55"/>
+    <!-- lobby -->
+    <rect x="570" y="556" width="72" height="24" fill="#33474f" opacity=".75"/>
+    <g stroke="#aebfc6" stroke-width=".6" opacity=".8">
+      <line x1="580" y1="556" x2="580" y2="580"/><line x1="592" y1="556" x2="592" y2="580"/>
+      <line x1="604" y1="556" x2="604" y2="580"/><line x1="616" y1="556" x2="616" y2="580"/>
+      <line x1="628" y1="556" x2="628" y2="580"/>
+    </g>
+    <rect x="566" y="552" width="80" height="5" fill="#ffffff"/>
+    <g class="nightWin"><rect x="562" y="470" width="92" height="72" fill="url(#pLitWarm)" opacity=".85"/></g>
+    <g class="nightWin2">
+      <rect x="570" y="556" width="72" height="24" fill="#fff3cd" opacity=".5"/>
+    </g>
+  </g>
+
+  <!-- white / tan low annex at the far right -->
+  <g id="rightAnnex">
+    <rect x="662" y="478" width="83" height="124" fill="#f4f3ee"/>
+    <rect x="662" y="478" width="83" height="10" fill="#ffffff"/>
+    <rect x="662" y="520" width="83" height="8" fill="#e6e2d4"/>
+    <rect x="662" y="470" width="83" height="8" fill="#d8cdb4"/>
+    <rect x="690" y="540" width="55" height="62" fill="#a9cfc1" opacity=".7"/>
+    <g stroke="#ffffff" stroke-width=".7" opacity=".55">
+      <line x1="700" y1="540" x2="700" y2="602"/><line x1="714" y1="540" x2="714" y2="602"/>
+      <line x1="728" y1="540" x2="728" y2="602"/>
+    </g>
+  </g>
+
+  <!-- extra towers filling the riverfront gaps -->
+  <g id="gapTowers">
+    <g id="gapMid1">
+      <rect x="276" y="472" width="26" height="120" fill="url(#gWhite)"/>
+      <rect x="276" y="472" width="26" height="120" fill="url(#pGridBig)" opacity=".4"/>
+      <rect x="276" y="472" width="26" height="5" fill="#ffffff"/>
+      <g class="nightWin2"><rect x="276" y="472" width="26" height="120" fill="url(#pLitWarm)" opacity=".55"/></g>
+    </g>
+    <g id="gapMid2">
+      <rect x="170" y="452" width="32" height="140" fill="url(#gCream)"/>
+      <rect x="170" y="452" width="32" height="140" fill="url(#pGridBig)" opacity=".45"/>
+      <rect x="170" y="452" width="2.6" height="140" fill="#fdf6e6" opacity=".6"/>
+      <rect x="170" y="470" width="32" height="34" fill="url(#gGlassBlue)" opacity=".7"/>
+      <rect x="166" y="446" width="40" height="8" fill="#cec0a4"/>
+      <g class="nightWin"><rect x="170" y="452" width="32" height="140" fill="url(#pLitCool)" opacity=".7"/></g>
+    </g>
+    <g id="gapMid3">
+      <rect x="380" y="444" width="44" height="148" fill="url(#gCream)"/>
+      <rect x="380" y="444" width="44" height="148" fill="url(#pGrid)" opacity=".45"/>
+      <rect x="380" y="444" width="44" height="6" fill="#f6edda"/>
+      <rect x="418" y="444" width="6" height="148" fill="#a39071" opacity=".5"/>
+      <g class="nightWin2"><rect x="380" y="444" width="44" height="148" fill="url(#pLitWarm)" opacity=".5"/></g>
+    </g>
+    <g id="gapRight">
+      <rect x="620" y="470" width="36" height="122" fill="url(#gWhite)"/>
+      <rect x="620" y="470" width="36" height="122" fill="url(#pGridBig)" opacity=".35"/>
+      <rect x="620" y="470" width="36" height="6" fill="#ffffff"/>
+      <g class="nightWin"><rect x="620" y="470" width="36" height="122" fill="url(#pLitWarm)" opacity=".6"/></g>
+    </g>
+  </g>
+
+  <!-- atmospheric haze over the far skyline -->
+  <rect x="0" y="330" width="745" height="160" fill="url(#gHaze2)" opacity=".26"/>
+  <rect x="0" y="420" width="745" height="90" fill="#e9f3f8" opacity=".1"/>
+
+  <!-- dense mid-rise backdrop band -->
+  <g id="backBand">
+    <g fill="#e7e3d8">
+      <rect x="160" y="446" width="42" height="164"/>
+      <rect x="262" y="462" width="34" height="148" fill="#dfe4e5"/>
+      <rect x="336" y="452" width="40" height="158" fill="#e8e2d4"/>
+      <rect x="418" y="462" width="38" height="148" fill="#e2e6e6"/>
+      <rect x="606" y="452" width="48" height="158" fill="#e9e7df"/>
+      <rect x="668" y="466" width="44" height="144" fill="#e4ded0"/>
+    </g>
+    <g fill="url(#pGridBig)" opacity=".4">
+      <rect x="160" y="446" width="42" height="164"/>
+      <rect x="262" y="462" width="34" height="148"/>
+      <rect x="336" y="452" width="40" height="158"/>
+      <rect x="418" y="462" width="38" height="148"/>
+      <rect x="606" y="452" width="48" height="158"/>
+      <rect x="668" y="466" width="44" height="144"/>
+    </g>
+    <g fill="#ffffff" opacity=".55">
+      <rect x="160" y="446" width="42" height="5"/><rect x="262" y="462" width="34" height="5"/>
+      <rect x="336" y="452" width="40" height="5"/><rect x="418" y="462" width="38" height="5"/>
+      <rect x="606" y="452" width="48" height="5"/><rect x="668" y="466" width="44" height="5"/>
+    </g>
+    <g stroke="#b8b6ab" stroke-width=".6" opacity=".6">
+      <line x1="160" y1="480" x2="202" y2="480"/><line x1="160" y1="516" x2="202" y2="516"/>
+      <line x1="160" y1="552" x2="202" y2="552"/>
+      <line x1="262" y1="494" x2="296" y2="494"/><line x1="262" y1="530" x2="296" y2="530"/>
+      <line x1="336" y1="486" x2="376" y2="486"/><line x1="336" y1="522" x2="376" y2="522"/>
+      <line x1="418" y1="494" x2="456" y2="494"/><line x1="418" y1="530" x2="456" y2="530"/>
+      <line x1="606" y1="486" x2="654" y2="486"/><line x1="606" y1="522" x2="654" y2="522"/>
+      <line x1="668" y1="500" x2="712" y2="500"/><line x1="668" y1="536" x2="712" y2="536"/>
+    </g>
+    <g class="nightWin"><rect x="160" y="446" width="566" height="164" fill="url(#pLitAlt)" opacity=".45"/></g>
+    <g class="nightWin2"><rect x="262" y="462" width="194" height="148" fill="url(#pLitWarm)" opacity=".35"/></g>
+  </g>
+
+  <!-- ====================================================== CONVENTION CENTRE -->
+  <g id="convention">
+    <rect x="170" y="488" width="242" height="88" fill="url(#gCream)"/>
+    <rect x="392" y="488" width="20" height="88" fill="#a08f6f" opacity=".35"/>
+    <!-- cornice -->
+    <rect x="168" y="484" width="246" height="9" fill="#f6ecd6"/>
+    <rect x="168" y="484" width="246" height="3" fill="#fffaf0"/>
+    <rect x="168" y="571" width="246" height="6" fill="#d3c5a8"/>
+    <!-- sign band -->
+    <rect x="182" y="493" width="218" height="9" fill="#e9d9b6" opacity=".8"/>
+    <text x="291" y="500.5" text-anchor="middle" font-size="5.4" fill="#a3342c"
+          letter-spacing="1.2" opacity=".9">上海国际会议中心</text>
+    <!-- pilasters + arches -->
+    <g>
+      <g fill="#cdbc9a">
+        <rect x="182" y="505" width="4" height="66"/>
+        <rect x="208" y="505" width="4" height="66"/>
+        <rect x="234" y="505" width="4" height="66"/>
+        <rect x="260" y="505" width="4" height="66"/>
+        <rect x="286" y="505" width="4" height="66"/>
+        <rect x="312" y="505" width="4" height="66"/>
+        <rect x="338" y="505" width="4" height="66"/>
+        <rect x="364" y="505" width="4" height="66"/>
+        <rect x="390" y="505" width="4" height="66"/>
+      </g>
+      <g fill="#20384a" opacity=".8">
+        <path d="M186 571 L186 524 A 9 9 0 0 1 204 524 L204 571 Z"/>
+        <path d="M212 571 L212 524 A 9 9 0 0 1 230 524 L230 571 Z"/>
+        <path d="M238 571 L238 524 A 9 9 0 0 1 256 524 L256 571 Z"/>
+        <path d="M264 571 L264 524 A 9 9 0 0 1 282 524 L282 571 Z"/>
+        <path d="M290 571 L290 524 A 9 9 0 0 1 308 524 L308 571 Z"/>
+        <path d="M316 571 L316 524 A 9 9 0 0 1 334 524 L334 571 Z"/>
+        <path d="M342 571 L342 524 A 9 9 0 0 1 360 524 L360 571 Z"/>
+        <path d="M368 571 L368 524 A 9 9 0 0 1 386 524 L386 571 Z"/>
+        <path d="M394 571 L394 524 A 9 9 0 0 1 412 524 L412 571 Z"/>
+      </g>
+      <g fill="#9fbccc" opacity=".4">
+        <rect x="189" y="530" width="2" height="40"/><rect x="215" y="530" width="2" height="40"/>
+        <rect x="241" y="530" width="2" height="40"/><rect x="267" y="530" width="2" height="40"/>
+        <rect x="293" y="530" width="2" height="40"/><rect x="319" y="530" width="2" height="40"/>
+        <rect x="345" y="530" width="2" height="40"/><rect x="371" y="530" width="2" height="40"/>
+        <rect x="397" y="530" width="2" height="40"/>
+      </g>
+      <g stroke="#b6cbd6" stroke-width=".6" opacity=".5">
+        <line x1="186" y1="545" x2="412" y2="545"/><line x1="186" y1="558" x2="412" y2="558"/>
+      </g>
+      <g fill="#6f8fa3" opacity=".45">
+        <path d="M188 571 L188 526 A 7 7 0 0 1 202 526 L202 571 Z"/>
+        <path d="M214 571 L214 526 A 7 7 0 0 1 228 526 L228 571 Z"/>
+        <path d="M240 571 L240 526 A 7 7 0 0 1 254 526 L254 571 Z"/>
+        <path d="M266 571 L266 526 A 7 7 0 0 1 280 526 L280 571 Z"/>
+        <path d="M292 571 L292 526 A 7 7 0 0 1 306 526 L306 571 Z"/>
+        <path d="M318 571 L318 526 A 7 7 0 0 1 332 526 L332 571 Z"/>
+        <path d="M344 571 L344 526 A 7 7 0 0 1 358 526 L358 571 Z"/>
+        <path d="M370 571 L370 526 A 7 7 0 0 1 384 526 L384 571 Z"/>
+      </g>
+      <g stroke="#f4e9d1" stroke-width="1" opacity=".6" fill="none">
+        <path d="M186 571 L186 524 A 9 9 0 0 1 204 524"/>
+        <path d="M212 571 L212 524 A 9 9 0 0 1 230 524"/>
+        <path d="M238 571 L238 524 A 9 9 0 0 1 256 524"/>
+        <path d="M264 571 L264 524 A 9 9 0 0 1 282 524"/>
+        <path d="M290 571 L290 524 A 9 9 0 0 1 308 524"/>
+        <path d="M316 571 L316 524 A 9 9 0 0 1 334 524"/>
+        <path d="M342 571 L342 524 A 9 9 0 0 1 360 524"/>
+        <path d="M368 571 L368 524 A 9 9 0 0 1 386 524"/>
+        <path d="M394 571 L394 524 A 9 9 0 0 1 412 524"/>
+      </g>
+    </g>
+    <!-- central entrance arch -->
+    <path d="M286 571 L286 522 A 14 14 0 0 1 314 522 L314 571 Z" fill="#2b4655" opacity=".85"/>
+    <path d="M286 571 L286 522 A 14 14 0 0 1 314 522 L314 571" fill="none" stroke="#f6ecd6" stroke-width="2"/>
+    <g stroke="#9dbcc9" stroke-width=".6" opacity=".7">
+      <line x1="292" y1="571" x2="292" y2="524"/><line x1="300" y1="571" x2="300" y2="519"/>
+      <line x1="308" y1="571" x2="308" y2="524"/>
+    </g>
+    <rect x="282" y="569" width="40" height="3.5" fill="#efe3c8"/>
+    <g class="nightWin"><rect x="186" y="505" width="226" height="66" fill="url(#pLitWarm)" opacity=".55"/></g>
+  </g>
+
+  <!-- ====================================================== DOMES -->
+  <g id="domeLeft">
+    <rect x="158" y="560" width="54" height="32" fill="#e9ecea"/>
+    <rect x="158" y="560" width="54" height="5" fill="#f8faf9"/>
+    <rect x="158" y="578" width="54" height="14" fill="#324c5a" opacity=".55"/>
+    <ellipse cx="184" cy="541" rx="47" ry="45" fill="url(#gGlobe)"/>
+    <g clip-path="url(#clipDomeL)" id="gFacetL"></g>
+    <g clip-path="url(#clipDomeL)">
+      <ellipse cx="184" cy="570" rx="50" ry="32" fill="#0f2a36" opacity=".35"/>
+      <ellipse cx="158" cy="556" rx="16" ry="12" fill="#2b5566" opacity=".3"/>
+    </g>
+    <ellipse cx="167" cy="524" rx="13" ry="9" fill="#ffffff" opacity=".3"/>
+    <ellipse cx="184" cy="541" rx="47" ry="45" fill="none" stroke="#e7efe9" stroke-width="1"/>
+    <g class="nightWin" filter="url(#fGlow)" opacity="0">
+      <ellipse cx="184" cy="541" rx="44" ry="42" fill="#8fd8ff" opacity=".35"/>
+    </g>
+  </g>
+
+  <g id="domeRight">
+    <rect x="425" y="556" width="55" height="36" fill="#e9ecea"/>
+    <rect x="425" y="556" width="55" height="5" fill="#f8faf9"/>
+    <rect x="425" y="574" width="55" height="18" fill="#324c5a" opacity=".5"/>
+    <ellipse cx="452" cy="534" rx="45" ry="43" fill="url(#gGlobe)"/>
+    <g clip-path="url(#clipDomeR)" id="gFacetR"></g>
+    <g clip-path="url(#clipDomeR)">
+      <ellipse cx="452" cy="562" rx="48" ry="30" fill="#0f2a36" opacity=".33"/>
+      <ellipse cx="428" cy="549" rx="15" ry="11" fill="#2b5566" opacity=".28"/>
+    </g>
+    <ellipse cx="436" cy="518" rx="12" ry="8" fill="#ffffff" opacity=".3"/>
+    <ellipse cx="452" cy="534" rx="45" ry="43" fill="none" stroke="#e7efe9" stroke-width="1"/>
+    <g class="nightWin" filter="url(#fGlow)" opacity="0">
+      <ellipse cx="452" cy="534" rx="42" ry="40" fill="#ffc27a" opacity=".3"/>
+    </g>
+  </g>
+
+  <!-- low-rise riverfront blocks (left and right of the convention centre) -->
+  <g id="riverfront">
+    <g id="rf1">
+      <rect x="0" y="520" width="92" height="72" fill="#e9e4d8"/>
+      <rect x="0" y="520" width="92" height="8" fill="#f6f2e8"/>
+      <rect x="0" y="520" width="92" height="72" fill="url(#pGridBig)" opacity=".45"/>
+      <g stroke="#c9c4b8" stroke-width=".6" opacity=".6">
+        <line x1="0" y1="538" x2="92" y2="538"/><line x1="0" y1="556" x2="92" y2="556"/>
+      </g>
+      <rect x="6" y="552" width="80" height="40" fill="#3b5764" opacity=".65"/>
+      <g class="nightWin"><rect x="0" y="520" width="92" height="72" fill="url(#pLitWarm)" opacity=".5"/></g>
+    </g>
+    <g id="rf2">
+      <rect x="412" y="540" width="86" height="52" fill="#eff1ee"/>
+      <rect x="412" y="540" width="86" height="7" fill="#fbfcfa"/>
+      <rect x="412" y="540" width="86" height="52" fill="url(#pGridBig)" opacity=".4"/>
+      <g stroke="#cdd2d2" stroke-width=".6" opacity=".6">
+        <line x1="412" y1="558" x2="498" y2="558"/><line x1="412" y1="576" x2="498" y2="576"/>
+      </g>
+      <rect x="418" y="566" width="74" height="26" fill="#2f4b58" opacity=".6"/>
+      <g class="nightWin"><rect x="412" y="540" width="86" height="52" fill="url(#pLitWarm)" opacity=".55"/></g>
+    </g>
+    <g id="rf3">
+      <rect x="666" y="510" width="79" height="82" fill="#f1efe6"/>
+      <rect x="666" y="510" width="79" height="8" fill="#fbfaf4"/>
+      <rect x="666" y="548" width="79" height="44" fill="#8fbfae" opacity=".55"/>
+      <g stroke="#ffffff" stroke-width=".7" opacity=".5">
+        <line x1="680" y1="548" x2="680" y2="592"/><line x1="696" y1="548" x2="696" y2="592"/>
+        <line x1="712" y1="548" x2="712" y2="592"/><line x1="728" y1="548" x2="728" y2="592"/>
+      </g>
+      <g class="nightWin"><rect x="666" y="510" width="79" height="82" fill="url(#pLitWarm)" opacity=".5"/></g>
+    </g>
+  </g>
+
+  <!-- grounding shade behind the waterfront trees -->
+  <rect x="0" y="556" width="745" height="46" fill="url(#gGround)" opacity=".55"/>
+
+  <!-- ====================================================== TREES + QUAY -->
+  <g id="treesGreen"></g>
+  <g id="treesRed"></g>
+
+  <!-- low white buildings on the front row left of the domes -->
+  <g id="frontLow">
+    <rect x="92" y="566" width="70" height="26" fill="#e3e6e2"/>
+    <rect x="92" y="566" width="70" height="5" fill="#f6f8f5"/>
+    <rect x="412" y="572" width="20" height="20" fill="#dfe3de"/>
+  </g>
+
+  <g id="quay">
+    <rect x="0" y="590" width="745" height="18" fill="url(#gQuay)"/>
+    <rect x="0" y="590" width="745" height="3" fill="#fdfcf6"/>
+    <rect x="0" y="603" width="745" height="5" fill="#9d9078" opacity=".55"/>
+    <g stroke="#cbbfa8" stroke-width="1" opacity=".8">
+      <line x1="0" y1="596" x2="745" y2="596"/>
+    </g>
+    <!-- promenade railing -->
+    <g stroke="#b9ae97" stroke-width="1" opacity=".8">
+      <line x1="0" y1="586" x2="745" y2="586"/>
+      <line x1="0" y1="581" x2="745" y2="581"/>
+    </g>
+    <g fill="#a89c84" opacity=".85">
+      <rect x="8" y="581" width="1.6" height="10"/><rect x="38" y="581" width="1.6" height="10"/>
+      <rect x="68" y="581" width="1.6" height="10"/><rect x="98" y="581" width="1.6" height="10"/>
+      <rect x="128" y="581" width="1.6" height="10"/><rect x="158" y="581" width="1.6" height="10"/>
+      <rect x="188" y="581" width="1.6" height="10"/><rect x="218" y="581" width="1.6" height="10"/>
+      <rect x="248" y="581" width="1.6" height="10"/><rect x="278" y="581" width="1.6" height="10"/>
+      <rect x="308" y="581" width="1.6" height="10"/><rect x="338" y="581" width="1.6" height="10"/>
+      <rect x="368" y="581" width="1.6" height="10"/><rect x="398" y="581" width="1.6" height="10"/>
+      <rect x="428" y="581" width="1.6" height="10"/><rect x="458" y="581" width="1.6" height="10"/>
+      <rect x="488" y="581" width="1.6" height="10"/><rect x="518" y="581" width="1.6" height="10"/>
+      <rect x="548" y="581" width="1.6" height="10"/><rect x="578" y="581" width="1.6" height="10"/>
+      <rect x="608" y="581" width="1.6" height="10"/><rect x="638" y="581" width="1.6" height="10"/>
+      <rect x="668" y="581" width="1.6" height="10"/><rect x="698" y="581" width="1.6" height="10"/>
+      <rect x="728" y="581" width="1.6" height="10"/>
+    </g>
+    <g id="gLamps"></g>
+    <!-- red cones near the right quay -->
+    <g>
+      <polygon points="694,590 700,590 698.6,578" fill="#e2542c"/>
+      <rect x="693.4" y="589" width="7.2" height="2" fill="#f4f1e8"/>
+      <polygon points="712,590 717,590 716,581" fill="#e2542c"/>
+      <rect x="711.4" y="589" width="6.2" height="2" fill="#f4f1e8"/>
+    </g>
+  </g>
+</g>
+
+  <!-- warm sunset tint over the city -->
+  <rect class="duskTint" x="0" y="300" width="745" height="308" fill="#ff9250" opacity="0" fill-opacity=".13"/>
+  <style>.duskTint{animation:kDusk var(--T) linear infinite}</style>
+  <!-- night shade over the city -->
+  <rect class="nightShade" x="0" y="300" width="745" height="308" fill="#071019" opacity="0" fill-opacity=".2"/>
+  <style>.nightShade{animation:kNight var(--T) linear infinite}</style>
+
+<!-- ================================================================== WATER -->
+<g id="water" clip-path="url(#clipWater)">
+  <rect x="0" y="604" width="745" height="138" fill="url(#gWaterDay)"/>
+  <rect id="waterNight" class="waterNight" x="0" y="604" width="745" height="138" fill="url(#gWaterNight)" opacity="0"/>
+  <ellipse cx="180" cy="632" rx="150" ry="26" fill="url(#gPinkRefl)" opacity=".55"/>
+  <ellipse cx="400" cy="660" rx="230" ry="70" fill="#bcdcf0" opacity=".12"/>
+  <g fill="#ffffff" opacity=".32">
+    <rect x="322" y="646" width="26" height="1.1"/>
+    <rect x="352" y="654" width="18" height="1.0"/>
+    <rect x="300" y="662" width="34" height="1.2"/>
+    <rect x="360" y="672" width="22" height="1.0"/>
+  </g>
+  <rect x="0" y="604" width="745" height="7" fill="#2b4a63" opacity=".35"/>
+  <rect x="0" y="611" width="745" height="26" fill="#cfe2ee" opacity=".16"/>
+  <g id="gRipples"></g>
+  <g id="gReflections"></g>
+</g>
+
+<!-- ================================================================== BOATS -->
+<g id="boats">
+  <!-- left cruise boats -->
+  <g class="bob">
+    <path d="M-18 603 L88 603 L84 614 L-18 614 Z" fill="#f7f9f8"/>
+    <path d="M-18 609 L86 609 L84 614 L-18 614 Z" fill="#c33b2c"/>
+    <rect x="-14" y="594" width="88" height="11" fill="#ffffff"/>
+    <rect x="-14" y="594" width="88" height="2.5" fill="#eef3f5"/>
+    <g fill="#3f5a68" opacity=".78">
+      <rect x="-8" y="598" width="9" height="5.5"/><rect x="4" y="598" width="9" height="5.5"/>
+      <rect x="16" y="598" width="9" height="5.5"/><rect x="28" y="598" width="9" height="5.5"/>
+      <rect x="40" y="598" width="9" height="5.5"/><rect x="52" y="598" width="9" height="5.5"/>
+      <rect x="64" y="598" width="9" height="5.5"/>
+    </g>
+    <rect x="-10" y="586" width="52" height="9" fill="#fbfcfc"/>
+    <g fill="#4c6572" opacity=".8">
+      <rect x="-6" y="588" width="7" height="5"/><rect x="5" y="588" width="7" height="5"/>
+      <rect x="16" y="588" width="7" height="5"/><rect x="27" y="588" width="7" height="5"/>
+    </g>
+    <rect x="48" y="580" width="18" height="18" fill="#f2f5f6"/>
+    <rect x="50" y="582" width="14" height="5" fill="#4c6572"/>
+    <rect x="50" y="590" width="14" height="5" fill="#42596a" opacity=".7"/>
+    <rect x="20" y="570" width="1.8" height="18" fill="#d5dbdd"/>
+    <rect x="13" y="568" width="14" height="2" fill="#c7cfd2"/>
+    <polygon points="20,570 27,572 20,574" fill="#d63a26"/>
+    <g class="boatNav">
+      <circle cx="8" cy="576" r="1.4" fill="#fff3c0"/>
+      <circle cx="70" cy="584" r="1.2" fill="#ff6a52"/>
+    </g>
+  </g>
+  <g class="bob2">
+    <path d="M92 599 L150 599 L146 609 L92 609 Z" fill="#f2f5f4"/>
+    <rect x="94" y="590" width="50" height="11" fill="#ffffff"/>
+    <rect x="94" y="590" width="50" height="3" fill="#c93b2c" opacity=".9"/>
+    <g fill="#43606d" opacity=".85">
+      <rect x="98" y="594" width="6" height="5"/><rect x="108" y="594" width="6" height="5"/>
+      <rect x="118" y="594" width="6" height="5"/><rect x="128" y="594" width="6" height="5"/>
+    </g>
+    <rect x="138" y="586" width="8" height="15" fill="#eef2f3"/>
+  </g>
+
+  <g class="bob" opacity=".95">
+    <path d="M120 596 L176 596 L172 605 L120 605 Z" fill="#eef3f3"/>
+    <rect x="120" y="587" width="40" height="10" fill="#fbfcfc"/>
+    <rect x="120" y="587" width="40" height="2.6" fill="#c9472f"/>
+    <g fill="#4a6572" opacity=".8">
+      <rect x="124" y="591" width="5" height="4.5"/><rect x="133" y="591" width="5" height="4.5"/>
+      <rect x="142" y="591" width="5" height="4.5"/><rect x="151" y="591" width="5" height="4.5"/>
+    </g>
+    <rect x="160" y="582" width="12" height="14" fill="#f2f5f6"/>
+  </g>
+
+  <!-- distant white ferry -->
+  <g class="bob2" opacity=".9">
+    <path d="M198 601 L248 601 L245 608 L200 608 Z" fill="#e8eef0"/>
+    <rect x="204" y="594" width="36" height="8" fill="#ffffff"/>
+    <rect x="206" y="595" width="32" height="3" fill="#c0392b" opacity=".8"/>
+  </g>
+
+  <!-- small speed boat -->
+  <g class="bob">
+    <path d="M346 618 L398 616 L394 626 L350 628 Z" fill="#f6f8f8"/>
+    <path d="M356 616 L386 615 L382 622 L358 623 Z" fill="#c9382a"/>
+    <rect x="362" y="611" width="16" height="5" fill="#f2f5f6"/>
+    <rect x="394" y="606" width="1.6" height="10" fill="#b9c4cb"/>
+    <polygon points="395.6,607 401,610 395.6,612" fill="#e2402c"/>
+    <rect x="348" y="622" width="44" height="2" fill="#2a4a63" opacity=".5"/>
+  </g>
+
+  <!-- cargo barge on the right -->
+  <g id="barge" class="bob2">
+    <path d="M546 632 L694 628 L690 646 L552 650 Z" fill="#20364e"/>
+    <path d="M552 646 L690 644 L690 648 L552 650 Z" fill="#7a2a22" opacity=".9"/>
+    <!-- containers -->
+    <g>
+      <rect x="556" y="618" width="26" height="12" fill="#1f4f8a"/>
+      <rect x="560" y="618" width="2" height="12" fill="#3f76b4" opacity=".8"/>
+      <rect x="584" y="616" width="30" height="14" fill="#c0392b"/>
+      <rect x="588" y="616" width="2" height="14" fill="#e05a48" opacity=".8"/>
+      <rect x="616" y="616" width="26" height="14" fill="#2a5fa0"/>
+      <rect x="644" y="618" width="24" height="12" fill="#b93a2a"/>
+      <rect x="670" y="620" width="16" height="10" fill="#335f9e"/>
+    </g>
+    <!-- cabin -->
+    <rect x="552" y="612" width="22" height="12" fill="#eef2f3"/>
+    <rect x="554" y="614" width="18" height="4" fill="#435e6b"/>
+    <!-- flags -->
+    <rect x="690" y="606" width="1.6" height="24" fill="#c6cfd4"/>
+    <polygon points="691.6,606 702,609 691.6,613" fill="#d63a26"/>
+    <rect x="676" y="608" width="1.4" height="20" fill="#c6cfd4"/>
+    <polygon points="677.4,608 686,610.5 677.4,614" fill="#d63a26"/>
+    <!-- wake -->
+    <path d="M542 648 L690 644 L700 652 L538 656 Z" fill="#ffffff" opacity=".18"/>
+    <g class="boatNav">
+      <circle cx="552" cy="620" r="1.6" fill="#ff5a4a"/>
+      <circle cx="692" cy="624" r="1.4" fill="#57ff86"/>
+      <circle cx="640" cy="618" r="1.2" fill="#ffe2a0"/>
+    </g>
+  </g>
+</g>
+
+<!-- photographic grade -->
+<g pointer-events="none">
+  <rect x="0" y="540" width="745" height="70" fill="#ffd9a8" opacity=".05"/>
+  <rect x="0" y="640" width="745" height="102" fill="#0a2038" opacity=".12"/>
+</g>
+<!-- fine photographic grain -->
+<rect x="0" y="0" width="745" height="742" filter="url(#fGrain)" opacity=".05" style="mix-blend-mode:overlay" pointer-events="none"/>
+<!-- soft vignette -->
+<rect x="0" y="0" width="745" height="742" fill="url(#gVignette)" pointer-events="none"/>
+</g>
+</svg>
+
+<script>
+(function(){
+  const NS = "http://www.w3.org/2000/svg";
+  let seed = 20261209;
+  function rnd(){ seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+  function el(tag, attrs, parent){
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs){ e.setAttribute(k, attrs[k]); }
+    (parent || document.getElementById('scene')).appendChild(e);
+    return e;
+  }
+
+  // ---------- stars ----------
+  const stars = document.getElementById('gStars');
+  for (let i = 0; i < 170; i++){
+    const x = rnd() * 745;
+    const y = rnd() * 545;
+    const r = 0.35 + Math.pow(rnd(), 2.2) * 1.25;
+    const c = el('circle', {cx: x.toFixed(1), cy: y.toFixed(1), r: r.toFixed(2),
+                            fill: '#f2f7ff', class: 'star'}, stars);
+    c.style.animationDelay = (-rnd() * 3.4).toFixed(2) + 's';
+    c.style.opacity = (0.25 + rnd() * 0.6).toFixed(2);
+  }
+
+  // ---------- Oriental Pearl rose diamond skin ----------
+  function pearlSkin(id, cx, cy, rx, ry){
+    const g = document.getElementById(id);
+    if (!g) return;
+    const step = 13;
+    for (let y = -ry; y < ry; y += step){
+      const t = y / ry;
+      const half = rx * Math.sqrt(Math.max(0, 1 - t * t));
+      for (let x = -half + 6; x < half - 2; x += step){
+        const rose = ((Math.round(x / step) + Math.round(y / step)) % 2 === 0);
+        const dark = t < -0.15;
+        const up = t < 0.25;
+        let col, op;
+        if (rose && up){ col = '#b3282f'; op = 0.55; }
+        else if (rose){ col = '#c05055'; op = 0.32; }
+        else if (dark){ col = '#8d2b30'; op = 0.3; }
+        else { col = '#f1e6d2'; op = 0.55; }
+        el('path', {d: `M${cx+x},${cy+y-6.5} L${cx+x+6.5},${cy+y} L${cx+x},${cy+y+6.5} L${cx+x-6.5},${cy+y} Z`,
+                    fill: col, opacity: op.toFixed(2)}, g);
+      }
+    }
+  }
+  pearlSkin('gPearlD1', 104, 138, 43, 44);
+  pearlSkin('gPearlD2', 103, 440, 44, 45);
+
+  // ---------- glass dome facets ----------
+  function globe(id, cx, cy, rx, ry){
+    const g = document.getElementById(id);
+    const pal = ['#8fd6c0','#a8d8c8','#e2c96e','#d98a52','#6fb2d0','#8a93c8',
+                 '#5f9fc0','#c9b06a','#7fc9a0','#a9c3d4','#e0a06a','#88b8c8'];
+    const rows = 9, cols = 20;
+    for (let r = 0; r < rows; r++){
+      const p0 = -Math.PI/2 + Math.PI * r / rows;
+      const p1 = -Math.PI/2 + Math.PI * (r + 1) / rows;
+      for (let c = 0; c < cols; c++){
+        const t0 = 2*Math.PI*c/cols - Math.PI/2;
+        const t1 = 2*Math.PI*(c+1)/cols - Math.PI/2;
+        const pt = (p,t) => [cx + rx*Math.cos(p)*Math.cos(t), cy + ry*Math.sin(p)];
+        const a = pt(p0,t0), b = pt(p0,t1), c2 = pt(p1,t1), d = pt(p1,t0);
+        const dPath = `M${a[0].toFixed(1)},${a[1].toFixed(1)} L${b[0].toFixed(1)},${b[1].toFixed(1)} L${c2[0].toFixed(1)},${c2[1].toFixed(1)} L${d[0].toFixed(1)},${d[1].toFixed(1)} Z`;
+        el('path', {d: dPath, fill: pal[Math.floor(rnd()*pal.length)],
+                    opacity: (0.3 + rnd()*0.35).toFixed(2)}, g);
+      }
+    }
+    // meridian wireframe
+    for (let c = 0; c < 14; c++){
+      const t = 2*Math.PI*c/14 - Math.PI/2;
+      let dPath = '';
+      for (let r = 0; r <= rows; r++){
+        const p = -Math.PI/2 + Math.PI * r / rows;
+        const x = cx + rx*Math.cos(p)*Math.cos(t), y = cy + ry*Math.sin(p);
+        dPath += (r ? ' L' : ' M') + x.toFixed(1) + ',' + y.toFixed(1);
+      }
+      el('path', {d: dPath, fill: 'none', stroke: '#f2fbfd', 'stroke-width': 0.55, opacity: 0.5}, g);
+    }
+    for (let r = 1; r < rows; r++){
+      const p = -Math.PI/2 + Math.PI * r / rows;
+      const rr = Math.cos(p);
+      const y = cy + ry*Math.sin(p);
+      el('ellipse', {cx: cx, cy: y, rx: (rx*rr).toFixed(1), ry: 2.1,
+                     fill: 'none', stroke: '#f2fbfd', 'stroke-width': 0.5, opacity: 0.42}, g);
+    }
+  }
+  globe('gFacetL', 184, 541, 47, 45);
+  globe('gFacetR', 452, 534, 45, 43);
+
+  // ---------- trees ----------
+  const green = document.getElementById('treesGreen');
+  const red   = document.getElementById('treesRed');
+  const greenPal = ['#1f3d16','#2a4e1b','#162f10','#33591f','#12260c','#25441a'];
+  const redPal   = ['#b83b16','#d2511c','#95280d','#e0671f','#7d2208','#c44719'];
+  for (let x = 116; x < 704; x += 6){
+    const isRed = x > 546;
+    const r = 8 + Math.pow(rnd(), 1.6) * 15;
+    const y = 588 - rnd() * 16;
+    const pal = isRed ? redPal : greenPal;
+    el('ellipse', {cx: x + rnd()*4, cy: y, rx: r, ry: r*0.86,
+                   fill: pal[Math.floor(rnd()*pal.length)], opacity: 1},
+                   isRed ? red : green);
+  }
+  // darker foreground shrubs
+  for (let x = 118; x < 704; x += 8){
+    const r = 8 + rnd()*9;
+    el('ellipse', {cx: x, cy: 602 - rnd()*5, rx: r, ry: r*0.62,
+      fill: x > 546 ? '#80220c' : '#152a10', opacity: 0.95},
+      x > 546 ? red : green);
+  }
+  // tree trunks for detail
+  for (let x = 126; x < 696; x += 21){
+    el('rect', {x: x, y: 586, width: 1.1, height: 16,
+      fill: x > 546 ? '#4a2212' : '#2a2416', opacity: 0.45}, x > 546 ? red : green);
+  }
+  // canopy shadow at the base and sunlit tips
+  for (let x = 120; x < 704; x += 7){
+    const isRed = x > 546;
+    el('ellipse', {cx: x, cy: 598 - rnd()*3, rx: 9 + rnd()*6, ry: 3.5 + rnd()*2,
+      fill: '#000000', opacity: 0.16}, isRed ? red : green);
+    if (rnd() > 0.45){
+      el('ellipse', {cx: x + rnd()*4, cy: 580 + rnd()*8, rx: 3 + rnd()*3, ry: 2.2 + rnd()*2,
+        fill: isRed ? '#e97f38' : '#6fa83e', opacity: 0.28}, isRed ? red : green);
+    }
+  }
+
+  // ---------- water ripples ----------
+  const ripples = document.getElementById('gRipples');
+  for (let i = 0; i < 54; i++){
+    const y = 606 + Math.pow(rnd(), 0.75) * 134;
+    const w = 30 + rnd() * 190;
+    const x = rnd() * 745 - 40;
+    const light = rnd() > 0.42;
+    const p = el('path', {
+      d: `M${x.toFixed(1)} ${y.toFixed(1)} q ${(w/2).toFixed(1)} ${(rnd()*2.4-1.2).toFixed(1)} ${w.toFixed(1)} 0`,
+      fill: 'none',
+      stroke: light ? '#dceefb' : '#1b3d5e',
+      'stroke-width': (0.5 + rnd()*1.1).toFixed(2),
+      'stroke-linecap': 'round',
+      opacity: (light ? 0.06 + rnd()*0.22 : 0.08 + rnd()*0.18).toFixed(2),
+      class: 'ripple'
+    }, ripples);
+    p.style.animationDuration = (6 + rnd()*10).toFixed(1) + 's';
+    p.style.animationDelay = (-rnd()*12).toFixed(1) + 's';
+  }
+
+  // ---------- tower reflections ----------
+  const refl = [
+    [ 8, 34, '#a9b8c4'], [ 30, 40, '#d8c39a'], [ 95, 60, '#e6c9be'],
+    [150, 44, '#c8b79a'], [186, 58, '#7fb9d8'], [232, 36, '#3f86b8'],
+    [300, 34, '#8fc6c2'], [352, 40, '#e2d2b2'], [430, 34, '#2f6a92'],
+    [474, 48, '#5d8aa8'], [500, 52, '#274f70'], [560, 74, '#e6eef2'],
+    [614, 40, '#d3b98e'], [664, 78, '#7fb2cc'], [710, 36, '#63c47a']
+  ];
+  const refG = document.getElementById('gReflections');
+  for (const [x, w, col] of refl){
+    const h = 40 + rnd() * 84;
+    const r = el('rect', {x: x, y: 606, width: w, height: h.toFixed(1),
+                          fill: col, opacity: 0.12, class: 'reflect'}, refG);
+    r.style.animationDuration = (7 + rnd()*7).toFixed(1) + 's';
+    r.style.animationDelay = (-rnd()*10).toFixed(1) + 's';
+    // broken reflection streaks
+    for (let k = 0; k < 4; k++){
+      el('rect', {x: x + rnd()*w*0.5, y: 612 + rnd()*h*0.8,
+                  width: w*(0.2 + rnd()*0.5), height: 1.1 + rnd()*1.6,
+                  fill: col, opacity: 0.15}, refG);
+    }
+  }
+
+  // ---------- quay lamps ----------
+  const lamps = document.getElementById('gLamps');
+  for (let x = 20; x < 740; x += 47){
+    el('rect', {x: x, y: 576, width: 1.2, height: 16, fill: '#7e8880'}, lamps);
+    const g = el('g', {class: 'lamp'}, lamps);
+    el('circle', {cx: x + 0.6, cy: 575.5, r: 5, fill: '#ffd68a', opacity: 0.35,
+                  filter: 'url(#fGlow)'}, g);
+    el('circle', {cx: x + 0.6, cy: 575.5, r: 1.5, fill: '#fff0c8'}, g);
+  }
+
+  // ---------- birds ----------
+  function birds(id, n, yBase, scale){
+    const g = document.getElementById(id);
+    for (let i = 0; i < n; i++){
+      const x = 240 + i*46 + rnd()*30;
+      const y = yBase + rnd()*40;
+      const s = scale * (0.7 + rnd()*0.6);
+      el('path', {
+        d: `M${x} ${y} q ${3*s} ${-3*s} ${6*s} 0 q ${3*s} ${-3*s} ${6*s} 0`,
+        fill: 'none', stroke: '#2b4050', 'stroke-width': (1.1*s).toFixed(2),
+        'stroke-linecap': 'round', opacity: 0.55
+      }, g);
+    }
+  }
+  birds('gBirds1', 4, 210, 1.0);
+  birds('gBirds2', 3, 260, 0.8);
+})();
+</script>
+</body>
+</html>
