@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0a0710">
+<title>永夜倖存者 · Nightfall Survivors</title>
+<style>
+  :root{
+    --bg:#0a0710; --ink:#f4eee6; --dim:#a295b3; --gold:#e9c46a; --blood:#ff4d6d;
+    --ok:#5ddba0; --card:#171024; --line:rgba(233,196,106,.28);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);
+    font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,-apple-system,"Segoe UI","Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;
+    user-select:none;-webkit-user-select:none}
+  canvas{position:fixed;inset:0;display:block;touch-action:none;cursor:crosshair}
+  .hidden{display:none !important}
+
+  /* ───── HUD ───── */
+  #hud{position:fixed;inset:0;pointer-events:none;z-index:5}
+  #topbar{position:absolute;top:0;left:0;right:0;display:flex;align-items:flex-start;
+    justify-content:space-between;padding:10px 104px 0 14px;gap:10px}
+  .stat{background:rgba(10,7,16,.5);border:1px solid rgba(255,255,255,.09);border-radius:12px;
+    padding:6px 12px;font-size:14px;backdrop-filter:blur(4px)}
+  .stat .k{color:var(--dim);font-size:11px;margin-right:6px;letter-spacing:.5px}
+  .stat b{font-size:16px;color:var(--gold);font-variant-numeric:tabular-nums;display:inline-block}
+  .stat b.bump{animation:bump .32s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.45);color:#fff}100%{transform:scale(1)}}
+  .stat.right b{color:#ffd9a0}
+  #timerWrap{text-align:center;text-shadow:0 2px 10px #000}
+  #timer{font-size:clamp(26px,5vw,40px);font-weight:800;letter-spacing:2px;font-variant-numeric:tabular-nums;line-height:1;
+    text-shadow:0 0 22px rgba(233,196,106,.35),0 3px 12px #000}
+  #wave{font-size:11px;color:var(--dim);letter-spacing:3px;margin-top:2px}
+
+  #bossWrap{position:absolute;top:96px;left:50%;transform:translateX(-50%);width:min(560px,84vw);text-align:center}
+  #bossName{font-size:13px;letter-spacing:3px;color:#ffb3c1;margin-bottom:4px;text-shadow:0 0 12px rgba(255,77,109,.8)}
+  .bar{position:relative;height:12px;border-radius:99px;background:rgba(0,0,0,.6);
+    border:1px solid rgba(255,255,255,.14);overflow:hidden}
+  #bossWrap .bar{height:16px;border-color:rgba(255,77,109,.55);
+    background-image:repeating-linear-gradient(115deg,rgba(255,255,255,.08) 0 8px,transparent 8px 16px),linear-gradient(rgba(0,0,0,.6),rgba(0,0,0,.6))}
+  #bossName{background:rgba(10,7,16,.55);border:1px solid rgba(255,77,109,.35);border-radius:99px;
+    display:inline-block;padding:2px 14px}
+  .bar i{position:absolute;inset:0 auto 0 0;display:block;width:0%;transition:width .12s linear}
+  #bossFill{background:linear-gradient(90deg,#8b1e3f,#ff4d6d)}
+
+  #build{position:absolute;left:14px;top:50%;transform:translateY(-50%);display:flex;
+    flex-direction:column;gap:7px}
+  .slot{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px;
+    background:linear-gradient(180deg,rgba(38,26,62,.85),rgba(12,8,20,.8));border:1px solid rgba(255,255,255,.12);
+    position:relative;box-shadow:0 4px 12px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.07)}
+  .slot.p{border-color:rgba(93,219,160,.35)}
+  .slot.ev{border-color:var(--gold);box-shadow:0 0 14px rgba(233,196,106,.45)}
+  .slot i{position:absolute;right:-4px;bottom:-5px;font-style:normal;font-size:9.5px;font-weight:800;
+    background:#0a0710;border:1px solid var(--line);border-radius:99px;padding:1px 5px;color:var(--gold);
+    box-shadow:0 2px 6px rgba(0,0,0,.6)}
+
+  #bottom{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:flex-end;gap:12px;
+    padding:12px 14px calc(14px + env(safe-area-inset-bottom))}
+  #lvBadge{min-width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-weight:900;
+    font-size:19px;background:linear-gradient(180deg,#2a1c46,#150e26);border:1px solid var(--line);color:var(--gold);
+    box-shadow:0 0 18px rgba(233,196,106,.18),inset 0 1px 0 rgba(255,255,255,.08)}
+  #lvBadge.pop{animation:bump .45s cubic-bezier(.2,1.6,.4,1)}
+  .bars{flex:1;display:flex;flex-direction:column;gap:6px}
+  #bottom .bar.hp{height:18px}
+  #hpFill{background:linear-gradient(90deg,#7a1230,#ff4d6d);box-shadow:0 0 14px rgba(255,77,109,.55)}
+  .bar i::after{content:'';position:absolute;inset:0 0 auto 0;height:45%;background:linear-gradient(rgba(255,255,255,.3),transparent);border-radius:99px}
+  #xpFill{background:linear-gradient(90deg,#2f6ddb,#5ddba0);transition:width .08s linear;
+    background-size:200% 100%;animation:xpflow 2.4s linear infinite}
+  @keyframes xpflow{from{background-position:0 0}to{background-position:-200% 0}}
+  #bottom .bar.xp{height:9px}
+  #revives{font-size:11px;color:#ffb3c1;letter-spacing:2px;text-shadow:0 1px 4px #000;min-height:14px}
+  #hpText{position:absolute;inset:0;display:grid;place-items:center;font-size:11px;font-weight:700;
+    text-shadow:0 1px 3px #000;font-variant-numeric:tabular-nums}
+  #dashBtn{pointer-events:auto;min-width:78px;height:52px;border-radius:16px;border:1px solid var(--line);
+    background:rgba(20,14,34,.8);color:var(--ink);font:inherit;font-weight:800;font-size:14px;letter-spacing:1px}
+  #dashBtn.cool{opacity:.45}
+
+  #toasts{position:absolute;left:50%;top:32%;transform:translateX(-50%);display:flex;
+    flex-direction:column;align-items:center;gap:6px}
+  .toast{background:rgba(10,7,16,.78);border:1px solid var(--line);border-radius:99px;padding:7px 18px;
+    font-size:14px;font-weight:700;animation:pop .25s ease-out, fade .5s ease-in 1.3s forwards}
+  @keyframes pop{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
+  @keyframes fade{to{opacity:0;transform:translateY(-14px)}}
+
+  #banner{position:fixed;left:0;right:0;top:26%;text-align:center;z-index:6;pointer-events:none;
+    font-size:clamp(24px,6vw,52px);font-weight:900;letter-spacing:8px;color:#ffd9a0;opacity:0;
+    text-shadow:0 0 30px rgba(255,77,109,.8),0 6px 20px #000}
+  #banner.show{animation:bn 2.4s ease-out}
+  @keyframes bn{0%{opacity:0;transform:scale(.7)}18%{opacity:1;transform:scale(1.05)}
+    75%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
+
+  /* ───── Overlays ───── */
+  .overlay{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:18px;padding:24px;text-align:center;
+    background:radial-gradient(ellipse at center,rgba(20,12,34,.72),rgba(5,3,9,.94))}
+  h1{margin:0;font-size:clamp(34px,8vw,68px);font-weight:900;letter-spacing:6px;line-height:1.05;
+    background:linear-gradient(180deg,#fff,#e9c46a 60%,#b5476b);-webkit-background-clip:text;
+    background-clip:text;color:transparent;text-shadow:0 10px 40px rgba(0,0,0,.6)}
+  .sub{margin:-6px 0 0;color:var(--dim);letter-spacing:5px;font-size:12px}
+  .row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+  .btn{pointer-events:auto;cursor:pointer;font:inherit;font-weight:800;letter-spacing:2px;color:var(--ink);
+    background:linear-gradient(180deg,#2c1d4b,#170f28);border:1px solid var(--line);border-radius:14px;
+    padding:13px 26px;font-size:16px;transition:.15s}
+  .btn:hover{transform:translateY(-2px);border-color:var(--gold);box-shadow:0 10px 26px rgba(0,0,0,.5)}
+  .btn.primary{background:linear-gradient(180deg,#7a1c3c,#48112a);border-color:#ff4d6d;font-size:19px;padding:15px 40px}
+  .btn.ghost{background:transparent;font-weight:600;color:var(--dim)}
+  .chars{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+  .char{cursor:pointer;width:170px;padding:14px;border-radius:16px;text-align:left;background:var(--card);
+    border:1px solid rgba(255,255,255,.09);transition:.15s}
+  .char:hover{transform:translateY(-3px)}
+  .char.sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 12px 30px rgba(0,0,0,.5)}
+  .char .ic{font-size:26px}
+  .char .nm{font-weight:900;font-size:17px;margin:4px 0 2px}
+  .char .ds{color:var(--dim);font-size:12px;line-height:1.55}
+  .keys{color:var(--dim);font-size:12.5px;line-height:1.9;letter-spacing:.5px}
+  kbd{background:#1d1430;border:1px solid rgba(255,255,255,.16);border-bottom-width:2px;border-radius:6px;
+    padding:1px 7px;font-family:inherit;font-size:11px;color:var(--ink)}
+  .best{color:var(--dim);font-size:12px;letter-spacing:1px}
+  .best b{color:var(--gold)}
+
+  #levelup h2{margin:0;font-size:clamp(20px,4vw,30px);letter-spacing:6px;color:var(--gold)}
+  #cards{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;max-width:980px}
+  .card{pointer-events:auto;cursor:pointer;width:212px;padding:16px 15px;border-radius:18px;text-align:center;
+    background:linear-gradient(180deg,#1c1330,#120c20);border:1px solid rgba(255,255,255,.1);transition:.14s;
+    position:relative;animation:rise .22s ease-out}
+  @keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+  .card:hover{transform:translateY(-5px);border-color:var(--gold);box-shadow:0 14px 34px rgba(0,0,0,.55)}
+  .card .ic{font-size:34px;line-height:1}
+  .card .nm{font-weight:900;font-size:16px;margin:8px 0 3px}
+  .card .lv{font-size:10.5px;letter-spacing:2px;color:var(--dim)}
+  .card .ds{font-size:12.5px;color:#cfc4dd;line-height:1.6;margin-top:8px;min-height:38px}
+  .card .tag{position:absolute;top:9px;left:9px;font-size:9.5px;letter-spacing:1px;padding:2px 7px;
+    border-radius:99px;background:#2a1f45;color:#b9a8d6}
+  .card.new .tag{background:#1c3f31;color:var(--ok)}
+  .card.sel{border-color:var(--gold);transform:translateY(-6px);box-shadow:0 0 0 2px var(--gold),0 16px 34px rgba(0,0,0,.6)}
+  .card.evolve{border-color:var(--gold);background:linear-gradient(180deg,#3a2a12,#1a1109);
+    box-shadow:0 0 26px rgba(233,196,106,.28)}
+  .card.evolve .tag{background:var(--gold);color:#241704}
+  .card.evo2 .tag{background:#5a2a7c;color:#f0d9ff}
+  .hint{color:var(--dim);font-size:12px;letter-spacing:2px;margin:0}
+
+  #result h2{margin:0;font-size:clamp(30px,7vw,56px);letter-spacing:8px}
+  #result.lose h2{color:#ff4d6d}#result.win h2{color:var(--gold)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;width:min(560px,92vw)}
+  .cell{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:10px}
+  .cell span{display:block;color:var(--dim);font-size:11px;letter-spacing:2px}
+  .cell b{font-size:21px;font-variant-numeric:tabular-nums}
+
+  .gearrow{display:flex;gap:6px;margin-bottom:2px}
+  .gear{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:13px;position:relative;
+    background:rgba(12,8,20,.6);border:1px solid rgba(255,255,255,.1)}
+  .gear.on{border-color:rgba(233,196,106,.55);background:linear-gradient(180deg,rgba(60,44,22,.8),rgba(20,14,26,.7))}
+  .gear b{position:absolute;right:-3px;bottom:-4px;font-size:8.5px;background:#0a0710;border:1px solid var(--line);
+    border-radius:99px;padding:0 3px;color:var(--gold);font-weight:800}
+  .rightcol{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+  .itemrow{display:flex;gap:6px;font-size:12px;color:var(--dim)}
+  .itemrow span{background:rgba(12,8,20,.6);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:3px 8px}
+  .acts{display:flex;gap:7px}
+  .acts button{pointer-events:auto;cursor:pointer;font:inherit;font-weight:800;font-size:14px;min-width:46px;height:42px;
+    border-radius:13px;background:rgba(20,14,34,.85);border:1px solid var(--line);color:var(--ink)}
+  .acts button:active{transform:scale(.94)}
+
+  #shopGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(232px,1fr));gap:10px;width:min(980px,94vw);
+    max-height:56vh;overflow:auto;padding:4px}
+  .good{pointer-events:auto;display:flex;align-items:center;gap:11px;text-align:left;padding:11px 13px;border-radius:14px;cursor:pointer;
+    background:linear-gradient(180deg,#1c1330,#120c20);border:1px solid rgba(255,255,255,.1);transition:.12s}
+  .good:hover{transform:translateY(-2px);border-color:var(--gold)}
+  .good.sel{border-color:var(--gold);transform:translateY(-2px);box-shadow:0 0 0 2px rgba(233,196,106,.55)}
+  .good.no{opacity:.45;cursor:not-allowed}
+  .good.no:hover{transform:none;border-color:rgba(255,255,255,.1)}
+  .good .ic{font-size:24px;width:30px;text-align:center}
+  .good .t{flex:1;min-width:0}
+  .good .nm{font-weight:800;font-size:14px}
+  .good .ds{color:#c6bad6;font-size:11.5px;line-height:1.5;margin-top:2px}
+  .good .price{font-weight:900;font-size:14px;color:var(--gold);white-space:nowrap}
+  .good.maxed .price{color:var(--ok)}
+
+  .padchip{pointer-events:none;font-size:11px;color:#a8f0c6;
+    background:rgba(10,7,16,.6);border:1px solid rgba(140,255,190,.35);border-radius:99px;padding:4px 10px}
+
+  /* top-right stack: pad chip + village radar + distance */
+  #rightcol{position:absolute;right:12px;top:60px;z-index:6;display:flex;flex-direction:column;
+    align-items:flex-end;gap:8px}
+  @media (max-width:700px){#rightcol{top:148px}}   /* keep clear of the boss bar on narrow screens */
+  #minimap{position:relative;width:clamp(96px,17vmin,148px);height:clamp(96px,17vmin,148px);border-radius:50%;
+    background:rgba(10,7,16,.5);border:1px solid rgba(233,196,106,.28);backdrop-filter:blur(4px)}
+  #villDist{pointer-events:none;font-size:11px;color:#ffd9a0;background:rgba(10,7,16,.55);
+    border:1px solid var(--line);border-radius:99px;padding:3px 10px;letter-spacing:1px;text-shadow:0 1px 4px #000}
+  .paddbg{position:fixed;left:14px;top:78px;z-index:40;pointer-events:none;margin:0;font:11px/1.5 ui-monospace,Consolas,monospace;
+    color:#b8ffd0;background:rgba(6,4,12,.82);border:1px solid rgba(140,255,190,.3);border-radius:10px;padding:8px 12px;white-space:pre}
+
+  .padhelp{position:fixed;left:50%;transform:translateX(-50%);bottom:118px;z-index:6;pointer-events:none;
+    display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;max-width:92vw;
+    font-size:11px;color:#cfc4dd;background:rgba(10,7,16,.55);border:1px solid rgba(255,255,255,.1);
+    border-radius:99px;padding:5px 14px}
+
+  #barrier{position:fixed;left:50%;transform:translateX(-50%);top:64px;z-index:6;pointer-events:none;
+    font-size:11.5px;letter-spacing:2px;color:#9fdcff;background:rgba(10,7,16,.6);
+    border:1px solid rgba(140,215,255,.3);border-radius:99px;padding:3px 12px}
+  #barrier.warn{color:#ffb08a;border-color:rgba(255,150,110,.5);animation:blink .7s steps(2) infinite}
+  @keyframes blink{50%{opacity:.35}}
+
+  /* safe-core stay countdown (below the boss bar zone) */
+  #safeT{position:absolute;left:50%;transform:translateX(-50%);top:150px;z-index:6;pointer-events:none;
+    font-size:15px;font-weight:800;letter-spacing:2px;color:#ffd9a0;background:rgba(10,7,16,.66);
+    border:1px solid var(--gold);border-radius:99px;padding:5px 16px;font-variant-numeric:tabular-nums;
+    box-shadow:0 0 18px rgba(233,196,106,.25)}
+  #safeT.warn{color:#ffb3c1;border-color:var(--blood);animation:blink .5s steps(2) infinite}
+
+  #sysbtns{position:fixed;right:12px;top:12px;z-index:8;display:flex;gap:8px}
+  #sysbtns button{pointer-events:auto;cursor:pointer;width:40px;height:40px;border-radius:12px;font-size:17px;
+    background:rgba(10,7,16,.55);border:1px solid rgba(255,255,255,.12);color:var(--ink)}
+  #joy{position:fixed;z-index:7;pointer-events:none;width:130px;height:130px;margin:-65px 0 0 -65px;
+    border-radius:99px;border:2px solid rgba(233,196,106,.35);background:rgba(255,255,255,.05);opacity:0}
+  #joy i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:99px;
+    background:rgba(233,196,106,.35);border:1px solid rgba(255,255,255,.3)}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="hud" class="hidden">
+  <div id="topbar">
+    <div class="stat"><span class="k">擊殺</span><b id="kills">0</b></div>
+    <div id="timerWrap"><div id="timer">00:00</div><div id="wave">第 1 波</div></div>
+    <div class="stat right"><span class="k">金幣</span><b id="gold">0</b></div>
+  </div>
+  <div id="barrier" class="hidden"></div>
+  <div id="safeT" class="hidden"></div>
+  <div id="rightcol">
+    <div id="padChip" class="padchip hidden">🎮 手把已連線</div>
+    <canvas id="minimap"></canvas>
+    <div id="villDist" class="hidden"></div>
+  </div>
+  <pre id="padDbg" class="paddbg hidden"></pre>
+  <div id="padHelp" class="padhelp hidden">
+    <span><kbd>左類比</kbd> 移動</span><span><kbd>右類比</kbd> 攻擊方向</span><span><kbd>Y</kbd> 衝刺</span>
+    <span><kbd>X</kbd> 互動</span><span><kbd>LB</kbd> 藥水</span><span><kbd>RB</kbd> 回城</span><span><kbd>Start</kbd> 暫停</span>
+  </div>
+  <div id="bossWrap" class="hidden">
+    <div id="bossName"></div>
+    <div class="bar"><i id="bossFill"></i></div>
+  </div>
+  <div id="build"></div>
+  <div id="bottom">
+    <div id="lvBadge">1</div>
+    <div class="bars">
+      <div id="gear" class="gearrow"></div>
+      <div class="bar hp"><i id="hpFill" style="width:100%"></i><span id="hpText">120/120</span></div>
+      <div class="bar xp"><i id="xpFill"></i></div>
+      <div id="revives"></div>
+    </div>
+    <div class="rightcol">
+      <div id="items" class="itemrow"></div>
+      <div class="acts">
+        <button id="potBtn" class="hidden">🧪</button>
+        <button id="townBtn" class="hidden">📜</button>
+        <button id="actBtn" class="hidden">E</button>
+      </div>
+      <button id="dashBtn">衝刺</button>
+    </div>
+  </div>
+  <div id="toasts"></div>
+</div>
+
+<div id="banner"></div>
+<div id="sysbtns"><button id="pauseBtn" title="暫停 (P)">⏸</button><button id="muteBtn" title="靜音 (M)">🔊</button></div>
+<div id="joy"><i></i></div>
+
+<div id="menu" class="overlay">
+  <h1>永夜倖存者</h1>
+  <p class="sub">N I G H T F A L L &nbsp; S U R V I V O R S</p>
+  <div class="chars" id="chars"></div>
+  <div class="row"><button class="btn primary" id="startBtn">開 始 狩 獵</button></div>
+  <p class="keys">
+    <kbd>WASD</kbd> 移動 · <kbd>滑鼠</kbd> 決定攻擊方向（沒動滑鼠就自動鎖定最近敵人）· <kbd>空白鍵</kbd> 衝刺<br>
+    <kbd>E</kbd> 村莊互動（交易／營火休息）· <kbd>Q</kbd> 喝藥水 · <kbd>B</kbd> 回城卷軸<br>
+    🎮 手把：<kbd>左類比</kbd> 移動 · <kbd>右類比</kbd> 攻擊方向 · <kbd>Y</kbd> 衝刺 · <kbd>X</kbd> 互動 · <kbd>LB/RB</kbd> 藥水/回城 · <kbd>Start</kbd> 暫停 · <kbd>F9</kbd> 搖桿診斷<br>
+    <kbd>P</kbd> 暫停 · <kbd>M</kbd> 靜音 · 手機用觸控搖桿，武器自動鎖定 · 撐過 15 分鐘即勝利
+  </p>
+  <p class="best" id="best"></p>
+</div>
+
+<div id="levelup" class="overlay hidden">
+  <h2>升 級</h2>
+  <div id="cards"></div>
+  <p class="hint">點擊卡片 · 或按 <kbd>1</kbd> ~ <kbd>4</kbd></p>
+</div>
+
+<div id="shop" class="overlay hidden">
+  <h2>村 莊 商 店</h2>
+  <p class="sub">金幣 <b id="shopGold" style="color:var(--gold);font-size:16px">0</b> · <kbd>E</kbd> 或 <kbd>Esc</kbd> 離開</p>
+  <div id="shopGrid"></div>
+  <p class="hint">裝備是永久的（本局有效）；藥水與卷軸放背包，用 <kbd>Q</kbd> / <kbd>B</kbd> 使用</p>
+  <div class="row"><button class="btn" id="shopClose">離 開 商 店</button></div>
+</div>
+
+<div id="pause" class="overlay hidden">
+  <h1 style="font-size:clamp(28px,6vw,44px)">暫 停</h1>
+  <div class="row">
+    <button class="btn primary" id="resumeBtn">繼 續</button>
+    <button class="btn" id="quitBtn">放棄並返回</button>
+  </div>
+  <p class="keys"><kbd>P</kbd> 繼續 · <kbd>R</kbd> 重新開始</p>
+</div>
+
+<div id="result" class="overlay hidden">
+  <h2 id="resultTitle">你 死 了</h2>
+  <p class="sub" id="resultSub"></p>
+  <div class="grid" id="resultGrid"></div>
+  <div class="row">
+    <button class="btn primary" id="againBtn">再戰一場</button>
+    <button class="btn" id="endlessBtn">繼續無盡挑戰</button>
+    <button class="btn ghost" id="menuBtn">返回主畫面</button>
+  </div>
+</div>
+
+<script src="js/core.js"></script>
+<script src="js/content.js"></script>
+<script src="js/game.js"></script>
+<script src="js/render.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

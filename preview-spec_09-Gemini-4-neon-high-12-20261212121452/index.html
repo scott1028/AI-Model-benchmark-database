@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>永夜倖存者 Nightfall Survivors</title>
+<style>
+  :root {
+    --bg: #0c0716;
+    --panel: rgba(18, 12, 32, 0.92);
+    --panel-border: rgba(168, 130, 255, 0.34);
+    --text: #f3ecff;
+    --muted: #a699c2;
+    --accent: #c77dff;
+    --gold: #ffd166;
+    --danger: #ff4d6d;
+    --safe: #6ee7b7;
+    --evo: #ff9e43;
+    --cyan: #6fe7ff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+    touch-action: none;
+  }
+  #gameCanvas {
+    position: fixed; inset: 0; width: 100vw; height: 100vh; display: block;
+    background: #110a1e;
+  }
+
+  /* ── HUD Layer ── */
+  #hud {
+    position: fixed; inset: 0; pointer-events: none; z-index: 10;
+    display: none;
+  }
+  #hud.visible { display: block; }
+
+  /* Top XP bar */
+  #xpBarWrap {
+    position: absolute; top: 0; left: 0; right: 0; height: 7px;
+    background: rgba(8, 5, 16, 0.85); border-bottom: 1px solid rgba(170, 140, 255, 0.25);
+  }
+  #xpBarFill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, #4cc9f0, #9d4edd, #f72585);
+    transition: width 0.12s linear;
+  }
+
+  /* Top Row */
+  #hudTop {
+    position: absolute; top: 14px; left: 16px; right: 16px;
+    display: flex; align-items: flex-start; justify-content: space-between;
+    gap: 12px;
+  }
+  .hud-pill {
+    background: rgba(14, 9, 26, 0.78);
+    border: 1px solid rgba(168, 130, 255, 0.28);
+    border-radius: 10px;
+    padding: 6px 12px;
+    font-size: 14px; font-weight: 700;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(4px);
+  }
+  #hudTopLeft { display: flex; align-items: center; gap: 10px; }
+  #hudTopCenter {
+    display: flex; flex-direction: column; align-items: center; gap: 5px;
+    position: absolute; left: 50%; transform: translateX(-50%); top: 0;
+  }
+  #timerText {
+    font-size: 28px; font-weight: 800; letter-spacing: 2px;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9), 0 0 18px rgba(180, 120, 255, 0.45);
+    font-variant-numeric: tabular-nums;
+  }
+  #waveText {
+    font-size: 12px; font-weight: 700; color: var(--muted);
+    background: rgba(14, 9, 26, 0.72); padding: 2px 10px; border-radius: 99px;
+    border: 1px solid rgba(168, 130, 255, 0.22);
+  }
+  #barrierPill {
+    font-size: 12px; font-weight: 700; padding: 3px 11px; border-radius: 99px;
+    background: rgba(14, 9, 26, 0.8); border: 1px solid rgba(111, 231, 255, 0.4);
+    color: var(--cyan); white-space: nowrap;
+  }
+  #barrierPill.warn { border-color: #ffb703; color: #ffd166; }
+  #barrierPill.down { border-color: var(--danger); color: #ff8fa3; }
+
+  #safeZonePill {
+    display: none;
+    font-size: 14px; font-weight: 800; padding: 4px 14px; border-radius: 99px;
+    background: rgba(24, 14, 10, 0.88); border: 2px solid var(--gold); color: var(--gold);
+    box-shadow: 0 0 14px rgba(255, 209, 102, 0.45);
+  }
+  #safeZonePill.visible { display: block; }
+  #safeZonePill.danger {
+    border-color: var(--danger); color: #fff; background: rgba(180, 20, 48, 0.9);
+    animation: pulseRed 0.45s infinite alternate;
+  }
+
+  /* Boss Bar */
+  #bossBarWrap {
+    display: none; width: min(460px, 72vw); margin-top: 2px;
+    background: rgba(18, 6, 16, 0.86); border: 1px solid rgba(255, 93, 115, 0.65);
+    border-radius: 10px; padding: 5px 10px 7px;
+    box-shadow: 0 0 24px rgba(255, 51, 85, 0.35);
+  }
+  #bossBarWrap.visible { display: block; }
+  #bossNameRow {
+    display: flex; justify-content: space-between; font-size: 13px; font-weight: 800;
+    color: #ffb3c1; margin-bottom: 4px;
+  }
+  #bossBarTrack {
+    width: 100%; height: 11px; border-radius: 6px; overflow: hidden;
+    background: rgba(255, 255, 255, 0.1);
+  }
+  #bossBarFill {
+    height: 100%; width: 100%;
+    background: linear-gradient(90deg, #c9184a, #ff4d6d, #ff8fa3);
+    transition: width 0.08s linear;
+  }
+
+  /* Top Right: Gold + Buttons + Radar */
+  #hudTopRight {
+    display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
+  }
+  #hudSysRow { display: flex; align-items: center; gap: 8px; }
+  #goldPill { color: var(--gold); }
+  .sys-btn {
+    pointer-events: auto; cursor: pointer;
+    width: 34px; height: 34px; border-radius: 9px;
+    border: 1px solid rgba(168, 130, 255, 0.35);
+    background: rgba(18, 12, 32, 0.82); color: var(--text);
+    font-size: 15px; font-weight: 700; display: grid; place-items: center;
+    transition: transform 0.1s, border-color 0.15s, background 0.15s;
+  }
+  .sys-btn:hover { border-color: var(--accent); background: rgba(44, 28, 76, 0.9); }
+  .sys-btn:active { transform: scale(0.93); }
+
+  #radarWrap {
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+  }
+  #radarCanvas {
+    width: 108px; height: 108px; border-radius: 50%;
+    border: 2px solid rgba(168, 130, 255, 0.45);
+    background: rgba(10, 6, 20, 0.78);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
+  }
+  #villageDistPill {
+    display: none; font-size: 11px; font-weight: 700;
+    background: rgba(14, 9, 26, 0.82); border: 1px solid rgba(255, 209, 102, 0.45);
+    color: var(--gold); padding: 2px 8px; border-radius: 99px;
+  }
+  #villageDistPill.visible { display: block; }
+
+  /* Left Build Bar (Weapons & Passives) */
+  #buildBar {
+    position: absolute; top: 64px; left: 16px;
+    display: flex; flex-direction: column; gap: 6px;
+    max-width: 180px;
+  }
+  .slot-row { display: flex; flex-wrap: wrap; gap: 5px; }
+  .slot-chip {
+    position: relative; width: 34px; height: 34px; border-radius: 8px;
+    background: rgba(16, 10, 30, 0.84);
+    border: 1px solid rgba(168, 130, 255, 0.35);
+    display: grid; place-items: center; font-size: 17px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+  }
+  .slot-chip.evolved {
+    border-color: var(--evo);
+    box-shadow: 0 0 10px rgba(255, 158, 67, 0.55);
+    background: rgba(45, 22, 16, 0.9);
+  }
+  .slot-chip.passive { border-color: rgba(111, 231, 255, 0.32); }
+  .slot-lv {
+    position: absolute; right: 2px; bottom: 0;
+    font-size: 10px; font-weight: 800; color: #fff;
+    text-shadow: 0 1px 3px #000;
+  }
+
+  /* Bottom Left: Level, HP, Revives, Gear */
+  #hudBottomLeft {
+    position: absolute; bottom: 16px; left: 16px;
+    display: flex; flex-direction: column; gap: 7px;
+    width: min(300px, 56vw);
+  }
+  #hpRow { display: flex; align-items: center; gap: 8px; }
+  #lvBadge {
+    min-width: 46px; height: 30px; padding: 0 8px; border-radius: 8px;
+    background: linear-gradient(135deg, #5a189a, #9d4edd);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    display: grid; place-items: center; font-size: 13px; font-weight: 800;
+    box-shadow: 0 2px 10px rgba(157, 78, 221, 0.45);
+  }
+  #hpBarTrack {
+    flex: 1; height: 22px; border-radius: 8px; overflow: hidden;
+    position: relative; background: rgba(14, 8, 22, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+  }
+  #hpBarTrack.low {
+    border-color: var(--danger);
+    box-shadow: 0 0 16px rgba(255, 77, 109, 0.75);
+    animation: pulseRed 0.55s infinite alternate;
+  }
+  #hpBarFill {
+    height: 100%; width: 100%;
+    background: linear-gradient(90deg, #b5173e, #ff4d6d);
+    transition: width 0.09s linear;
+  }
+  #hpText {
+    position: absolute; inset: 0; display: grid; place-items: center;
+    font-size: 12px; font-weight: 800; text-shadow: 0 1px 3px #000;
+  }
+  #statusSubRow {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
+    font-size: 12px; font-weight: 700;
+  }
+  #revivePill {
+    background: rgba(18, 12, 32, 0.82); border: 1px solid rgba(255, 209, 102, 0.35);
+    color: var(--gold); padding: 2px 8px; border-radius: 7px;
+  }
+  #gearBar { display: flex; gap: 5px; }
+  .gear-chip {
+    background: rgba(18, 12, 32, 0.82); border: 1px solid rgba(168, 130, 255, 0.25);
+    padding: 2px 6px; border-radius: 7px; font-size: 11px; color: var(--muted);
+  }
+  .gear-chip.active { color: #fff; border-color: rgba(255, 209, 102, 0.55); }
+
+  /* Bottom Center: Bag / Consumables */
+  #hudBottomCenter {
+    position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+  }
+  #bagBar { display: flex; gap: 8px; }
+  .bag-pill {
+    background: rgba(16, 10, 30, 0.84); border: 1px solid rgba(168, 130, 255, 0.35);
+    border-radius: 9px; padding: 4px 10px; font-size: 12px; font-weight: 700;
+    color: var(--text); display: none; align-items: center; gap: 5px;
+  }
+  .bag-pill.visible { display: flex; }
+  .kbd-tag {
+    font-size: 10px; background: rgba(255, 255, 255, 0.14);
+    padding: 1px 5px; border-radius: 4px; color: var(--gold);
+  }
+  #padHint {
+    display: none; font-size: 11px; color: var(--muted);
+    background: rgba(12, 8, 22, 0.84); border: 1px solid rgba(168, 130, 255, 0.25);
+    padding: 3px 10px; border-radius: 99px; white-space: nowrap;
+  }
+  #padHint.visible { display: block; }
+
+  /* Bottom Right: Contextual Action Buttons */
+  #hudBottomRight {
+    position: absolute; bottom: 16px; right: 16px;
+    display: grid; grid-template-columns: repeat(2, auto); gap: 8px;
+    align-items: end; justify-items: end;
+  }
+  .act-btn {
+    pointer-events: auto; cursor: pointer;
+    display: none; align-items: center; gap: 6px;
+    padding: 9px 13px; border-radius: 12px;
+    border: 1px solid rgba(168, 130, 255, 0.45);
+    background: rgba(24, 15, 44, 0.88); color: #fff;
+    font-size: 13px; font-weight: 800;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+  }
+  .act-btn.visible { display: flex; }
+  .act-btn:active { transform: scale(0.95); }
+  .act-btn.cooldown { opacity: 0.5; }
+  #btnInteract { border-color: var(--gold); color: var(--gold); }
+  #btnDash { border-color: var(--cyan); }
+
+  /* Toast & Banner */
+  #toastWrap {
+    position: fixed; top: 108px; left: 50%; transform: translateX(-50%);
+    z-index: 40; pointer-events: none;
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    width: min(520px, 90vw);
+  }
+  .toast-item {
+    background: rgba(18, 11, 32, 0.92);
+    border: 1px solid rgba(199, 125, 255, 0.5);
+    color: #fff; padding: 7px 16px; border-radius: 99px;
+    font-size: 13px; font-weight: 700; text-align: center;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+    animation: toastIn 0.2s ease-out;
+  }
+  #banner {
+    position: fixed; top: 34%; left: 50%; transform: translate(-50%, -50%) scale(0.92);
+    z-index: 35; pointer-events: none; opacity: 0;
+    font-size: clamp(28px, 5vw, 52px); font-weight: 900; letter-spacing: 5px;
+    color: #fff; text-align: center; white-space: nowrap;
+    text-shadow: 0 0 24px rgba(199, 125, 255, 0.9), 0 4px 16px rgba(0, 0, 0, 0.95);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+  #banner.visible { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
+  /* ── Modal Overlays ── */
+  .overlay {
+    position: fixed; inset: 0; z-index: 30;
+    background: rgba(8, 4, 16, 0.78);
+    backdrop-filter: blur(5px);
+    display: none; align-items: center; justify-content: center;
+    padding: 18px;
+  }
+  .overlay.visible { display: flex; }
+
+  .modal-box {
+    width: min(920px, 96vw); max-height: 92vh; overflow-y: auto;
+    background: var(--panel); border: 1px solid var(--panel-border);
+    border-radius: 18px; padding: 24px 26px;
+    box-shadow: 0 18px 60px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+  .modal-title {
+    text-align: center; font-size: clamp(24px, 3.6vw, 36px); font-weight: 900;
+    letter-spacing: 3px; margin-bottom: 6px;
+    background: linear-gradient(135deg, #fff, #d8b4ff, #ff9ebb);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .modal-sub {
+    text-align: center; font-size: 13px; color: var(--muted); margin-bottom: 18px;
+  }
+
+  /* Start Menu */
+  #menuBox { width: min(820px, 96vw); }
+  .char-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+    margin-bottom: 18px;
+  }
+  .char-card {
+    cursor: pointer; padding: 16px 14px; border-radius: 14px;
+    background: rgba(25, 16, 46, 0.85); border: 2px solid rgba(168, 130, 255, 0.25);
+    text-align: center; transition: transform 0.14s, border-color 0.14s, box-shadow 0.14s;
+  }
+  .char-card:hover { transform: translateY(-2px); border-color: rgba(199, 125, 255, 0.65); }
+  .char-card.selected {
+    border-color: var(--gold);
+    background: rgba(45, 26, 78, 0.94);
+    box-shadow: 0 0 22px rgba(255, 209, 102, 0.35);
+  }
+  .char-icon { font-size: 38px; margin-bottom: 8px; }
+  .char-name { font-size: 16px; font-weight: 800; margin-bottom: 6px; color: #fff; }
+  .char-stats { font-size: 11px; color: var(--cyan); margin-bottom: 8px; }
+  .char-desc { font-size: 12px; color: var(--muted); line-height: 1.45; }
+
+  .primary-btn {
+    cursor: pointer; border: none; border-radius: 12px;
+    padding: 13px 32px; font-size: 16px; font-weight: 800; letter-spacing: 2px;
+    color: #160926; background: linear-gradient(135deg, #ffd166, #ff9e43);
+    box-shadow: 0 6px 24px rgba(255, 174, 66, 0.4);
+    transition: transform 0.12s, filter 0.12s;
+  }
+  .primary-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+  .primary-btn:active { transform: scale(0.97); }
+  .sec-btn {
+    cursor: pointer; border-radius: 12px; padding: 11px 22px;
+    font-size: 14px; font-weight: 700; color: var(--text);
+    background: rgba(34, 22, 60, 0.9); border: 1px solid rgba(168, 130, 255, 0.45);
+    transition: background 0.12s, border-color 0.12s;
+  }
+  .sec-btn:hover { background: rgba(54, 34, 92, 0.95); border-color: var(--accent); }
+
+  .menu-actions { display: flex; justify-content: center; gap: 12px; margin-bottom: 14px; }
+  #bestRecord {
+    text-align: center; font-size: 13px; color: var(--gold);
+    background: rgba(14, 9, 26, 0.72); border: 1px solid rgba(255, 209, 102, 0.22);
+    border-radius: 10px; padding: 9px 14px;
+  }
+  .controls-tip {
+    margin-top: 12px; text-align: center; font-size: 12px; color: var(--muted); line-height: 1.6;
+  }
+
+  /* Level-Up Modal (4 Horizontal Cards) */
+  #levelBox { width: min(980px, 96vw); }
+  #cardGrid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+  }
+  .up-card {
+    position: relative; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+    padding: 16px 12px 14px; border-radius: 14px;
+    background: rgba(24, 15, 44, 0.92);
+    border: 2px solid rgba(168, 130, 255, 0.32);
+    transition: transform 0.13s, border-color 0.13s, box-shadow 0.13s;
+  }
+  .up-card:hover, .up-card.focused {
+    transform: translateY(-4px); border-color: var(--gold);
+    box-shadow: 0 0 24px rgba(255, 209, 102, 0.42);
+  }
+  .up-card.is-new {
+    border-color: rgba(111, 231, 255, 0.55);
+    background: linear-gradient(180deg, rgba(20, 32, 58, 0.94), rgba(18, 12, 34, 0.95));
+  }
+  .up-card.is-evolve {
+    border-color: var(--evo);
+    background: linear-gradient(180deg, rgba(64, 24, 28, 0.95), rgba(26, 12, 30, 0.96));
+    box-shadow: 0 0 24px rgba(255, 130, 60, 0.4);
+  }
+  .up-card.is-evolve.focused {
+    border-color: #fff3b0;
+    box-shadow: 0 0 30px rgba(255, 190, 90, 0.72);
+  }
+  .up-key {
+    position: absolute; top: 8px; left: 9px;
+    width: 22px; height: 22px; border-radius: 6px;
+    background: rgba(255, 255, 255, 0.12); color: var(--muted);
+    font-size: 11px; font-weight: 800; display: grid; place-items: center;
+  }
+  .up-tag {
+    font-size: 11px; font-weight: 800; padding: 2px 9px; border-radius: 99px;
+    margin-bottom: 10px; background: rgba(168, 130, 255, 0.22); color: #d8b4ff;
+  }
+  .up-card.is-new .up-tag { background: rgba(111, 231, 255, 0.22); color: var(--cyan); }
+  .up-card.is-evolve .up-tag { background: rgba(255, 158, 67, 0.28); color: #ffd166; }
+  .up-icon { font-size: 36px; margin-bottom: 8px; }
+  .up-name { font-size: 16px; font-weight: 800; margin-bottom: 4px; }
+  .up-lv { font-size: 12px; font-weight: 700; color: var(--gold); margin-bottom: 8px; }
+  .up-desc { font-size: 12px; color: var(--muted); line-height: 1.45; }
+
+  /* Shop Modal */
+  #shopBox { width: min(880px, 96vw); }
+  .shop-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 14px; flex-wrap: wrap; gap: 10px;
+  }
+  .shop-gold {
+    font-size: 18px; font-weight: 800; color: var(--gold);
+    background: rgba(255, 209, 102, 0.12); border: 1px solid rgba(255, 209, 102, 0.4);
+    padding: 6px 14px; border-radius: 10px;
+  }
+  .shop-sec-title {
+    font-size: 13px; font-weight: 800; color: var(--cyan); letter-spacing: 1px;
+    margin: 10px 0 8px;
+  }
+  .shop-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px;
+  }
+  .shop-card {
+    cursor: pointer; padding: 12px; border-radius: 12px;
+    background: rgba(24, 15, 44, 0.9); border: 2px solid rgba(168, 130, 255, 0.28);
+    display: flex; flex-direction: column; gap: 5px;
+    transition: border-color 0.12s, transform 0.12s;
+  }
+  .shop-card:hover, .shop-card.focused {
+    border-color: var(--gold); transform: translateY(-2px);
+    box-shadow: 0 0 16px rgba(255, 209, 102, 0.3);
+  }
+  .shop-card.disabled { opacity: 0.5; }
+  .shop-top { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 14px; }
+  .shop-price { color: var(--gold); font-size: 13px; font-weight: 800; }
+  .shop-meta { font-size: 11px; color: var(--cyan); font-weight: 700; }
+  .shop-desc { font-size: 12px; color: var(--muted); line-height: 1.35; }
+
+  /* Pause & End Modals */
+  #pauseBox { width: min(420px, 92vw); text-align: center; }
+  .stack-btns { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+  #endBox { width: min(640px, 95vw); }
+  .stat-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+    margin: 16px 0 12px;
+  }
+  .stat-cell {
+    background: rgba(24, 15, 44, 0.85); border: 1px solid rgba(168, 130, 255, 0.25);
+    border-radius: 11px; padding: 11px 10px; text-align: center;
+  }
+  .stat-label { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+  .stat-val { font-size: 18px; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; }
+  .build-row {
+    background: rgba(24, 15, 44, 0.85); border: 1px solid rgba(168, 130, 255, 0.28);
+    border-radius: 11px; padding: 11px 14px; margin-bottom: 18px;
+    font-size: 13px; color: var(--text); line-height: 1.5;
+  }
+  .build-row span { color: var(--muted); font-weight: 700; margin-right: 6px; }
+  .end-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
+
+  @keyframes pulseRed {
+    from { box-shadow: 0 0 8px rgba(255, 77, 109, 0.5); }
+    to   { box-shadow: 0 0 22px rgba(255, 77, 109, 0.95); }
+  }
+  @keyframes toastIn {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 760px) {
+    .char-grid { grid-template-columns: 1fr; }
+    #cardGrid { grid-template-columns: repeat(2, 1fr); }
+    .stat-grid { grid-template-columns: repeat(2, 1fr); }
+    #radarCanvas { width: 84px; height: 84px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="gameCanvas"></canvas>
+
+<!-- HUD -->
+<div id="hud">
+  <div id="xpBarWrap"><div id="xpBarFill"></div></div>
+
+  <div id="hudTop">
+    <div id="hudTopLeft">
+      <div class="hud-pill" id="killsPill">💀 0</div>
+    </div>
+
+    <div id="hudTopCenter">
+      <div id="timerText">00:00</div>
+      <div id="waveText">第 1 波</div>
+      <div id="bossBarWrap">
+        <div id="bossNameRow"><span id="bossName">頭目</span><span id="bossHpText">0 / 0</span></div>
+        <div id="bossBarTrack"><div id="bossBarFill"></div></div>
+      </div>
+      <div id="barrierPill">村莊結界 100%</div>
+      <div id="safeZonePill">🛡 安全區 10.0s</div>
+    </div>
+
+    <div id="hudTopRight">
+      <div id="hudSysRow">
+        <div class="hud-pill" id="goldPill">🪙 0</div>
+        <button class="sys-btn" id="btnPause" title="暫停 (P / Esc)">⏸</button>
+        <button class="sys-btn" id="btnMute" title="靜音 (M)">🔊</button>
+      </div>
+      <div id="radarWrap">
+        <canvas id="radarCanvas" width="108" height="108"></canvas>
+        <div id="villageDistPill">🏠 村莊 0m</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="buildBar">
+    <div class="slot-row" id="weaponSlots"></div>
+    <div class="slot-row" id="passiveSlots"></div>
+  </div>
+
+  <div id="hudBottomLeft">
+    <div id="hpRow">
+      <div id="lvBadge">Lv.1</div>
+      <div id="hpBarTrack">
+        <div id="hpBarFill"></div>
+        <div id="hpText">132 / 132</div>
+      </div>
+    </div>
+    <div id="statusSubRow">
+      <div id="revivePill">🕯️ 復活 ×1</div>
+      <div id="gearBar"></div>
+    </div>
+  </div>
+
+  <div id="hudBottomCenter">
+    <div id="bagBar">
+      <div class="bag-pill" id="bagPotion">🧪 <span id="bagPotionCount">0</span> <span class="kbd-tag">Q</span></div>
+      <div class="bag-pill" id="bagTown">📜 <span id="bagTownCount">0</span> <span class="kbd-tag">B</span></div>
+    </div>
+    <div id="padHint">🎮 左搖桿移動 · 右搖桿瞄準 · Y衝刺 · X互動 · LB藥水 · RB回城 · Start暫停</div>
+  </div>
+
+  <div id="hudBottomRight">
+    <button class="act-btn" id="btnInteract">✨ 互動 <span class="kbd-tag">E</span></button>
+    <button class="act-btn" id="btnPotion">🧪 藥水 <span class="kbd-tag">Q</span></button>
+    <button class="act-btn" id="btnTown">📜 回城 <span class="kbd-tag">B</span></button>
+    <button class="act-btn" id="btnDash">💨 衝刺 <span class="kbd-tag">Space</span></button>
+  </div>
+</div>
+
+<!-- Toast & Banner -->
+<div id="toastWrap"></div>
+<div id="banner"></div>
+
+<!-- Main Menu Overlay -->
+<div class="overlay visible" id="menuOverlay">
+  <div class="modal-box" id="menuBox">
+    <h1 class="modal-title">永夜倖存者</h1>
+    <div class="modal-sub">NIGHTFALL SURVIVORS · 走位求生 · 撐過 15 分鐘迎來黎明</div>
+    <div class="char-grid" id="charGrid"></div>
+    <div class="menu-actions">
+      <button class="primary-btn" id="btnStart">開始狩獵</button>
+    </div>
+    <div id="bestRecord">還沒有紀錄 —— 成為第一個活過永夜的人</div>
+    <div class="controls-tip">
+      WASD / 方向鍵移動 · 滑鼠瞄準（不動即自動鎖定）· Space 衝刺 · E 營火/商店 · Q 藥水 · B 回城 · P 暫停 · M 靜音
+    </div>
+  </div>
+</div>
+
+<!-- Level Up Overlay -->
+<div class="overlay" id="levelOverlay">
+  <div class="modal-box" id="levelBox">
+    <h2 class="modal-title">選擇強化</h2>
+    <div class="modal-sub">按 1~4 或方向鍵 + Enter 選擇一項能力</div>
+    <div id="cardGrid"></div>
+  </div>
+</div>
+
+<!-- Shop Overlay -->
+<div class="overlay" id="shopOverlay">
+  <div class="modal-box" id="shopBox">
+    <div class="shop-head">
+      <div>
+        <h2 class="modal-title" style="text-align:left;margin-bottom:2px;">村莊商人</h2>
+        <div class="modal-sub" style="text-align:left;margin-bottom:0;">方向鍵選擇 · Enter 購買 · Esc 離開</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="shop-gold" id="shopGoldText">🪙 0</div>
+        <button class="sec-btn" id="btnShopClose">離開 (Esc)</button>
+      </div>
+    </div>
+    <div class="shop-sec-title">永久裝備強化（本局有效）</div>
+    <div class="shop-grid" id="shopGearGrid"></div>
+    <div class="shop-sec-title">補給與服務</div>
+    <div class="shop-grid" id="shopItemGrid"></div>
+  </div>
+</div>
+
+<!-- Pause Overlay -->
+<div class="overlay" id="pauseOverlay">
+  <div class="modal-box" id="pauseBox">
+    <h2 class="modal-title">已 暫 停</h2>
+    <div class="modal-sub">按 P / Esc 繼續，或 R 重新開始</div>
+    <div class="stack-btns">
+      <button class="primary-btn" id="btnResume">繼續遊戲</button>
+      <button class="sec-btn" id="btnPauseRestart">再戰一場 (R)</button>
+      <button class="sec-btn" id="btnPauseMenu">返回選單</button>
+    </div>
+  </div>
+</div>
+
+<!-- Game Over / Victory Overlay -->
+<div class="overlay" id="endOverlay">
+  <div class="modal-box" id="endBox">
+    <h2 class="modal-title" id="endTitle">你 死 了</h2>
+    <div class="modal-sub" id="endSub">永夜吞噬了最後的微光</div>
+    <div class="stat-grid" id="endStats"></div>
+    <div class="build-row" id="endBuild"></div>
+    <div class="end-actions">
+      <button class="primary-btn" id="btnEndless" style="display:none;">繼續無盡挑戰</button>
+      <button class="primary-btn" id="btnRestart">再戰一場</button>
+      <button class="sec-btn" id="btnEndMenu">選單</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/core.js"></script>
+<script src="js/content.js"></script>
+<script src="js/game.js"></script>
+<script src="js/render.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
