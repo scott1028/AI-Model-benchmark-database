@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shanghai Lujiazui Skyline — Replica</title>
+<style>
+  :root{ color-scheme: dark; }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; height:100%; }
+  body{
+    background:#0a0c11;
+    display:flex; align-items:center; justify-content:center;
+    min-height:100vh;
+    font-family:"Segoe UI",system-ui,-apple-system,sans-serif;
+  }
+  .stage{
+    position:relative;
+    width:min(96vmin, 940px);
+    aspect-ratio:745 / 742;
+    box-shadow:0 24px 70px rgba(0,0,0,.6), 0 2px 0 rgba(255,255,255,.04) inset;
+    border-radius:4px;
+    overflow:hidden;
+    background:#2172e9;
+  }
+  .stage svg{ display:block; width:100%; height:100%; }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <svg viewBox="0 0 745 742" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <!-- ===================== GRADIENTS ===================== -->
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0"    stop-color="#1f6ce9"/>
+          <stop offset="0.28" stop-color="#2a80ec"/>
+          <stop offset="0.55" stop-color="#3594ec"/>
+          <stop offset="0.82" stop-color="#53a6e7"/>
+          <stop offset="1"    stop-color="#74b6e3"/>
+        </linearGradient>
+
+        <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0"    stop-color="#3f74a8"/>
+          <stop offset="0.14" stop-color="#376ea4"/>
+          <stop offset="0.45" stop-color="#2d5e98"/>
+          <stop offset="1"    stop-color="#244f86"/>
+        </linearGradient>
+
+        <!-- glass / facade gradients (sun from left: warm bright left, cool dark right) -->
+        <linearGradient id="glassSilver" x1="0" y1="0" x2="1" y2="0.08">
+          <stop offset="0" stop-color="#e4e6e0"/>
+          <stop offset="0.5" stop-color="#b9c0bf"/>
+          <stop offset="1" stop-color="#8a97a0"/>
+        </linearGradient>
+        <linearGradient id="glassBeige" x1="0" y1="0" x2="1" y2="0.1">
+          <stop offset="0" stop-color="#e7d6ad"/>
+          <stop offset="1" stop-color="#b79e6f"/>
+        </linearGradient>
+        <linearGradient id="glassBeige2" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#d9c79d"/>
+          <stop offset="1" stop-color="#a88d5f"/>
+        </linearGradient>
+        <linearGradient id="glassBlue" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#5b7ea6"/>
+          <stop offset="1" stop-color="#2f4d72"/>
+        </linearGradient>
+        <linearGradient id="glassDark" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#365574"/>
+          <stop offset="0.55" stop-color="#223b57"/>
+          <stop offset="1" stop-color="#132536"/>
+        </linearGradient>
+        <linearGradient id="glassGreen" x1="0" y1="0" x2="1" y2="0.1">
+          <stop offset="0" stop-color="#3fae63"/>
+          <stop offset="0.5" stop-color="#2f9f66"/>
+          <stop offset="1" stop-color="#1f7a57"/>
+        </linearGradient>
+        <linearGradient id="hazeBlue" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#9fc4e4"/>
+          <stop offset="1" stop-color="#b9d4ea"/>
+        </linearGradient>
+
+        <!-- Shanghai Tower : dark shadow left -> bright silver right -->
+        <linearGradient id="shTower" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0"    stop-color="#21466e"/>
+          <stop offset="0.30" stop-color="#43698f"/>
+          <stop offset="0.55" stop-color="#9aa9ac"/>
+          <stop offset="0.78" stop-color="#d4d7cf"/>
+          <stop offset="1"    stop-color="#aab2b0"/>
+        </linearGradient>
+        <linearGradient id="shCrown" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#4d6f93"/>
+          <stop offset="0.6" stop-color="#c2c8c3"/>
+          <stop offset="1" stop-color="#9aa6a7"/>
+        </linearGradient>
+
+        <!-- Jin Mao -->
+        <linearGradient id="jinmao" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#d7d2c2"/>
+          <stop offset="0.5" stop-color="#aeb0a6"/>
+          <stop offset="1" stop-color="#7f8480"/>
+        </linearGradient>
+
+        <!-- SWFC bottle opener -->
+        <linearGradient id="swfc" x1="0" y1="0" x2="1" y2="0.2">
+          <stop offset="0" stop-color="#7b8ea0"/>
+          <stop offset="0.5" stop-color="#4f6880"/>
+          <stop offset="1" stop-color="#2d4259"/>
+        </linearGradient>
+
+        <!-- Pearl tower shaft / warm -->
+        <linearGradient id="shaftG" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#f6e2b8"/>
+          <stop offset="0.45" stop-color="#ead29a"/>
+          <stop offset="1" stop-color="#b79c6f"/>
+        </linearGradient>
+        <linearGradient id="legG" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#efdcb0"/>
+          <stop offset="1" stop-color="#ac8f63"/>
+        </linearGradient>
+
+        <!-- Pearl spheres : silvery sphere body -->
+        <radialGradient id="pearlBody" cx="0.36" cy="0.32" r="0.85">
+          <stop offset="0" stop-color="#f1ead8"/>
+          <stop offset="0.45" stop-color="#cfc3aa"/>
+          <stop offset="0.78" stop-color="#9a8e79"/>
+          <stop offset="1" stop-color="#5f5648"/>
+        </radialGradient>
+        <radialGradient id="pearlGloss" cx="0.34" cy="0.28" r="0.5">
+          <stop offset="0" stop-color="rgba(255,255,255,.85)"/>
+          <stop offset="1" stop-color="rgba(255,255,255,0)"/>
+        </radialGradient>
+
+        <!-- geodesic green dome -->
+        <radialGradient id="domeGreen" cx="0.4" cy="0.3" r="0.9">
+          <stop offset="0" stop-color="#cfe6c6"/>
+          <stop offset="0.4" stop-color="#7cb98d"/>
+          <stop offset="0.75" stop-color="#3f7f6a"/>
+          <stop offset="1" stop-color="#20473f"/>
+        </radialGradient>
+        <radialGradient id="domeGreen2" cx="0.45" cy="0.32" r="0.85">
+          <stop offset="0" stop-color="#e8e7b8"/>
+          <stop offset="0.35" stop-color="#8fc98a"/>
+          <stop offset="0.7" stop-color="#3e9a74"/>
+          <stop offset="1" stop-color="#1d4a42"/>
+        </radialGradient>
+
+        <linearGradient id="embank" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#cbb98f"/>
+          <stop offset="1" stop-color="#9c8a63"/>
+        </linearGradient>
+        <linearGradient id="embankR" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#b9bdba"/>
+          <stop offset="1" stop-color="#8d9290"/>
+        </linearGradient>
+
+        <!-- sun glitter on water -->
+        <radialGradient id="glitter" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stop-color="rgba(255,228,160,.85)"/>
+          <stop offset="1" stop-color="rgba(255,228,160,0)"/>
+        </radialGradient>
+
+        <!-- ===================== PATTERNS ===================== -->
+        <pattern id="mLight" width="6" height="8" patternUnits="userSpaceOnUse">
+          <path d="M0 0H6M0 0V8" stroke="rgba(255,255,255,.22)" stroke-width="0.5"/>
+        </pattern>
+        <pattern id="mDark" width="6" height="8" patternUnits="userSpaceOnUse">
+          <path d="M0 0H6M0 0V8" stroke="rgba(0,0,0,.22)" stroke-width="0.5"/>
+        </pattern>
+        <pattern id="mDarkFine" width="4" height="5" patternUnits="userSpaceOnUse">
+          <path d="M0 0H4M0 0V5" stroke="rgba(0,0,0,.28)" stroke-width="0.45"/>
+        </pattern>
+        <pattern id="rows" width="20" height="4" patternUnits="userSpaceOnUse">
+          <path d="M0 0H20" stroke="rgba(0,0,0,.18)" stroke-width="0.5"/>
+        </pattern>
+        <pattern id="rowsLight" width="20" height="3.4" patternUnits="userSpaceOnUse">
+          <path d="M0 0H20" stroke="rgba(255,255,255,.28)" stroke-width="0.5"/>
+        </pattern>
+        <pattern id="vrib" width="4" height="20" patternUnits="userSpaceOnUse">
+          <path d="M0 0V20" stroke="rgba(0,0,0,.2)" stroke-width="0.5"/>
+        </pattern>
+        <!-- diamond net for pearl spheres -->
+        <pattern id="netRed" width="11" height="11" patternUnits="userSpaceOnUse" patternTransform="scale(1)">
+          <path d="M5.5 0 10 5.5 5.5 11 1 5.5Z" fill="none" stroke="rgba(150,34,42,.7)" stroke-width="0.8"/>
+        </pattern>
+        <!-- geodesic net -->
+        <pattern id="geoNet" width="9" height="9" patternUnits="userSpaceOnUse">
+          <path d="M4.5 0 9 4.5 4.5 9 0 4.5Z" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="0.55"/>
+        </pattern>
+        <pattern id="geoNet2" width="9" height="9" patternUnits="userSpaceOnUse">
+          <path d="M4.5 0 9 4.5 4.5 9 0 4.5Z" fill="none" stroke="rgba(20,60,40,.4)" stroke-width="0.55"/>
+        </pattern>
+
+        <!-- clips -->
+        <clipPath id="clipWater"><rect x="0" y="606" width="745" height="136"/></clipPath>
+      </defs>
+
+      <!-- ===================== SKY ===================== -->
+      <rect x="0" y="0" width="745" height="620" fill="url(#sky)"/>
+
+      <!-- ============ FAR HAZE BACKGROUND SILHOUETTE ============ -->
+      <g opacity="0.85">
+        <rect x="0"   y="430" width="120" height="180" fill="url(#hazeBlue)"/>
+        <rect x="250" y="470" width="120" height="140" fill="url(#hazeBlue)" opacity="0.8"/>
+        <rect x="560" y="455" width="90"  height="160" fill="url(#hazeBlue)" opacity="0.8"/>
+        <rect x="690" y="440" width="55"  height="175" fill="url(#hazeBlue)" opacity="0.85"/>
+      </g>
+
+      <!-- ====== far thin spires / needle buildings (background) ====== -->
+      <g>
+        <!-- slim needle tower center -->
+        <rect x="356" y="408" width="9" height="150" fill="#9fb9d2"/>
+        <polygon points="360.5,360 357,408 364,408" fill="#b9cde0"/>
+        <line x1="360.5" y1="340" x2="360.5" y2="360" stroke="#c7d8e8" stroke-width="1.4"/>
+        <!-- a second slimmer antenna building -->
+        <rect x="328" y="450" width="7" height="110" fill="#acc3d8"/>
+      </g>
+
+      <!-- ===================== LEFT BUILDING CLUSTER ===================== -->
+      <g>
+        <!-- L3 behind pearl (beige) -->
+        <rect x="108" y="352" width="86" height="248" fill="url(#glassBeige)"/>
+        <rect x="108" y="352" width="86" height="248" fill="url(#mDark)"/>
+        <rect x="108" y="352" width="86" height="248" fill="url(#rows)"/>
+        <!-- red signage band -->
+        <rect x="150" y="440" width="40" height="10" fill="#9a2b24" opacity="0.85"/>
+
+        <!-- L1 far-left blue glass -->
+        <rect x="0" y="366" width="58" height="244" fill="url(#glassBlue)"/>
+        <rect x="0" y="366" width="58" height="244" fill="url(#mLight)"/>
+
+        <!-- L2 beige grid with sign -->
+        <rect x="40" y="334" width="62" height="276" fill="url(#glassBeige2)"/>
+        <rect x="40" y="334" width="62" height="276" fill="url(#mDark)"/>
+        <rect x="52" y="398" width="42" height="12" fill="#9a2b24" opacity="0.8"/>
+        <!-- small roof bits -->
+        <rect x="60" y="322" width="6" height="12" fill="#8c9aa2"/>
+        <rect x="84" y="326" width="4" height="8" fill="#8c9aa2"/>
+      </g>
+
+      <!-- ===================== MID DARK PRISM TOWER ===================== -->
+      <g>
+        <polygon points="205,348 250,348 250,600 205,600" fill="url(#glassDark)"/>
+        <polygon points="205,348 250,348 240,330 215,330" fill="#1b3047"/>
+        <polygon points="227,318 215,330 240,330" fill="#24405c"/>
+        <rect x="205" y="348" width="45" height="252" fill="url(#mLight)" opacity="0.5"/>
+      </g>
+
+      <!-- grey office slabs mid -->
+      <g>
+        <rect x="248" y="432" width="74" height="168" fill="#c3bfa8"/>
+        <rect x="248" y="432" width="74" height="168" fill="url(#mDark)"/>
+        <rect x="300" y="470" width="70" height="130" fill="#b7bdb3"/>
+        <rect x="300" y="470" width="70" height="130" fill="url(#mDark)"/>
+      </g>
+
+      <!-- twin masts building -->
+      <g>
+        <rect x="320" y="470" width="58" height="130" fill="url(#glassGreen)" opacity="0.65"/>
+        <rect x="320" y="470" width="58" height="130" fill="url(#mDark)"/>
+        <line x1="334" y1="448" x2="334" y2="470" stroke="#d8dde0" stroke-width="2"/>
+        <circle cx="334" cy="447" r="3.2" fill="#d8dde0"/>
+        <line x1="360" y1="448" x2="360" y2="470" stroke="#d8dde0" stroke-width="2"/>
+        <circle cx="360" cy="447" r="3.2" fill="#d8dde0"/>
+      </g>
+
+      <!-- ===== DENSE MIDGROUND SKYLINE (varied heights, fills center) ===== -->
+      <g>
+        <!-- behind pearl tower (center-left) -->
+        <rect x="118" y="356" width="30" height="244" fill="#d2c096"/><rect x="118" y="356" width="30" height="244" fill="url(#mDark)"/>
+        <rect x="146" y="382" width="24" height="218" fill="#b9bdb2"/><rect x="146" y="382" width="24" height="218" fill="url(#mDark)"/>
+        <rect x="168" y="360" width="30" height="240" fill="#c9b78d"/><rect x="168" y="360" width="30" height="240" fill="url(#mDark)"/>
+        <rect x="190" y="392" width="22" height="208" fill="#9fb0bd"/><rect x="190" y="392" width="22" height="208" fill="url(#mLight)" opacity="0.6"/>
+
+        <!-- center cluster -->
+        <rect x="252" y="402" width="28" height="198" fill="#c3bfa8"/><rect x="252" y="402" width="28" height="198" fill="url(#mDark)"/>
+        <rect x="278" y="372" width="26" height="228" fill="#b3ae9c"/><rect x="278" y="372" width="26" height="228" fill="url(#mDark)"/>
+        <rect x="302" y="420" width="24" height="180" fill="#8fa6bb" opacity="0.9"/><rect x="302" y="420" width="24" height="180" fill="url(#mLight)" opacity="0.5"/>
+        <rect x="324" y="392" width="28" height="208" fill="#cdbb90"/><rect x="324" y="392" width="28" height="208" fill="url(#mDark)"/>
+        <!-- (needle at x356 kept clear) -->
+        <rect x="372" y="430" width="22" height="170" fill="#aeb6bc"/><rect x="372" y="430" width="22" height="170" fill="url(#mDark)"/>
+        <rect x="392" y="408" width="26" height="192" fill="#c6c2ab"/><rect x="392" y="408" width="26" height="192" fill="url(#mDark)"/>
+        <rect x="416" y="382" width="26" height="218" fill="#b6ab86"/><rect x="416" y="382" width="26" height="218" fill="url(#mDark)"/>
+
+        <!-- tall glass tower just left of SWFC -->
+        <rect x="438" y="332" width="30" height="268" fill="#a7b8c4"/>
+        <rect x="438" y="332" width="30" height="268" fill="url(#mLight)" opacity="0.6"/>
+        <rect x="438" y="332" width="30" height="268" fill="url(#rows)" opacity="0.5"/>
+        <rect x="438" y="332" width="5" height="268" fill="#e3e9ec" opacity="0.5"/>
+      </g>
+
+      <!-- ===================== SUPERTALL CLUSTER (center-right) ===================== -->
+
+      <!-- SWFC bottle opener (behind Jin Mao) -->
+      <g>
+        <path d="M466,600 L498,199 L542,199 L552,600 Z" fill="url(#swfc)"/>
+        <path d="M466,600 L498,199 L542,199 L552,600 Z" fill="url(#mDarkFine)" opacity="0.55"/>
+        <!-- top strut (thin bar across top) stays solid; trapezoid aperture below -->
+        <polygon points="503,205 537,205 527,240 513,240" fill="url(#sky)"/>
+        <polygon points="503,205 537,205 527,240 513,240" fill="#3a8aec" opacity="0.45"/>
+        <!-- top edge + prong glints -->
+        <line x1="498" y1="200" x2="542" y2="200" stroke="#b9c7d4" stroke-width="1.6"/>
+        <line x1="500" y1="205" x2="512" y2="420" stroke="#9fb3c6" stroke-width="1" opacity="0.5"/>
+        <line x1="540" y1="205" x2="542" y2="420" stroke="#1a2c3e" stroke-width="1" opacity="0.5"/>
+        <!-- vertical sheen -->
+        <path d="M500,470 L508,205 L516,206 L512,470 Z" fill="#9fb3c6" opacity="0.22"/>
+      </g>
+
+      <!-- Jin Mao (tiered pagoda, in front of SWFC, bright silver) -->
+      <g>
+        <polygon points="482,600 484,306 516,306 518,600" fill="url(#jinmao)"/>
+        <!-- stepped pagoda crown -->
+        <polygon points="485,306 485,290 515,290 515,306" fill="url(#jinmao)"/>
+        <polygon points="487,290 487,277 513,277 513,290" fill="url(#jinmao)"/>
+        <polygon points="489,277 489,266 511,266 511,277" fill="url(#jinmao)"/>
+        <polygon points="491,266 491,257 509,257 509,266" fill="url(#jinmao)"/>
+        <polygon points="493,257 493,250 507,250 507,257" fill="url(#jinmao)"/>
+        <polygon points="496,250 496,244 504,244 504,250" fill="#dfe2da"/>
+        <polygon points="498,244 502,244 500,232 Z" fill="#e7eae2"/>
+        <line x1="500" y1="232" x2="500" y2="224" stroke="#cfd3cb" stroke-width="1.4"/>
+        <!-- crown tier shadow lines -->
+        <g stroke="#8a8e86" stroke-width="0.7" opacity="0.7">
+          <line x1="485" y1="306" x2="515" y2="306"/>
+          <line x1="487" y1="290" x2="513" y2="290"/>
+          <line x1="489" y1="277" x2="511" y2="277"/>
+          <line x1="491" y1="266" x2="509" y2="266"/>
+        </g>
+        <!-- vertical ribs + floor setbacks -->
+        <rect x="484" y="306" width="33" height="294" fill="url(#vrib)"/>
+        <g stroke="#6f726c" stroke-width="0.8" opacity="0.55">
+          <line x1="484" y1="342" x2="517" y2="342"/>
+          <line x1="484" y1="384" x2="517" y2="384"/>
+          <line x1="484" y1="426" x2="517" y2="426"/>
+          <line x1="484" y1="468" x2="517" y2="468"/>
+          <line x1="484" y1="510" x2="517" y2="510"/>
+          <line x1="484" y1="552" x2="517" y2="552"/>
+        </g>
+        <!-- sunlit left edge / shadow right edge -->
+        <rect x="484" y="306" width="5" height="294" fill="#f3eee1" opacity="0.6"/>
+        <rect x="512" y="306" width="5" height="294" fill="#5f635d" opacity="0.4"/>
+      </g>
+
+      <!-- wedge glass building (right of SWFC, peak on left sloping down-right) -->
+      <g>
+        <polygon points="545,600 545,272 602,308 602,600" fill="url(#glassBlue)"/>
+        <polygon points="545,600 545,272 602,308 602,600" fill="url(#mLight)" opacity="0.6"/>
+        <polygon points="545,272 602,308 602,322 545,286" fill="#2f4d72" opacity="0.5"/>
+        <!-- warm reflection band -->
+        <rect x="556" y="470" width="42" height="40" fill="#d9cf9a" opacity="0.32"/>
+      </g>
+
+      <!-- filler towers between wedge and Shanghai Tower -->
+      <g>
+        <rect x="598" y="372" width="24" height="228" fill="url(#glassDark)"/>
+        <rect x="598" y="372" width="24" height="228" fill="url(#mLight)" opacity="0.5"/>
+        <rect x="616" y="420" width="16" height="180" fill="#8b9aa6"/>
+        <rect x="616" y="420" width="16" height="180" fill="url(#mDark)"/>
+      </g>
+
+      <!-- ===================== SHANGHAI TOWER (twisting, tallest) ===================== -->
+      <g>
+        <path id="shPath" d="M632,470
+                 C628,372 644,250 650,150
+                 C652,96 662,54 676,46
+                 C690,38 702,58 704,96
+                 C708,210 702,360 700,470 Z"
+              fill="url(#shTower)"/>
+        <!-- floor bands -->
+        <clipPath id="shClip">
+          <path d="M632,470 C628,372 644,250 650,150 C652,96 662,54 676,46 C690,38 702,58 704,96 C708,210 702,360 700,470 Z"/>
+        </clipPath>
+        <g clip-path="url(#shClip)">
+          <g stroke="rgba(30,45,60,.35)" stroke-width="1">
+            <line x1="625" y1="60"  x2="712" y2="60"/>
+            <line x1="625" y1="76"  x2="712" y2="76"/>
+            <line x1="625" y1="92"  x2="712" y2="92"/>
+            <line x1="625" y1="108" x2="712" y2="108"/>
+            <line x1="625" y1="124" x2="712" y2="124"/>
+            <line x1="625" y1="140" x2="712" y2="140"/>
+            <line x1="625" y1="156" x2="712" y2="156"/>
+            <line x1="625" y1="172" x2="712" y2="172"/>
+            <line x1="625" y1="188" x2="712" y2="188"/>
+            <line x1="625" y1="204" x2="712" y2="204"/>
+            <line x1="625" y1="220" x2="712" y2="220"/>
+            <line x1="625" y1="236" x2="712" y2="236"/>
+            <line x1="625" y1="252" x2="712" y2="252"/>
+            <line x1="625" y1="268" x2="712" y2="268"/>
+            <line x1="625" y1="284" x2="712" y2="284"/>
+            <line x1="625" y1="300" x2="712" y2="300"/>
+            <line x1="625" y1="316" x2="712" y2="316"/>
+            <line x1="625" y1="332" x2="712" y2="332"/>
+            <line x1="625" y1="348" x2="712" y2="348"/>
+            <line x1="625" y1="364" x2="712" y2="364"/>
+            <line x1="625" y1="380" x2="712" y2="380"/>
+            <line x1="625" y1="396" x2="712" y2="396"/>
+            <line x1="625" y1="412" x2="712" y2="412"/>
+            <line x1="625" y1="428" x2="712" y2="428"/>
+            <line x1="625" y1="444" x2="712" y2="444"/>
+            <line x1="625" y1="460" x2="712" y2="460"/>
+          </g>
+          <!-- spiral seam / twist highlight -->
+          <path d="M636,466 C648,380 646,300 672,210 C690,150 686,100 700,60"
+                fill="none" stroke="rgba(255,255,255,.4)" stroke-width="2.4"/>
+          <path d="M700,466 C690,380 694,300 668,210 C650,150 658,100 648,60"
+                fill="none" stroke="rgba(30,55,80,.35)" stroke-width="3"/>
+          <!-- left shadow edge -->
+          <path d="M632,470 C628,372 644,250 650,150 C652,96 662,54 676,46 L660,52 C648,70 644,120 640,250 C636,360 636,430 640,470 Z"
+                fill="rgba(20,40,62,.45)"/>
+          <!-- right sunlit edge -->
+          <path d="M700,470 C702,360 708,210 704,96 L698,110 C700,230 696,360 694,470 Z"
+                fill="rgba(255,255,255,.3)"/>
+        </g>
+        <!-- crown tip -->
+        <path d="M676,46 C680,36 690,36 692,44" fill="none" stroke="#cfd3cb" stroke-width="1.6"/>
+      </g>
+
+      <!-- ===================== RIGHT BASE BUILDINGS ===================== -->
+      <g>
+        <!-- blue-grey office -->
+        <rect x="560" y="492" width="70" height="108" fill="#6d7f90"/>
+        <rect x="560" y="492" width="70" height="108" fill="url(#mLight)"/>
+        <!-- beige vertical-strip building -->
+        <rect x="598" y="474" width="78" height="126" fill="url(#glassBeige)"/>
+        <rect x="598" y="474" width="78" height="126" fill="url(#vrib)"/>
+        <rect x="598" y="474" width="78" height="126" fill="url(#rows)" opacity="0.5"/>
+        <!-- vivid green glass building -->
+        <rect x="676" y="440" width="64" height="160" fill="url(#glassGreen)"/>
+        <rect x="676" y="440" width="64" height="160" fill="url(#mDark)"/>
+        <rect x="676" y="440" width="64" height="160" fill="url(#rows)" opacity="0.5"/>
+        <!-- red sign on green building -->
+        <rect x="700" y="452" width="30" height="9" fill="#b7342b"/>
+        <!-- far-right edge grid tower -->
+        <rect x="726" y="388" width="19" height="212" fill="#9fb0bd"/>
+        <rect x="726" y="388" width="19" height="212" fill="url(#mDark)"/>
+      </g>
+
+      <!-- ===================== ORIENTAL PEARL TOWER ===================== -->
+      <g>
+        <!-- legs (tripod) -->
+        <path d="M86,500 L58,590 L74,590 L96,505 Z" fill="url(#legG)"/>
+        <path d="M110,500 L150,588 L134,588 L100,505 Z" fill="url(#legG)"/>
+        <path d="M97,500 L95,590 L107,590 L109,505 Z" fill="url(#legG)"/>
+        <!-- leg cross structure -->
+        <ellipse cx="86" cy="548" rx="10" ry="7" fill="#c9ad7e"/>
+        <rect x="52" y="586" width="110" height="18" fill="#b89a6c"/>
+
+        <!-- lower big sphere -->
+        <circle cx="100" cy="452" r="53" fill="url(#pearlBody)"/>
+        <circle cx="100" cy="452" r="53" fill="url(#netRed)"/>
+        <!-- equatorial red bands -->
+        <ellipse cx="100" cy="452" rx="52" ry="12" fill="#7d2630" opacity="0.72"/>
+        <ellipse cx="100" cy="448" rx="52.5" ry="6" fill="#a23541" opacity="0.6"/>
+        <ellipse cx="100" cy="452" rx="53" ry="53" fill="none" stroke="#5a5141" stroke-width="1"/>
+        <circle cx="100" cy="452" r="53" fill="url(#pearlGloss)" opacity="0.7"/>
+        <!-- lower silver collar -->
+        <ellipse cx="100" cy="500" rx="20" ry="8" fill="#cabf9f"/>
+
+        <!-- shaft (three-column) -->
+        <rect x="88" y="168" width="24" height="286" rx="4" fill="url(#shaftG)"/>
+        <line x1="96" y1="170" x2="96" y2="452" stroke="#b49a6c" stroke-width="1" opacity="0.7"/>
+        <line x1="104" y1="170" x2="104" y2="452" stroke="#b49a6c" stroke-width="1" opacity="0.7"/>
+        <rect x="88" y="168" width="6" height="286" fill="#f8e9c4" opacity="0.6"/>
+
+        <!-- string of small spheres on shaft -->
+        <g>
+          <circle cx="100" cy="214" r="15" fill="url(#pearlBody)"/>
+          <ellipse cx="100" cy="214" rx="15" ry="4.5" fill="#8a2a33" opacity="0.7"/>
+          <circle cx="100" cy="252" r="15" fill="url(#pearlBody)"/>
+          <ellipse cx="100" cy="252" rx="15" ry="4.5" fill="#8a2a33" opacity="0.7"/>
+          <circle cx="100" cy="290" r="15" fill="url(#pearlBody)"/>
+          <ellipse cx="100" cy="290" rx="15" ry="4.5" fill="#8a2a33" opacity="0.7"/>
+          <circle cx="100" cy="328" r="15" fill="url(#pearlBody)"/>
+          <ellipse cx="100" cy="328" rx="15" ry="4.5" fill="#cf7a3a" opacity="0.8"/>
+          <circle cx="100" cy="366" r="15" fill="url(#pearlBody)"/>
+          <ellipse cx="100" cy="366" rx="15" ry="4.5" fill="#8a2a33" opacity="0.7"/>
+        </g>
+
+        <!-- upper big sphere -->
+        <circle cx="97" cy="138" r="34" fill="url(#pearlBody)"/>
+        <circle cx="97" cy="138" r="34" fill="url(#netRed)"/>
+        <ellipse cx="97" cy="138" rx="33.5" ry="8" fill="#7d2630" opacity="0.72"/>
+        <ellipse cx="97" cy="134" rx="34" ry="4" fill="#a23541" opacity="0.6"/>
+        <circle cx="97" cy="138" r="34" fill="url(#pearlGloss)" opacity="0.75"/>
+        <!-- collar under upper sphere -->
+        <ellipse cx="97" cy="170" rx="13" ry="5" fill="#cabf9f"/>
+
+        <!-- small top sphere (space module) + antenna -->
+        <ellipse cx="97" cy="104" rx="9" ry="4" fill="#cabf9f"/>
+        <circle cx="97" cy="90" r="11" fill="url(#pearlBody)"/>
+        <ellipse cx="97" cy="90" rx="11" ry="3.4" fill="#8a2a33" opacity="0.7"/>
+        <circle cx="97" cy="68" r="6.5" fill="#d8ccb0"/>
+        <polygon points="97,30 94,62 100,62" fill="#c9bfa4"/>
+        <line x1="97" y1="0" x2="97" y2="30" stroke="#cfc6ad" stroke-width="2"/>
+      </g>
+
+      <!-- ===================== CONVENTION CENTER (waterfront) ===================== -->
+      <g>
+        <!-- colonnade building -->
+        <rect x="178" y="486" width="248" height="102" fill="url(#glassBeige)"/>
+        <rect x="178" y="486" width="248" height="10" fill="#d8c79c"/>
+        <!-- arched windows row -->
+        <g fill="#5a5338">
+          <!-- generate arches -->
+          <g>
+            <path d="M190,586 V520 a10,12 0 0 1 20,0 V586 Z"/>
+            <path d="M214,586 V520 a10,12 0 0 1 20,0 V586 Z"/>
+            <path d="M238,586 V520 a10,12 0 0 1 20,0 V586 Z"/>
+            <path d="M262,586 V520 a10,12 0 0 1 20,0 V586 Z"/>
+            <path d="M286,586 V520 a10,12 0 0 1 20,0 V586 Z"/>
+            <path d="M310,586 V520 a10,12 0 0 1 20,0 V586 Z"/>
+            <path d="M334,586 V520 a10,12 0 0 1 20,0 V586 Z"/>
+            <path d="M358,586 V520 a10,12 0 0 1 20,0 V586 Z"/>
+            <path d="M382,586 V520 a10,12 0 0 1 20,0 V586 Z"/>
+            <path d="M406,586 V520 a8,12 0 0 1 16,0 V586 Z"/>
+          </g>
+        </g>
+        <!-- gold sign band -->
+        <rect x="260" y="500" width="84" height="8" fill="#c9a04a" opacity="0.8"/>
+
+        <!-- right geodesic sphere -->
+        <circle cx="446" cy="520" r="48" fill="url(#domeGreen2)"/>
+        <!-- colorful reflections -->
+        <ellipse cx="458" cy="512" rx="20" ry="26" fill="#6fae57" opacity="0.5"/>
+        <ellipse cx="438" cy="534" rx="16" ry="18" fill="#c98b3a" opacity="0.4"/>
+        <ellipse cx="462" cy="536" rx="12" ry="14" fill="#3a74b0" opacity="0.4"/>
+        <circle cx="446" cy="520" r="48" fill="url(#geoNet2)"/>
+        <circle cx="446" cy="520" r="48" fill="url(#pearlGloss)" opacity="0.45"/>
+        <circle cx="446" cy="520" r="48" fill="none" stroke="#2a5a4a" stroke-width="1"/>
+
+        <!-- left geodesic sphere (behind pearl legs) -->
+        <circle cx="176" cy="540" r="46" fill="url(#domeGreen)"/>
+        <ellipse cx="188" cy="530" rx="18" ry="22" fill="#9ccf8f" opacity="0.45"/>
+        <ellipse cx="166" cy="552" rx="14" ry="16" fill="#3a74a0" opacity="0.35"/>
+        <circle cx="176" cy="540" r="46" fill="url(#geoNet2)"/>
+        <circle cx="176" cy="540" r="46" fill="url(#pearlGloss)" opacity="0.4"/>
+        <circle cx="176" cy="540" r="46" fill="none" stroke="#2a5a4a" stroke-width="1"/>
+
+        <!-- small right-side glass buildings -->
+        <rect x="430" y="520" width="40" height="68" fill="#8fa0ab"/>
+        <rect x="430" y="520" width="40" height="68" fill="url(#mDark)"/>
+      </g>
+
+      <!-- ===================== TREES & EMBANKMENT ===================== -->
+      <g>
+        <!-- embankment wall right (concrete) -->
+        <rect x="470" y="556" width="275" height="56" fill="url(#embankR)"/>
+        <g fill="rgba(255,255,255,.25)">
+          <circle cx="500" cy="590" r="4"/><circle cx="525" cy="590" r="4"/>
+          <circle cx="550" cy="590" r="4"/><circle cx="575" cy="590" r="4"/>
+        </g>
+        <!-- green glazed low hall (right) -->
+        <rect x="560" y="560" width="150" height="34" rx="6" fill="#4f9f7e" opacity="0.8"/>
+        <rect x="560" y="560" width="150" height="8" fill="#d7d2c2"/>
+
+        <!-- promenade embankment left -->
+        <rect x="150" y="594" width="330" height="20" fill="url(#embank)"/>
+
+        <!-- tree line (green + autumn) : low dense hedge -->
+        <g>
+          <!-- base shadow band -->
+          <rect x="150" y="598" width="330" height="12" fill="#214a21" opacity="0.6"/>
+          <g fill="#2f6b32">
+            <ellipse cx="162" cy="596" rx="10" ry="8"/><ellipse cx="180" cy="597" rx="11" ry="8"/>
+            <ellipse cx="198" cy="595" rx="10" ry="8"/><ellipse cx="216" cy="597" rx="11" ry="8"/>
+            <ellipse cx="234" cy="596" rx="10" ry="8"/><ellipse cx="252" cy="597" rx="11" ry="8"/>
+            <ellipse cx="270" cy="595" rx="10" ry="8"/><ellipse cx="288" cy="597" rx="11" ry="8"/>
+            <ellipse cx="306" cy="596" rx="10" ry="8"/><ellipse cx="324" cy="597" rx="11" ry="8"/>
+            <ellipse cx="342" cy="595" rx="10" ry="8"/><ellipse cx="360" cy="597" rx="11" ry="8"/>
+            <ellipse cx="378" cy="596" rx="10" ry="8"/><ellipse cx="396" cy="597" rx="11" ry="8"/>
+            <ellipse cx="414" cy="596" rx="10" ry="8"/>
+          </g>
+          <g fill="#3c8a3f" opacity="0.7">
+            <ellipse cx="172" cy="593" rx="8" ry="6"/><ellipse cx="226" cy="593" rx="8" ry="6"/>
+            <ellipse cx="298" cy="593" rx="8" ry="6"/><ellipse cx="370" cy="593" rx="8" ry="6"/>
+          </g>
+          <!-- autumn clumps right -->
+          <g fill="#b9532a">
+            <ellipse cx="432" cy="597" rx="10" ry="8"/><ellipse cx="450" cy="598" rx="11" ry="8"/>
+            <ellipse cx="468" cy="597" rx="10" ry="8"/><ellipse cx="486" cy="599" rx="11" ry="8"/>
+            <ellipse cx="548" cy="605" rx="11" ry="7"/><ellipse cx="566" cy="606" rx="11" ry="7"/>
+            <ellipse cx="584" cy="605" rx="10" ry="7"/><ellipse cx="602" cy="606" rx="11" ry="7"/>
+          </g>
+          <g fill="#d2793a" opacity="0.7">
+            <ellipse cx="442" cy="594" rx="8" ry="6"/><ellipse cx="476" cy="595" rx="8" ry="6"/>
+            <ellipse cx="560" cy="602" rx="8" ry="5"/><ellipse cx="592" cy="602" rx="8" ry="5"/>
+          </g>
+        </g>
+      </g>
+
+      <!-- ===================== WATER ===================== -->
+      <rect x="0" y="606" width="745" height="136" fill="url(#water)"/>
+      <g clip-path="url(#clipWater)">
+        <!-- golden sun glitter band (broad, upper water, center-left) -->
+        <ellipse cx="210" cy="632" rx="190" ry="15" fill="url(#glitter)"/>
+        <ellipse cx="150" cy="640" rx="120" ry="11" fill="url(#glitter)" opacity="0.9"/>
+        <ellipse cx="300" cy="636" rx="110" ry="9" fill="url(#glitter)" opacity="0.7"/>
+        <ellipse cx="110" cy="628" rx="70" ry="7" fill="url(#glitter)" opacity="0.85"/>
+        <!-- sparkle flecks -->
+        <g fill="rgba(255,236,180,.9)">
+          <circle cx="120" cy="630" r="1.6"/><circle cx="160" cy="634" r="1.4"/>
+          <circle cx="195" cy="630" r="1.8"/><circle cx="235" cy="635" r="1.3"/>
+          <circle cx="270" cy="632" r="1.5"/><circle cx="300" cy="637" r="1.3"/>
+          <circle cx="90" cy="633" r="1.4"/><circle cx="330" cy="634" r="1.2"/>
+        </g>
+        <!-- ripple lines -->
+        <g stroke="rgba(255,255,255,.14)" stroke-width="1">
+          <line x1="0" y1="632" x2="745" y2="632"/>
+          <line x1="0" y1="648" x2="745" y2="648"/>
+          <line x1="0" y1="666" x2="745" y2="666"/>
+          <line x1="0" y1="686" x2="745" y2="686"/>
+          <line x1="0" y1="708" x2="745" y2="708"/>
+          <line x1="0" y1="730" x2="745" y2="730"/>
+        </g>
+        <g stroke="rgba(20,45,80,.25)" stroke-width="1">
+          <line x1="0" y1="640" x2="745" y2="640"/>
+          <line x1="0" y1="676" x2="745" y2="676"/>
+          <line x1="0" y1="720" x2="745" y2="720"/>
+        </g>
+        <!-- faint building reflections -->
+        <rect x="90" y="606" width="20" height="22" fill="#b79c6f" opacity="0.14"/>
+        <rect x="676" y="606" width="60" height="24" fill="#2f9f66" opacity="0.14"/>
+      </g>
+
+      <!-- ===================== BOATS ===================== -->
+      <g>
+        <!-- white ferry (left) -->
+        <g>
+          <rect x="14" y="604" width="82" height="16" rx="3" fill="#eef0ea"/>
+          <rect x="18" y="596" width="66" height="10" rx="2" fill="#f6f7f2"/>
+          <rect x="22" y="598" width="56" height="6" fill="#45586a"/>
+          <rect x="14" y="616" width="82" height="6" fill="#b9bdba"/>
+          <polygon points="96,604 104,610 96,620" fill="#d7dad3"/>
+        </g>
+        <!-- red pontoon behind ferry -->
+        <rect x="30" y="610" width="110" height="5" fill="#9a3b2c" opacity="0.8"/>
+
+        <!-- working barge (right) -->
+        <g>
+          <path d="M600,628 L706,628 L698,644 L612,644 Z" fill="#18222c"/>
+          <rect x="628" y="616" width="52" height="14" fill="#3a6ea8"/>
+          <rect x="648" y="610" width="30" height="8" fill="#c97a2a"/>
+          <rect x="662" y="606" width="14" height="10" fill="#2a3a4a"/>
+          <polygon points="600,632 592,636 600,640" fill="#18222c"/>
+          <!-- wake -->
+          <ellipse cx="620" cy="648" rx="46" ry="4" fill="rgba(255,255,255,.3)"/>
+        </g>
+        <!-- red buoy -->
+        <circle cx="680" cy="626" r="3.5" fill="#c23a2a"/>
+      </g>
+
+    </svg>
+  </div>
+</body>
+</html>
