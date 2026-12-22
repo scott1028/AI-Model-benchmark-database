@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shanghai Skyline — spec_01</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%;overflow:hidden;background:#1f6fd6}
+  body{display:grid;place-items:center}
+  .stage{width:min(100vw,calc(100vh * 745 / 742));height:min(100vh,calc(100vw * 742 / 745));background:#2f86e8}
+  svg{display:block;width:100%;height:100%}
+</style>
+</head>
+<body>
+<div class="stage" role="img" aria-label="Shanghai Lujiazui skyline from across the Huangpu River: Oriental Pearl Tower on the left, Shanghai Tower on the right, two glass domes and the river in front.">
+<svg viewBox="0 0 745 742" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#1760d2"/><stop offset=".30" stop-color="#2481e6"/>
+    <stop offset=".58" stop-color="#4d9bdb"/><stop offset=".82" stop-color="#8abadd"/>
+    <stop offset="1" stop-color="#c3ddef"/>
+  </linearGradient>
+  <linearGradient id="river" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#a9bfc7"/><stop offset=".14" stop-color="#7ea0b8"/>
+    <stop offset=".38" stop-color="#4f82b4"/><stop offset=".72" stop-color="#3e6fa7"/>
+    <stop offset="1" stop-color="#35639e"/>
+  </linearGradient>
+  <linearGradient id="pearlRed" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#d34a3a"/><stop offset=".55" stop-color="#b02726"/>
+    <stop offset=".82" stop-color="#8f5a52"/><stop offset="1" stop-color="#a8a29a"/>
+  </linearGradient>
+  <linearGradient id="pearlRed2" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#c94a38"/><stop offset=".35" stop-color="#b52a28"/>
+    <stop offset="1" stop-color="#9a9a92"/>
+  </linearGradient>
+  <linearGradient id="stem" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#e8d9b8"/><stop offset=".45" stop-color="#d6c19c"/>
+    <stop offset="1" stop-color="#a98f6c"/>
+  </linearGradient>
+  <linearGradient id="blueGlass" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#8db6d4"/><stop offset=".35" stop-color="#4e84ad"/>
+    <stop offset=".7" stop-color="#2c5d8a"/><stop offset="1" stop-color="#183d63"/>
+  </linearGradient>
+  <linearGradient id="darkGlass" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#5d8cae"/><stop offset=".4" stop-color="#244f78"/>
+    <stop offset="1" stop-color="#101f38"/>
+  </linearGradient>
+  <linearGradient id="silver" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#6f93b2"/><stop offset=".28" stop-color="#d5e1ec"/>
+    <stop offset=".55" stop-color="#9fb4c9"/><stop offset="1" stop-color="#5e7fa0"/>
+  </linearGradient>
+  <linearGradient id="shanghaiTower" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#5f86ad"/><stop offset=".22" stop-color="#a9c2d8"/>
+    <stop offset=".48" stop-color="#e2ecf4"/><stop offset=".72" stop-color="#8aa6c2"/>
+    <stop offset="1" stop-color="#547da3"/>
+  </linearGradient>
+  <linearGradient id="domeGlass" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#5f9aa2"/><stop offset=".3" stop-color="#2f6a78"/>
+    <stop offset=".65" stop-color="#1e4357"/><stop offset="1" stop-color="#35707c"/>
+  </linearGradient>
+  <linearGradient id="cream" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#f0e4c4"/><stop offset="1" stop-color="#d3bd94"/>
+  </linearGradient>
+  <linearGradient id="glassArch" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#6f9aa4"/><stop offset=".5" stop-color="#355f6e"/>
+    <stop offset="1" stop-color="#6d93a0"/>
+  </linearGradient>
+  <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#e8b85a"/><stop offset=".5" stop-color="#c98f34"/>
+    <stop offset="1" stop-color="#8f5f1e"/>
+  </linearGradient>
+  <linearGradient id="greenBright" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#8fe07a"/><stop offset=".5" stop-color="#4fbc5e"/>
+    <stop offset="1" stop-color="#2f9a4a"/>
+  </linearGradient>
+  <radialGradient id="ballJoint" cx=".35" cy=".3" r=".9">
+    <stop offset="0" stop-color="#f2f2f2"/><stop offset=".5" stop-color="#aab4bc"/>
+    <stop offset="1" stop-color="#5a6670"/>
+  </radialGradient>
+  <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
+    <feGaussianBlur stdDeviation="10"/>
+  </filter>
+  <pattern id="lattice" width="17" height="15" patternUnits="userSpaceOnUse">
+    <path d="M0 15 L17 0 M0 0 L17 15" fill="none" stroke="#f2c09a" stroke-width="1.5"/>
+    <path d="M8.5 7.5 L8.5 7.5" stroke="#7d1512" stroke-width="2"/>
+  </pattern>
+  <pattern id="latticeDark" width="15" height="13" patternUnits="userSpaceOnUse">
+    <path d="M0 13 L15 0 M0 0 L15 13" fill="none" stroke="#f7cfae" stroke-width="1.3"/>
+  </pattern>
+  <pattern id="domeGrid" width="12" height="11" patternUnits="userSpaceOnUse">
+    <path d="M0 0 H12 M0 0 V11" fill="none" stroke="#d9f0ec" stroke-width="1" opacity=".38"/>
+  </pattern>
+  <pattern id="winDark" width="11" height="13" patternUnits="userSpaceOnUse">
+    <rect width="11" height="13" fill="#e8e4d8"/><rect x="1.5" y="1.5" width="8" height="10" fill="#26394e"/>
+  </pattern>
+  <pattern id="winWarm" width="10" height="13" patternUnits="userSpaceOnUse">
+    <rect width="10" height="13" fill="#efe3c6"/><rect x="1.5" y="1.5" width="7" height="10" fill="#7a4a34"/>
+  </pattern>
+  <clipPath id="upperPearl"><ellipse cx="108" cy="112" rx="56" ry="53"/></clipPath>
+  <clipPath id="lowerPearl"><ellipse cx="108" cy="436" rx="63" ry="58"/></clipPath>
+  <clipPath id="leftDome"><path d="M70 592 A78 106 0 0 1 226 592 Z"/></clipPath>
+  <clipPath id="rightDome"><path d="M369 592 A78 106 0 0 1 525 592 Z"/></clipPath>
+  <clipPath id="shanghaiClip"><path d="M631 44 C650 35 682 35 697 46 C700 120 692 200 700 285 C705 360 694 445 685 516 L638 516 C633 430 630 300 630 205 C630 130 629 80 631 44 Z"/></clipPath>
+  <g id="arch">
+    <path d="M0 78 V30 A13 13 0 0 1 26 30 V78 Z" fill="url(#glassArch)" stroke="#9a875f" stroke-width="1.4"/>
+    <path d="M13 3 V78 M1 30 H25 M1 50 H25 M1 65 H25" stroke="#ddd0ac" stroke-width="1"/>
+    <rect x="3" y="55" width="20" height="20" fill="#87a8b0" opacity=".28"/>
+  </g>
+  <g id="treeG">
+    <circle cx="0" cy="0" r="17" fill="#33592c"/><circle cx="-13" cy="6" r="13" fill="#466f38"/>
+    <circle cx="13" cy="6" r="13" fill="#2a4d28"/><circle cx="-5" cy="-11" r="12" fill="#5a8a42"/>
+  </g>
+  <g id="treeR">
+    <circle cx="0" cy="0" r="16" fill="#b03018"/><circle cx="-12" cy="6" r="12" fill="#cf5222"/>
+    <circle cx="12" cy="6" r="12" fill="#8f2412"/><circle cx="-4" cy="-11" r="11" fill="#d96a30"/>
+  </g>
+</defs>
+
+<!-- sky -->
+<rect width="745" height="620" fill="url(#sky)"/>
+<ellipse cx="380" cy="540" rx="420" ry="50" fill="#eaf4fb" opacity=".12"/>
+
+<!-- river -->
+<rect x="0" y="606" width="745" height="136" fill="url(#river)"/>
+<ellipse cx="96" cy="656" rx="82" ry="34" fill="#e89a7a" opacity=".6" filter="url(#soft)"/>
+<ellipse cx="92" cy="650" rx="52" ry="20" fill="#f4b78e" opacity=".55" filter="url(#soft)"/>
+<ellipse cx="98" cy="682" rx="48" ry="18" fill="#e89a7a" opacity=".35" filter="url(#soft)"/>
+<ellipse cx="380" cy="680" rx="140" ry="24" fill="#2c5288" opacity=".18" filter="url(#soft)"/>
+<ellipse cx="620" cy="700" rx="120" ry="20" fill="#2c5288" opacity=".15" filter="url(#soft)"/>
+<g fill="none" stroke="#cfe6f5" stroke-linecap="round">
+  <path d="M30 628 H95 M120 628 H175 M210 636 H285 M320 636 H380 M420 628 H490 M530 628 H590 M600 640 H660 M680 640 H720" stroke-width="1.6" opacity=".45"/>
+  <path d="M60 664 H130 M150 664 H210 M250 672 H330 M360 672 H430 M480 664 H550 M580 664 H640 M40 696 H110 M140 696 H210 M330 700 H410 M440 700 H520 M580 694 H650 M670 694 H730" stroke-width="1.6" opacity=".35"/>
+  <path d="M90 718 H170 M190 718 H260 M380 722 H460 M480 722 H580 M640 720 H735 M160 634 H190 M470 640 H520" stroke-width="1.4" opacity=".5"/>
+  <path d="M20 646 H90 M300 656 H390 M540 652 H610 M120 706 H210 M260 640 H300 M610 668 H660 M30 680 H80" stroke-width="1.4" opacity=".3" stroke="#8fc0e8"/>
+  <path d="M70 636 H115 M185 646 H235 M410 646 H460 M555 634 H600 M105 678 H160 M300 688 H360 M505 688 H560" stroke-width="1.2" opacity=".55" stroke="#e8f4fc"/>
+</g>
+
+<!-- distant left buildings -->
+<g>
+  <rect x="0" y="435" width="20" height="152" fill="#ddd6c4"/>
+  <path d="M14 587 L14 378 L30 360 L62 360 L62 587 Z" fill="url(#darkGlass)"/>
+  <path d="M20 587 L20 380 L58 380 L58 587" fill="none" stroke="#9fc2dc" stroke-width="1" opacity=".5"/>
+  <rect x="42" y="348" width="78" height="232" fill="#e8d9b4"/>
+  <rect x="52" y="362" width="38" height="218" fill="url(#blueGlass)"/>
+  <path d="M52 380 H90 M52 410 H90 M52 440 H90 M52 470 H90 M52 500 H90 M52 530 H90" stroke="#d9ecf6" stroke-width="1" opacity=".6"/>
+  <rect x="118" y="376" width="62" height="164" fill="#efe0b6"/>
+  <rect x="126" y="388" width="46" height="150" fill="url(#winWarm)"/>
+  <rect x="118" y="392" width="62" height="12" fill="#c85a2e" opacity=".85"/>
+  <rect x="176" y="418" width="24" height="122" fill="#2e4d6b"/>
+  <rect x="24" y="388" width="26" height="198" fill="#c8c2ae"/>
+  <rect x="28" y="400" width="18" height="186" fill="url(#blueGlass)"/>
+  <rect x="132" y="352" width="18" height="228" fill="#d8cfae"/>
+  <path d="M118 352 L124 340 L132 352" fill="#8a7a58"/>
+  <rect x="188" y="462" width="30" height="78" fill="#9fb2c2"/>
+  <path d="M188 462 H218 M188 482 H218 M188 502 H218" stroke="#5a7086" stroke-width="1.5"/>
+</g>
+
+<!-- distant centre small towers -->
+<g>
+  <rect x="304" y="482" width="18" height="34" fill="#7d97ad"/><path d="M300 484 L313 474 L326 484 Z" fill="#31485e"/>
+  <rect x="330" y="482" width="18" height="34" fill="#8fa8bb"/><path d="M326 484 L339 474 L352 484 Z" fill="#31485e"/>
+  <rect x="354" y="438" width="34" height="78" fill="#b7c5d1"/>
+  <path d="M354 438 H388 M360 455 H382 M360 475 H382" stroke="#7e93a6" stroke-width="1.5"/>
+  <path d="M371 438 L371 402" stroke="#c9d6df" stroke-width="3"/>
+  <!-- slanted dark tower, left of centre -->
+  <path d="M234 512 L240 326 L288 326 L292 512 Z" fill="url(#darkGlass)"/>
+  <ellipse cx="264" cy="327" rx="27" ry="7" fill="#c8b9a0"/>
+  <path d="M252 512 L256 340 M272 512 L275 340" stroke="#a8c6dc" stroke-width="2" opacity=".55"/>
+  <path d="M244 380 H286 M245 405 H287 M246 430 H288 M247 455 H289 M248 480 H290" stroke="#8fb4cc" stroke-width="1" opacity=".5"/>
+  <path d="M264 512 L264 420 L271 400 L264 380 L257 400 Z" fill="#0d1c30" opacity=".8"/>
+  <path d="M232 512 L262 458 L296 512 Z" fill="#dcc9a2"/>
+  <path d="M240 512 L264 470 M270 512 L286 478" stroke="#b39a68" stroke-width="1.5"/>
+  <!-- blue tower -->
+  <path d="M432 506 L434 276 L442 258 L502 258 L508 278 L508 506 Z" fill="url(#blueGlass)"/>
+  <path d="M440 300 H500 M440 322 H502 M440 390 H504 M440 414 H504 M440 438 H504 M440 462 H504 M440 486 H504" stroke="#dbeaf5" stroke-width="1.5" opacity=".6"/>
+  <rect x="438" y="338" width="62" height="12" fill="#2a5a84" opacity=".85"/>
+  <rect x="444" y="262" width="52" height="10" fill="#e8ddb0"/>
+  <!-- bottle-opener frame -->
+  <rect x="492" y="186" width="66" height="112" fill="#224a78"/>
+  <rect x="508" y="204" width="34" height="42" fill="#3f8fd8"/>
+  <rect x="492" y="186" width="66" height="8" fill="#4d7fb0"/>
+  <rect x="492" y="186" width="8" height="112" fill="#3a6a9a"/><rect x="550" y="186" width="8" height="112" fill="#3a6a9a"/>
+  <!-- Jin Mao stepped tower -->
+  <path d="M514 470 L518 300 L526 268 L532 238 L540 268 L548 300 L552 470 Z" fill="url(#silver)"/>
+  <path d="M518 330 H550 M517 370 H551 M516 410 H552 M515 450 H553" stroke="#6c849c" stroke-width="1.5"/>
+  <path d="M533 244 V470" stroke="#eef4f9" stroke-width="2"/>
+  <path d="M526 470 L528 280 L533 470 Z" fill="#5a7fa3" opacity=".45"/>
+  <!-- silver slanted tower -->
+  <path d="M548 470 L552 272 L608 260 L618 470 Z" fill="url(#silver)"/>
+  <path d="M552 300 L612 290 M553 330 L614 320 M554 360 L615 350 M555 390 L616 380 M556 420 L617 410" stroke="#eef4f9" stroke-width="2" opacity=".7"/>
+  <rect x="550" y="448" width="64" height="22" fill="#3a5a78"/>
+  <!-- gold tower -->
+  <rect x="502" y="376" width="38" height="134" fill="#c49a5e"/>
+  <rect x="502" y="376" width="10" height="134" fill="#2e4d6b"/>
+  <path d="M494 378 A28 15 0 0 1 550 378 Z" fill="#d99b38"/>
+  <ellipse cx="522" cy="376" rx="28" ry="5" fill="#8a5d1c"/>
+  <path d="M518 384 V510 M530 384 V510" stroke="#7a5016" stroke-width="2"/>
+  <path d="M512 410 H540 M512 440 H540 M512 470 H540 M512 500 H540" stroke="#8a5d1c" stroke-width="1" opacity=".6"/>
+</g>
+
+<!-- Shanghai Tower -->
+<g>
+  <path d="M631 44 C650 35 682 35 697 46 C700 120 692 200 700 285 C705 360 694 445 685 516 L638 516 C633 430 630 300 630 205 C630 130 629 80 631 44 Z" fill="url(#shanghaiTower)"/>
+  <g clip-path="url(#shanghaiClip)">
+    <rect x="620" y="30" width="90" height="500" fill="url(#shanghaiTower)"/>
+    <path d="M630 516 L638 320 L655 516 Z" fill="#4a729c" opacity=".55"/>
+    <path d="M652 516 L672 360 L685 516 Z" fill="#ffffff" opacity=".28"/>
+    <path d="M632 516 C645 380 660 260 676 150 L692 150 C678 270 668 390 662 516 Z" fill="#3f648c" opacity=".42"/>
+    <path d="M674 516 C682 400 690 280 696 180 L702 180 C700 300 694 410 690 516 Z" fill="#ffffff" opacity=".35"/>
+    <path d="M634 470 C660 380 678 280 696 190 L686 182 C668 270 652 370 628 460 Z" fill="#7ea0c0" opacity=".6"/>
+    <path d="M636 450 C664 360 682 270 698 195" fill="none" stroke="#eef6fb" stroke-width="4" opacity=".55"/>
+    <g stroke="#eef4f9" stroke-width="1.2" opacity=".65">
+      <path d="M624 58 H702 M624 70 H702 M624 82 H702 M624 94 H702 M624 106 H702 M624 118 H702 M624 130 H702 M624 142 H702 M624 154 H702 M624 166 H702 M624 178 H702 M624 190 H702 M624 202 H702 M624 214 H702 M624 226 H702 M624 238 H702 M624 250 H702 M624 262 H702 M624 274 H702 M624 286 H702 M624 298 H702 M624 310 H702 M624 322 H702 M624 334 H702 M624 346 H702 M624 358 H702 M624 370 H702 M624 382 H702 M624 394 H702 M624 406 H702 M624 418 H702 M624 430 H702 M624 442 H702 M624 454 H702 M624 466 H702 M624 478 H702 M624 490 H702 M624 502 H702"/>
+    </g>
+    <g stroke="#5a7fa3" stroke-width="1" opacity=".45">
+      <path d="M624 64 H702 M624 88 H702 M624 112 H702 M624 136 H702 M624 160 H702 M624 184 H702 M624 208 H702 M624 232 H702 M624 256 H702 M624 280 H702 M624 304 H702 M624 328 H702 M624 352 H702 M624 376 H702 M624 400 H702 M624 424 H702 M624 448 H702 M624 472 H702 M624 496 H702"/>
+    </g>
+    <path d="M632 360 L656 190 L668 190 L648 360 Z" fill="#eef6fb" opacity=".55"/>
+    <path d="M636 516 L640 200 L646 200 L646 516 Z" fill="#ffffff" opacity=".35"/>
+    <rect x="630" y="104" width="66" height="14" fill="#2c4d6e" opacity=".75"/>
+    <rect x="626" y="40" width="76" height="8" rx="4" fill="#c7d7e5"/>
+  </g>
+</g>
+
+<!-- right green towers, in front of Shanghai Tower foot -->
+<g>
+  <path d="M672 530 L674 348 L708 348 L710 530 Z" fill="#1f7055"/>
+  <path d="M680 530 L682 360 M694 530 L695 360" stroke="#7fc7a8" stroke-width="1.5" opacity=".6"/>
+  <path d="M708 530 L710 362 L745 360 L745 530 Z" fill="url(#greenBright)"/>
+  <path d="M716 530 L717 372 M730 530 L731 372" stroke="#d6f5c8" stroke-width="1.5" opacity=".7"/>
+  <rect x="708" y="360" width="37" height="10" fill="#e8e4d8"/>
+</g>
+
+<!-- white mid building -->
+<g>
+  <rect x="558" y="446" width="54" height="90" fill="url(#winDark)"/>
+  <rect x="612" y="446" width="46" height="90" fill="#efe6cf"/>
+  <rect x="612" y="446" width="46" height="90" fill="url(#winWarm)" opacity=".85"/>
+  <rect x="556" y="442" width="104" height="8" fill="#f4f0e4"/>
+  <rect x="508" y="506" width="54" height="44" fill="#e9e6dc"/>
+  <rect x="518" y="514" width="16" height="20" fill="#5a6b7a"/>
+</g>
+
+<!-- Oriental Pearl Tower -->
+<g>
+  <path d="M108 0 L108 58" stroke="#8a7a5e" stroke-width="5"/>
+  <ellipse cx="108" cy="31" rx="11" ry="15" fill="#a8322c"/>
+  <ellipse cx="108" cy="31" rx="11" ry="15" fill="none" stroke="#e8b090" stroke-width="1.5"/>
+  <rect x="101" y="46" width="14" height="52" fill="url(#stem)"/>
+  <path d="M101 54 H115 M101 62 H115 M101 70 H115 M101 78 H115 M101 86 H115" stroke="#8a7350" stroke-width="1"/>
+  <path d="M86 582 L74 490 L96 484 L108 578 Z" fill="url(#stem)"/>
+  <path d="M130 582 L144 492 L164 486 L152 578 Z" fill="url(#stem)"/>
+  <path d="M42 582 L78 486 L96 490 L66 580 Z" fill="url(#stem)"/>
+  <circle cx="66" cy="545" r="12" fill="url(#ballJoint)"/>
+  <rect x="99" y="162" width="18" height="250" fill="#6b5138"/>
+  <rect x="84" y="162" width="15" height="252" fill="url(#stem)"/>
+  <rect x="117" y="162" width="15" height="252" fill="url(#stem)"/>
+  <path d="M89 162 V414 M124 162 V414" stroke="#f0e2c2" stroke-width="1.5" opacity=".6"/>
+  <g>
+    <g><ellipse cx="108" cy="205" rx="19" ry="7" fill="#e8d8b4" stroke="#a98d5e"/><rect x="91" y="203" width="34" height="4" fill="#b8402e"/><circle cx="108" cy="216" r="5" fill="#6b4a2a"/></g>
+    <g><ellipse cx="108" cy="245" rx="19" ry="7" fill="#e8d8b4" stroke="#a98d5e"/><rect x="91" y="243" width="34" height="4" fill="#b8402e"/><circle cx="108" cy="256" r="5" fill="#6b4a2a"/></g>
+    <g><ellipse cx="108" cy="285" rx="19" ry="7" fill="#e8d8b4" stroke="#a98d5e"/><rect x="91" y="283" width="34" height="4" fill="#b8402e"/><circle cx="108" cy="296" r="5" fill="#6b4a2a"/></g>
+    <g><ellipse cx="108" cy="325" rx="20" ry="8" fill="#f0dcae" stroke="#a98d5e"/><rect x="90" y="323" width="36" height="4" fill="#c8502e"/><circle cx="108" cy="337" r="6" fill="#e06a20"/></g>
+    <g><ellipse cx="108" cy="363" rx="19" ry="7" fill="#e8d8b4" stroke="#a98d5e"/><rect x="91" y="361" width="34" height="4" fill="#b8402e"/><circle cx="108" cy="374" r="5" fill="#6b4a2a"/></g>
+  </g>
+  <ellipse cx="108" cy="112" rx="56" ry="53" fill="url(#pearlRed)"/>
+  <g clip-path="url(#upperPearl)">
+    <rect x="50" y="58" width="116" height="70" fill="url(#lattice)" opacity=".85"/>
+    <path d="M52 132 A56 53 0 0 0 164 132 L164 166 L52 166 Z" fill="#a9a29a"/>
+    <path d="M52 128 A56 53 0 0 0 164 128" fill="none" stroke="#6f5f52" stroke-width="2"/>
+    <ellipse cx="88" cy="88" rx="22" ry="28" fill="#ff9a70" opacity=".28"/>
+  </g>
+  <ellipse cx="108" cy="112" rx="56" ry="53" fill="none" stroke="#7d3a30" stroke-width="1.5"/>
+  <ellipse cx="108" cy="436" rx="63" ry="58" fill="url(#pearlRed2)"/>
+  <g clip-path="url(#lowerPearl)">
+    <path d="M45 420 A63 58 0 0 1 171 420 L171 398 L45 398 Z" fill="#b3aca0"/>
+    <rect x="45" y="420" width="126" height="32" fill="#b02726"/>
+    <rect x="45" y="420" width="126" height="32" fill="url(#latticeDark)"/>
+    <path d="M45 452 A63 58 0 0 0 171 452 L171 494 L45 494 Z" fill="#a8a29a"/>
+    <g fill="#5a5148"><circle cx="70" cy="466" r="2.5"/><circle cx="90" cy="470" r="2.5"/><circle cx="110" cy="471" r="2.5"/><circle cx="130" cy="470" r="2.5"/><circle cx="150" cy="466" r="2.5"/></g>
+    <ellipse cx="82" cy="408" rx="20" ry="18" fill="#ffffff" opacity=".18"/>
+  </g>
+  <ellipse cx="108" cy="436" rx="63" ry="58" fill="none" stroke="#7d3a30" stroke-width="1.5"/>
+</g>
+
+<!-- arcade between domes -->
+<g>
+  <rect x="166" y="498" width="268" height="106" fill="url(#cream)"/>
+  <rect x="166" y="498" width="268" height="14" fill="#c9b489"/>
+  <path d="M166 498 H434 M166 512 H434" stroke="#9a875f" stroke-width="1.5"/>
+  <g fill="#e0cfa8"><rect x="178" y="512" width="8" height="92"/><rect x="206" y="512" width="8" height="92"/><rect x="234" y="512" width="8" height="92"/><rect x="262" y="512" width="8" height="92"/><rect x="290" y="512" width="8" height="92"/><rect x="318" y="512" width="8" height="92"/><rect x="346" y="512" width="8" height="92"/><rect x="374" y="512" width="8" height="92"/><rect x="402" y="512" width="8" height="92"/></g>
+  <use href="#arch" transform="translate(186 516) scale(.82)"/>
+  <use href="#arch" transform="translate(214 516) scale(.82)"/>
+  <use href="#arch" transform="translate(242 516) scale(.82)"/>
+  <use href="#arch" transform="translate(270 516) scale(.82)"/>
+  <use href="#arch" transform="translate(298 516) scale(.82)"/>
+  <use href="#arch" transform="translate(326 516) scale(.82)"/>
+  <use href="#arch" transform="translate(354 516) scale(.82)"/>
+  <use href="#arch" transform="translate(382 516) scale(.82)"/>
+</g>
+
+<!-- glass domes -->
+<g>
+  <rect x="68" y="590" width="160" height="22" fill="#e8e4d8"/>
+  <path d="M76 592 H220 M76 604 H220" stroke="#8a9aa0" stroke-width="1.5"/>
+  <path d="M70 592 A78 106 0 0 1 226 592 Z" fill="url(#domeGlass)"/>
+  <g clip-path="url(#leftDome)">
+    <rect x="70" y="486" width="156" height="106" fill="url(#domeGrid)"/>
+    <path d="M70 525 A78 67 0 0 1 226 525 M70 555 A78 37 0 0 1 226 555 M70 578 A78 14 0 0 1 226 578" fill="none" stroke="#d9f0ec" stroke-width="1" opacity=".5"/>
+    <ellipse cx="112" cy="530" rx="26" ry="44" fill="#bfe6ea" opacity=".35"/>
+    <ellipse cx="182" cy="555" rx="18" ry="26" fill="#1d3d4d" opacity=".45"/>
+  </g>
+  <path d="M70 592 A78 106 0 0 1 226 592" fill="none" stroke="#7aa8ad" stroke-width="1.5"/>
+  <rect x="367" y="590" width="160" height="22" fill="#e8e4d8"/>
+  <path d="M375 592 H519 M375 604 H519" stroke="#8a9aa0" stroke-width="1.5"/>
+  <path d="M369 592 A78 106 0 0 1 525 592 Z" fill="url(#domeGlass)"/>
+  <g clip-path="url(#rightDome)">
+    <rect x="369" y="486" width="156" height="106" fill="url(#domeGrid)"/>
+    <path d="M369 525 A78 67 0 0 1 525 525 M369 555 A78 37 0 0 1 525 555 M369 578 A78 14 0 0 1 525 578" fill="none" stroke="#d9f0ec" stroke-width="1" opacity=".5"/>
+    <ellipse cx="412" cy="530" rx="24" ry="42" fill="#bfe6ea" opacity=".3"/>
+    <ellipse cx="485" cy="530" rx="22" ry="18" fill="#e07a3a" opacity=".42"/>
+    <ellipse cx="492" cy="556" rx="22" ry="22" fill="#2e6f8a" opacity=".55"/>
+  </g>
+  <path d="M369 592 A78 106 0 0 1 525 592" fill="none" stroke="#7aa8ad" stroke-width="1.5"/>
+</g>
+
+<!-- foreground right low buildings -->
+<g>
+  <rect x="510" y="530" width="124" height="76" fill="#ddd9cc"/>
+  <rect x="520" y="540" width="12" height="12" fill="#9a9a90" opacity=".6"/>
+  <rect x="544" y="540" width="12" height="12" fill="#9a9a90" opacity=".6"/>
+  <rect x="568" y="540" width="12" height="12" fill="#9a9a90" opacity=".6"/>
+  <rect x="592" y="540" width="12" height="12" fill="#9a9a90" opacity=".6"/>
+  <rect x="622" y="534" width="123" height="72" fill="#e8e2d2"/>
+  <rect x="630" y="542" width="107" height="34" fill="#2fb3a6"/>
+  <path d="M646 542 V576 M662 542 V576 M678 542 V576 M694 542 V576 M710 542 V576 M726 542 V576" stroke="#1a7d76" stroke-width="2"/>
+  <rect x="630" y="584" width="107" height="13" fill="#1d8a84"/>
+</g>
+
+<!-- embankment -->
+<path d="M0 604 L745 598 L745 617 L0 617 Z" fill="#cbbfa6"/>
+<path d="M0 604 L745 598" stroke="#8a7a5c" stroke-width="2"/>
+<rect x="445" y="597" width="172" height="18" fill="#ece9e0"/>
+<path d="M445 597 H617" stroke="#b8b2a4" stroke-width="1.5"/>
+
+<!-- trees along shore -->
+<g>
+  <use href="#treeG" transform="translate(28 600) scale(.78)"/><use href="#treeG" transform="translate(52 602) scale(.8)"/><use href="#treeG" transform="translate(76 600) scale(.78)"/>
+  <use href="#treeG" transform="translate(195 602) scale(.78)"/><use href="#treeG" transform="translate(222 600) scale(.85)"/><use href="#treeG" transform="translate(252 602) scale(.78)"/>
+  <use href="#treeG" transform="translate(284 600) scale(.8)"/><use href="#treeG" transform="translate(316 602) scale(.78)"/><use href="#treeG" transform="translate(348 600) scale(.8)"/>
+  <use href="#treeG" transform="translate(380 602) scale(.78)"/><use href="#treeG" transform="translate(412 600) scale(.78)"/><use href="#treeG" transform="translate(444 602) scale(.8)"/>
+  <use href="#treeG" transform="translate(474 602) scale(.78)"/><use href="#treeG" transform="translate(498 600) scale(.8)"/>
+  <use href="#treeR" transform="translate(524 602) scale(.78)"/><use href="#treeR" transform="translate(546 600) scale(.8)"/><use href="#treeR" transform="translate(568 602) scale(.78)"/>
+  <use href="#treeR" transform="translate(590 600) scale(.8)"/><use href="#treeR" transform="translate(612 602) scale(.78)"/><use href="#treeR" transform="translate(634 600) scale(.8)"/>
+  <use href="#treeG" transform="translate(660 602) scale(.8)"/>
+</g>
+
+<!-- boats -->
+<g>
+  <path d="M0 604 L88 604 L80 616 L0 616 Z" fill="#f2f2f0"/>
+  <rect x="6" y="592" width="42" height="13" fill="#ffffff"/><rect x="12" y="596" width="10" height="6" fill="#5a7a8a"/><rect x="26" y="596" width="10" height="6" fill="#5a7a8a"/>
+  <rect x="88" y="607" width="178" height="5" fill="#c23a2a"/>
+  <path d="M452 622 Q510 614 574 622" fill="none" stroke="#eef6fb" stroke-width="5" opacity=".55" stroke-linecap="round"/>
+  <path d="M568 616 L706 616 L696 634 L580 634 Z" fill="#11181c"/>
+  <rect x="594" y="604" width="96" height="13" fill="#1f5fb8"/>
+  <rect x="600" y="608" width="10" height="6" fill="#cfe6f5"/><rect x="616" y="608" width="10" height="6" fill="#cfe6f5"/><rect x="632" y="608" width="10" height="6" fill="#cfe6f5"/>
+  <path d="M610 604 V597 M622 604 V597" stroke="#11181c" stroke-width="4"/>
+  <rect x="656" y="598" width="28" height="17" fill="#d96a2a"/>
+  <rect x="662" y="601" width="8" height="6" fill="#ffe8c8"/>
+  <path d="M706 618 L745 618 L745 634 L710 634 Z" fill="#1f5fb8"/>
+  <rect x="704" y="611" width="36" height="8" fill="#d96a2a"/>
+  <path d="M708 612 L713 600 L718 612 Z" fill="#d93a2a"/>
+</g>
+</svg>
+</div>
+</body>
+</html>
