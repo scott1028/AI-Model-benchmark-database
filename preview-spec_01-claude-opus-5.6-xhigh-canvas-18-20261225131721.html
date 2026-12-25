@@ -1,0 +1,1596 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>spec_01 — Lujiazui skyline (code-drawn replica)</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0b1220; }
+  body { display: grid; place-items: center; }
+  canvas { display: block; width: 745px; height: 742px; }
+</style>
+</head>
+<body>
+<canvas id="stage" role="img" aria-label="藍天下的上海陸家嘴天際線與黃浦江"></canvas>
+<script>
+'use strict';
+// ---------- Stage: 745 x 742 logical pixels, drawn only with Canvas 2D code ----------
+const W = 745, H = 742;
+const stage = document.getElementById('stage');
+const dpr = Math.max(1, window.devicePixelRatio || 1);
+stage.width = Math.round(W * dpr);
+stage.height = Math.round(H * dpr);
+const ctx = stage.getContext('2d');
+ctx.scale(dpr, dpr);
+
+// ---------- Drawing helpers ----------
+let seed = 20261225;
+const rnd = (min = 0, max = 1) => {
+  seed = (seed + 0x6D2B79F5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return min + (((t ^ (t >>> 14)) >>> 0) / 4294967296) * (max - min);
+};
+const pick = (list) => list[Math.floor(rnd(0, list.length))];
+const lerp = (a, b, t) => a + (b - a) * t;
+const parseHex = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+const mixRgb = (a, b, t) => a.map((channel, i) => lerp(channel, b[i], t));
+const toCss = (rgb, alpha = 1) => `rgba(${rgb.map((v) => Math.round(Math.min(255, Math.max(0, v)))).join()},${alpha})`;
+
+const tracePoly = (points) => {
+  ctx.beginPath();
+  for (let i = 0; i < points.length; i += 2) ctx.lineTo(points[i], points[i + 1]);
+};
+const poly = (fill, ...points) => {
+  tracePoly(points);
+  ctx.closePath();
+  ctx.fillStyle = fill;
+  ctx.fill();
+};
+const line = (stroke, width, ...points) => {
+  tracePoly(points);
+  ctx.strokeStyle = stroke;
+  ctx.lineWidth = width;
+  ctx.stroke();
+};
+const rect = (fill, x, y, w, h) => {
+  ctx.fillStyle = fill;
+  ctx.fillRect(x, y, w, h);
+};
+const oval = (fill, cx, cy, rx, ry, start = 0, end = Math.PI * 2) => {
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, rx, ry, 0, start, end);
+  ctx.fillStyle = fill;
+  ctx.fill();
+};
+const arc = (stroke, width, cx, cy, rx, ry, start = 0, end = Math.PI * 2) => {
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, rx, ry, 0, start, end);
+  ctx.strokeStyle = stroke;
+  ctx.lineWidth = width;
+  ctx.stroke();
+};
+// Linear gradient from alternating (offset, color) pairs
+const grad = (x0, y0, x1, y1, ...stops) => {
+  const gradient = ctx.createLinearGradient(x0, y0, x1, y1);
+  for (let i = 0; i < stops.length; i += 2) gradient.addColorStop(stops[i], stops[i + 1]);
+  return gradient;
+};
+// Horizontal gradient whose stops are given in pixels, e.g. hgrad('104:#123456 108:#abcdef')
+const hgrad = (spec) => {
+  const stops = spec.split(' ').map((s) => s.split(':'));
+  const x0 = +stops[0][0], x1 = +stops[stops.length - 1][0];
+  return grad(x0, 0, x1, 0, ...stops.flatMap(([x, color]) => [(x - x0) / (x1 - x0), color]));
+};
+const vgrad = (spec) => {
+  const stops = spec.split(' ').map((s) => s.split(':'));
+  const y0 = +stops[0][0], y1 = +stops[stops.length - 1][0];
+  return grad(0, y0, 0, y1, ...stops.flatMap(([y, color]) => [(y - y0) / (y1 - y0), color]));
+};
+// Soft elliptical glow; color must be rgba() so it can fade to zero alpha
+const glow = (cx, cy, rx, ry, color) => {
+  ctx.save();
+  ctx.translate(cx, cy); ctx.scale(1, ry / rx);
+  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
+  g.addColorStop(0, color); g.addColorStop(1, color.replace(/[\d.]+\)$/, '0)'));
+  oval(g, 0, 0, rx, rx);
+  ctx.restore();
+};
+const clipTo = (points, draw) => {
+  ctx.save();
+  tracePoly(points);
+  ctx.clip();
+  draw();
+  ctx.restore();
+};
+// Point inside quad [tl, tr, br, bl] at (u, v)
+const quadPoint = (q, u, v) => [
+  lerp(lerp(q[0], q[2], u), lerp(q[6], q[4], u), v),
+  lerp(lerp(q[1], q[3], u), lerp(q[7], q[5], u), v),
+];
+// Grid of windows inside a perspective quad; color may be a string or (col, row) => string|null
+const windows = (q, cols, rows, fillW, fillH, color) => {
+  for (let row = 0; row < rows; row++) {
+    for (let col = 0; col < cols; col++) {
+      const fill = typeof color === 'function' ? color(col, row) : color;
+      if (!fill) continue;
+      const u0 = (col + (1 - fillW) / 2) / cols, u1 = u0 + fillW / cols;
+      const v0 = (row + (1 - fillH) / 2) / rows, v1 = v0 + fillH / rows;
+      poly(fill, ...quadPoint(q, u0, v0), ...quadPoint(q, u1, v0), ...quadPoint(q, u1, v1), ...quadPoint(q, u0, v1));
+    }
+  }
+};
+const hstripes = (q, count, width, color) => {
+  for (let i = 0; i < count; i++) {
+    const v = (i + 0.5) / count;
+    line(typeof color === 'function' ? color(i) : color, width, ...quadPoint(q, 0, v), ...quadPoint(q, 1, v));
+  }
+};
+const vstripes = (q, count, width, color) => {
+  for (let i = 0; i < count; i++) {
+    const u = (i + 0.5) / count;
+    line(typeof color === 'function' ? color(i) : color, width, ...quadPoint(q, u, 0), ...quadPoint(q, u, 1));
+  }
+};
+const speckle = (x, y, w, h, count, colors, minSize = 0.6, maxSize = 1.8, stretch = 1) => {
+  for (let i = 0; i < count; i++) {
+    const size = rnd(minSize, maxSize);
+    rect(pick(colors), x + rnd(0, w), y + rnd(0, h), size * stretch, size);
+  }
+};
+// Fake glyph made of short strokes, used for unreadable rooftop signs
+const glyph = (color, x, y, w, h, width = 1) => {
+  for (let i = 0; i < 3; i++) line(color, width, x + rnd(0, w * 0.3), y + (h * (i + 0.4)) / 3, x + w * rnd(0.7, 1), y + (h * (i + 0.2)) / 3);
+  line(color, width, x + w * rnd(0.3, 0.6), y, x + w * rnd(0.3, 0.6), y + h);
+  line(color, width * 0.8, x + w * 0.5, y + h * 0.4, x + w * rnd(0, 1), y + h);
+};
+// Sphere projection seen from slightly below (tilt in degrees)
+const makeSphere = (cx, cy, rx, ry, tilt) => (lat, lon) => {
+  const a = (lat * Math.PI) / 180, b = (lon * Math.PI) / 180, t = (tilt * Math.PI) / 180;
+  return [cx + rx * Math.cos(a) * Math.sin(b), cy - ry * (Math.sin(a) * Math.cos(t) + Math.cos(a) * Math.cos(b) * Math.sin(t))];
+};
+const sphereLine = (project, stroke, width, lat0, lon0, lat1, lon1, steps = 14) => {
+  const points = [];
+  for (let i = 0; i <= steps; i++) {
+    const lon = lerp(lon0, lon1, i / steps);
+    if (Math.abs(lon) < 88) points.push(...project(lerp(lat0, lat1, i / steps), lon));
+  }
+  if (points.length > 2) line(stroke, width, ...points);
+};
+const sphereBand = (project, fill, latTop, latBottom) => {
+  const points = [];
+  for (let lon = -90; lon <= 90; lon += 6) points.push(...project(latTop, lon));
+  for (let lon = 90; lon >= -90; lon -= 6) points.push(...project(latBottom, lon));
+  poly(fill, ...points);
+};
+
+// ---------- Sky: per-row horizontal gradient between three measured columns ----------
+function drawSky() {
+  const ys = [0, 48, 96, 144, 192, 240, 288, 336, 360, 384, 408, 432, 456, 500];
+  const left = ['#2073e8', '#2378ed', '#247deb', '#2684ee', '#2889ed', '#2b8fed', '#2e99ec', '#36a0ed', '#39a5e9', '#50afe9', '#66b2e6', '#76b4df', '#8bb5da', '#98b8d8'];
+  const middle = ['#2175ea', '#247fec', '#2686ee', '#278bed', '#2b8fec', '#2e93eb', '#309ced', '#38a0ea', '#45a9e8', '#63b1e7', '#79b3e1', '#89b4dd', '#9ab5d8', '#a8b8d2'];
+  const right = ['#1f6ae3', '#206fe4', '#2277e6', '#237de6', '#2682e7', '#2986e5', '#2d8de4', '#3f96e1', '#55a1e0', '#6ba7dd', '#7eafdf', '#8ab2dc', '#93b3d9', '#9cb5d6'];
+  for (let y = 0; y < 620; y++) {
+    let i = ys.findIndex((v) => v > y) - 1;
+    if (i < 0) i = ys.length - 2;
+    const t = Math.min(1, (y - ys[i]) / (ys[i + 1] - ys[i]));
+    const at = (column) => toCss(mixRgb(parseHex(column[i]), parseHex(column[i + 1]), t));
+    rect(grad(0, 0, W, 0, 0, at(left), 0.3, at(middle), 0.52, at(middle), 1, at(right)), 0, y, W, 1.05);
+  }
+}
+
+// ---------- Left cluster behind the Pearl Tower ----------
+function drawLeftCluster() {
+  // Far-left low block
+  poly('#f3dcb0', 0, 419, 3, 422, 6, 427, 12, 430, 13, 466, 0, 466);
+  poly('#cdbfa6', 0, 414, 2, 421, 7, 428, 0, 428);
+  windows([0, 429, 12, 431, 12, 465, 0, 465], 5, 7, 0.5, 0.56, '#8a7258');
+  rect(vgrad('466:#7b7d78 500:#6b7174 540:#59646d 566:#55585b'), 0, 466, 13, 102);
+  for (let y = 468; y < 540; y += 4.2) rect('#a3a06c', 9.6, y, 1.5, 2);
+  windows([1, 541, 9, 541, 9, 563, 1, 563], 4, 5, 0.5, 0.5, '#303c50');
+  rect('#e3d8b8', 13, 539, 2.4, 28);
+  // Light masts on the roof
+  line('rgba(190,226,248,.55)', 2.2, 51.5, 318, 51.5, 350);
+  line('rgba(200,232,250,.8)', 2, 82, 324, 82, 352);
+
+  // Blue glass tower: stacked vertical slabs
+  poly('#31445a', 14, 408, 17, 406, 17, 398, 20, 397, 20, 353, 27, 351, 56, 346, 62, 392, 60, 570, 13, 570);
+  const slabs = hgrad('13:#4d5c60 14.5:#6a7a7e 16:#26343f 18:#4d586a 20:#35536f 22:#5f8890 23.5:#33454f 25:#2f3d49 26.5:#84898a 28:#505459 30:#28395a 33:#172f58 37:#1e3f68 41:#27466f 46:#22466f 51:#2c4d70 55:#4a6f88 58:#4f6a78 61:#22384e');
+  poly(slabs, 14, 408, 20, 404, 60, 400, 60, 568, 13, 568);
+  poly(hgrad('19:#86a5ae 20.5:#283a46 23.5:#3f4e4e 25:#dcceaa 27.5:#f3dfae 28.5:#6b6a68'), 19.5, 353, 25, 351, 28.5, 351, 28.5, 408, 19.5, 408);
+  poly('#6a6f6c', 23.8, 405, 28.6, 405, 28.6, 412, 23.8, 420);
+  // Tall glass face
+  poly(vgrad('358:#22366e 368:#182f66 378:#20427a 392:#2b4c85 410:#234672 440:#2d4f7a 470:#345480 520:#22405f 566:#1b3250'), 29, 361, 50, 358, 50, 568, 29, 568);
+  hstripes([30, 372, 49, 370, 49, 402, 30, 404], 6, 0.9, 'rgba(110,150,205,.5)');
+  speckle(30, 376, 19, 60, 90, ['rgba(90,130,190,.45)', 'rgba(12,28,70,.45)'], 0.8, 1.6, 2.4);
+  for (let y = 407; y < 545; y += 5.1) rect(y < 500 ? 'rgba(136,164,190,.75)' : 'rgba(110,140,175,.6)', 38.2 + rnd(-0.6, 0.6), y, 4.6, 2.5);
+  hstripes([31, 408, 56, 408, 56, 560, 31, 560], 46, 0.7, 'rgba(14,34,74,.35)');
+  vstripes([31, 404, 59, 398, 59, 566, 31, 566], 7, 0.8, 'rgba(90,130,165,.32)');
+  // Cream crown with sagging edge
+  poly('#f0dcb6', 26, 353, 31, 351, 40, 354, 49, 354.5, 50, 360, 29, 362, 27, 360);
+  poly('#a58f70', 29, 359, 50, 357.4, 50, 359.6, 29, 362);
+  // Dark slab and cream block
+  poly(hgrad('49.5:#5c5f58 51.5:#3e4950 53:#36434c 55:#4a5758 56.5:#8a8371'), 50, 350, 56.5, 346.5, 56.5, 395, 53, 404, 50, 402);
+  poly(vgrad('346:#f8e6bd 360:#f0d9b0 392:#ecd2a6'), 56, 347, 63, 346, 77, 349.6, 86, 350, 86, 371, 62, 389, 57, 393, 56, 392);
+  line('#5d4426', 1.6, 63.5, 361, 63.5, 388);
+  line('#b8a27e', 1.1, 68.2, 361, 68.2, 386);
+  line('#caa983', 0.9, 78.6, 366, 78.6, 377);
+  rect('#6a5134', 73, 362, 1.6, 5);
+  rect('#8b7250', 78, 361.5, 1.4, 3);
+  rect('#c7a77e', 61, 381, 5, 1);
+  rect('#44608f', 80.6, 350, 3.8, 6);
+  rect('#dfeaf3', 82, 352, 2.2, 2.6);
+  // Sloped grey roof with lit windows and a red sign
+  poly(vgrad('371:#5b6d7c 400:#4f6369 420:#3e4a55 470:#2a2f3c'), 86, 371, 60, 391, 60, 420, 64, 480, 86, 470);
+  windows([72, 387, 86, 386, 86, 390.5, 72, 391], 5, 1, 0.5, 0.75, '#ecdab4');
+  windows([71, 393, 86, 392, 86, 396, 71, 397], 5, 1, 0.5, 0.75, '#d3b98d');
+  windows([62, 399, 86, 398, 86, 402, 62, 402.4], 7, 1, 0.5, 0.95, '#f6e6c4');
+  for (let i = 0; i < 6; i++) glyph('#c0473d', 65 + i * 3.4, 403, 3.2, 5.6, 1);
+  windows([62, 411, 80, 411, 72, 420, 62, 421], 5, 1, 0.45, 0.95, '#efe2c8');
+  // Dark lattice building under the lower sphere
+  rect(hgrad('54:#3b3a45 60:#2c2430 82:#33262c'), 54, 440, 29, 128);
+  rect('#73806f', 55, 443, 5, 6);
+  // Slanted window rows: each row drops slightly toward the right
+  for (let y = 449; y < 566; y += 8.9) {
+    const isLow = y > 505;
+    for (let x = 55.4; x < 82; x += 3.3) {
+      const isEdge = x < 58 || (x > 62 && x < 64.5);
+      rect(isEdge ? '#fdf1de' : pick(['#dcc6b2', '#c9b09c', '#e9d6c2']), x, y + (isLow ? (x - 55) * 0.05 : 0), isEdge ? 2 : isLow ? 1.7 : 1.35, isLow ? 6 : 6.4);
+    }
+    line('#3a2b30', 1.3, 54, y + 7.6, 83, y + (isLow ? 9 : 7.6));
+    line('rgba(150,120,110,.55)', 0.7, 54, y + 8.6, 83, y + (isLow ? 10 : 8.6));
+  }
+
+  // Grey pyramid-top tower to the right of the shafts
+  poly('#5c5a52', 128, 350, 142, 344.6, 146, 345, 146, 372, 129, 372);
+  poly('#7d807c', 128, 350, 142, 344.6, 136, 355);
+  poly('#2d323c', 139, 353, 146, 346, 146, 372, 139, 372);
+  line('#cfd3d0', 1.4, 134.5, 356, 144.6, 346);
+  for (let y = 353; y < 372; y += 4.2) line('#7d9ac0', 1.1, 140, y + 1.2, 146, y);
+  // Cream stepped tower
+  poly('#dfcda0', 129, 370, 143, 371, 149, 377, 157, 385, 164, 392.4, 170, 399, 171, 440, 174, 441, 174, 484, 132, 490, 129, 420);
+  poly('#f3e0c2', 142.6, 371, 149, 377, 157, 385, 151, 384, 143, 381);
+  line('#fdf0dc', 1.6, 143.4, 372, 149, 377.6, 157, 385.6, 164, 393, 170, 399.6);
+  poly('#f2e8a8', 131, 380.6, 143, 381.6, 157, 386, 163, 393, 160, 396, 134, 390);
+  poly('#e8d79f', 129, 371, 143, 372, 143, 382, 129, 381);
+  rect('#9e936a', 134, 374, 1.4, 6);
+  rect('#8e8462', 140, 375, 1.4, 6);
+  // Window rows run downhill to the right, parallel to the sign
+  for (let x = 133; x < 157; x += 2.5) rect('#6f6238', x, 383 + (x - 133) * 0.17, 1.4, 1.9);
+  for (let x = 136; x < 156; x += 2.5) rect('#8c8250', x, 388 + (x - 136) * 0.17, 1.2, 2);
+  for (let x = 136; x < 166; x += 2.6) rect('#6e4e30', x, 391.6 + (x - 136) * 0.17, 1.5, 3.8);
+  poly('#4b463c', 128, 380, 131, 381, 131, 386, 134, 388, 134, 408, 128, 408);
+  rect('#8d8877', 129, 393, 4, 9);
+  // Red-orange sign with four characters
+  poly('#f0d8a2', 135, 396, 168, 402, 168, 410, 135, 405);
+  ctx.save();
+  ctx.transform(1, 0.17, 0, 1, 138.6, 396.4);
+  const stroke = (color, ...points) => line(color, 1.35, ...points);
+  poly('rgba(232,128,96,.55)', -0.6, 0.4, 5.6, 0.4, 5.6, 7.4, -0.6, 7.4);
+  stroke('#c23a30', 0.4, 2, 5, 2, 5, 5.2, 0.4, 5.2, 0.4, 2); stroke('#b83428', 2.7, 0, 2.7, 8);
+  poly('rgba(232,140,80,.6)', 6.8, 0.2, 12.6, 0.2, 12.6, 7.8, 6.8, 7.8);
+  stroke('#d0602c', 7.2, 0.6, 12.2, 0.6, 12.2, 7.4, 7.2, 7.4, 7.2, 0.6); stroke('#c4501f', 8.4, 2.6, 11, 2.6); stroke('#c4501f', 8.4, 4.8, 11, 4.8); stroke('#c4501f', 9.7, 2.6, 9.7, 6);
+  poly('rgba(236,150,90,.5)', 13.6, 0, 20, 0, 20, 7.6, 13.6, 7.6);
+  stroke('#d4602a', 14, 1.2, 19.4, 1.2); stroke('#cc5624', 13.8, 4.2, 19.8, 4.2); stroke('#cc5624', 16.8, 1, 16.8, 7.8); stroke('#cc5624', 15, 2.2, 15.8, 3.4); stroke('#cc5624', 18.6, 2.2, 17.8, 3.4);
+  poly('rgba(236,130,96,.5)', 21, 0.6, 26.8, 0.6, 26.8, 8, 21, 8);
+  stroke('#c8402e', 21.2, 2.6, 21.4, 1.2, 26.6, 1.2, 26.6, 2.6); stroke('#d2452e', 21, 4.6, 27, 4.6); stroke('#c8402e', 24.4, 2, 22, 7.8); stroke('#c8402e', 22.6, 5.4, 26.6, 8);
+  ctx.restore();
+  for (let y = 409.5; y < 482; y += 8.05) {
+    for (let x = 135.4; x < 171; x += 3.2) {
+      if (Math.abs(x + 1 - 152.4) < 5) continue;
+      rect(y > 420 && y < 455 ? pick(['#93604a', '#7e4c38']) : pick(['#7d6648', '#8e7654', '#6a5640']), x, y, 1.75, 5.7);
+      rect('rgba(120,92,60,.4)', x + 1.75, y, 0.7, 5.7);
+    }
+    rect('rgba(252,238,204,.8)', 134, y + 6, 37, 1.1);
+  }
+  rect(hgrad('147.6:#e5d79a 149:#fdf5c4 151:#d8cb84 153:#fdf4b6 155:#ddd08a 156.4:#a08d5c'), 147.6, 407, 8.6, 75);
+  poly('#f7e8a8', 146, 439, 174, 440, 174, 446.5, 146, 446);
+  rect('#fff8c8', 150, 441, 22, 3);
+  for (let y = 450; y < 482; y += 9.2) rect('#f7e6c0', 170.4, y, 4, 4.4);
+
+  // Teal glass block
+  poly('#6ba79c', 171, 401, 182, 413, 182, 415.5, 171, 414);
+  poly(vgrad('404:#5c8a8e 414:#4c6670 440:#5a727c 446:#4a666c'), 171.2, 404, 181, 414, 182, 446, 171.2, 444);
+  hstripes([171.5, 415, 182, 416, 182, 444, 171.5, 443], 6, 1.2, '#33454f');
+  poly('#2b3b58', 173, 444, 182, 444, 182, 484, 174, 484);
+  poly(grad(181, 445, 188, 470, 0, '#3f7c8c', 1, '#54828a'), 181, 445, 188.4, 449.6, 184.4, 480, 181, 484);
+  for (let y = 470; y < 484; y += 2.4) rect('#9fb7c4', 182.4, y, 1.2, 1.1);
+}
+
+// ---------- Oriental Pearl Tower ----------
+function drawPearlTower() {
+  // Top spire
+  rect('rgba(70,150,240,.45)', 103, 0, 13, 22);
+  poly(hgrad('104:#0f2f70 105.5:#122f58 107.4:#202d3f 108.4:#8f877e 109.4:#c9b9a8 111:#a08d80 113.5:#a9adb8'), 104.4, 0, 114, 0, 114.4, 21, 105, 21);
+  for (let y = 1; y < 15; y += 2.8) { rect('#5f4a40', 110, y, 1.4, 1.3); rect('#e6dccb', 111.4, y + 1.2, 1.5, 1.2); }
+  oval('#d0705c', 109.8, 17, 2.2, 3);
+  rect('#c9b9a6', 107, 20, 8, 3);
+  // Ring platform above the small sphere
+  poly('#6f6a66', 101, 22, 116, 22, 117, 28, 100, 28);
+  arc('#161a24', 2.6, 109, 27.6, 9.6, 4.6, Math.PI, Math.PI * 1.98);
+  oval('#e8eef2', 118.8, 25.2, 1.5, 1);
+  oval('#6bb4f3', 99, 22.6, 1.4, 1);
+  // Small sphere
+  oval(hgrad('95:#10246e 99:#22305c 104:#363a55 108:#7a5a5a 113:#a07870 118:#8d6d6a 122:#5a5a84'), 109, 38, 13.4, 13);
+  ctx.save();
+  ctx.beginPath(); ctx.ellipse(109, 38, 13.4, 13, 0, 0, 7); ctx.clip();
+  rect(hgrad('95:#2a2c60 104:#5c3a48 107:#b43a42 112:#d86a5c 115:#e8a090 119:#c04a42 123:#6a3c50'), 95, 31.4, 28, 6);
+  rect('rgba(214,196,190,.8)', 108, 29.4, 13, 1.1);
+  for (let x = 98; x < 122; x += 2.9) rect('rgba(70,24,34,.45)', x, 31.4, 1, 6);
+  oval('#fbd8c4', 113.4, 34.2, 1.8, 1.8);
+  arc('#33211f', 1.8, 109, 45, 14.5, 6.6, Math.PI, Math.PI * 2);
+  poly(hgrad('96:#0d2a68 101:#1c2a58 105:#77705f 109:#b9a685 114:#d9c79c 119:#b0a994 122:#6a80a0'), 95, 41.8, 101, 40.4, 109, 39.7, 117, 40.8, 123, 44, 118, 52, 100, 52);
+  ctx.restore();
+  // Latticed shaft
+  poly(hgrad('101:#1a4e9d 102.4:#14305c 104:#353a4b 105.4:#857262 108.5:#a48e76 110.5:#d4bb9d 112:#a98f76 114:#b5b0a0 116.4:#5f8fc0'), 102, 49, 115.6, 49, 116.6, 88, 101, 88);
+  for (let y = 50; y < 86; y += 2.95) {
+    for (let x = 105; x < 114; x += 2.7) { rect('rgba(96,72,50,.62)', x, y, 1.4, 1.3); rect('rgba(246,226,192,.6)', x + 1.2, y + 1.4, 1.5, 1.2); }
+  }
+  arc('#141724', 2.3, 108.4, 92, 9.4, 4.2, Math.PI, Math.PI * 1.98);
+  oval('#d5f0f6', 118.6, 90.5, 1.8, 1.1);
+  rect('#c5b69c', 101.4, 86.2, 14.6, 1.4);
+  poly(hgrad('100:#0d2a6e 101.4:#0e2863 102.6:#4a4c67 104.5:#7e6c6d 108:#b59c88 111:#e3c89d 114:#d1b09b 116.5:#7a94ac'), 101.4, 90, 116, 90, 117, 111, 99.6, 111);
+  line('#5b4032', 1.1, 100, 108.6, 108, 107.8, 116.6, 108.8);
+
+  // Upper sphere
+  const cx = 107.4, cy = 147.4, r = 37.9;
+  ctx.save();
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7);
+  ctx.shadowColor = 'rgba(120,190,250,.8)'; ctx.shadowBlur = 3;
+  ctx.fillStyle = '#5a3a44'; ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.clip();
+  const upper = makeSphere(cx, cy, r, r, 18);
+  rect(hgrad('69:#16357e 74:#1f2f68 79:#3b2850 84:#4a2a40 90:#5c2630 98:#74262c 106:#9c3034 113:#c43c42 121:#d85450 128:#c84640 135:#94403a 141:#7c4a4c 146:#7a7ea8'), 69, 108, 78, 80);
+  poly(grad(0, 109, 0, 134, 0, 'rgba(222,160,140,.8)', 0.35, 'rgba(142,84,66,.65)', 1, 'rgba(110,50,48,0)'), 82, 106, 134, 106, 142, 136, 78, 136);
+  for (let lat = 58; lat > 6; lat -= 13) sphereBand(upper, 'rgba(56,24,28,.42)', lat, lat - 5.5);
+  for (let lat = 53; lat > 6; lat -= 13) sphereBand(upper, 'rgba(230,170,150,.32)', lat, lat - 3);
+  for (let lon = -120; lon <= 120; lon += 9) {
+    const shade = lon < -48 ? 'rgba(150,140,130,.34)' : lon < -12 ? 'rgba(226,190,160,.55)' : 'rgba(252,186,170,.6)';
+    sphereLine(upper, shade, 0.95, 66, lon - 24, -24, lon + 24);
+    sphereLine(upper, shade, 0.95, 66, lon + 24, -24, lon - 24);
+  }
+  // Glowing facets
+  [[121, 135, 7], [116, 141, 5], [125, 142, 7], [130, 146, 6], [111, 137, 5], [128, 136, 4]].forEach(([x, y, s], i) =>
+    poly(i % 2 ? 'rgba(240,112,98,.75)' : 'rgba(255,176,164,.8)', x, y - s, x + s * 0.75, y, x, y + s, x - s * 0.75, y));
+  sphereBand(upper, 'rgba(60,20,24,.3)', -13, -22);
+  // Left shadow wedge
+  poly(grad(69, 0, 86, 0, 0, '#17357e', 0.6, 'rgba(30,36,84,.95)', 1, 'rgba(40,34,70,0)'), 66, 105, 90, 105, 82, 130, 80, 160, 66, 190);
+  // White rim, slot and lower bowl
+  sphereBand(upper, hgrad('70:#1b2c60 84:#34456a 94:#586272 104:#8d8480 111:#ece1d3 121:#fcf4e2 129:#e6d8c6 137:#cdb6a6 143:#8390b4'), -21.5, -28.6);
+  sphereBand(upper, hgrad('70:#141c40 90:#1f2636 110:#332a26 130:#3b281e 143:#3a3a50'), -28.4, -31.6);
+  sphereBand(upper, hgrad('70:#1c2c5c 82:#3a4870 96:#404a50 108:#8a8270 119:#b7ae98 134:#d2c0ae 143:#8896b4'), -31.4, -35);
+  sphereBand(upper, '#1d1a20', -34.8, -38.4);
+  sphereBand(upper, hgrad('72:#17265a 88:#16254c 93:#36415a 98:#5b5b52 106:#80745a 119:#9d8c6e 128:#a89678 135:#8d7c62 142:#50607e'), -38, -60);
+  poly(hgrad('80:#183070 86:#1b2c58 92:#6a6458 104:#786a50 120:#8a7454 130:#8a7a62 136:#40688d'), 74, 174, 108, 168, 140, 174, 130, 190, 86, 190);
+  ctx.restore();
+
+  // Three main shafts
+  poly('#2a3942', 103, 176, 118, 176, 116, 402, 100, 402);
+  poly(hgrad('100:#2c2a2c 105:#3c4042 109:#2c3c44'), 103.4, 178, 111, 178, 109, 402, 100, 402);
+  for (const [y0, y1] of [[184, 201], [219, 239], [256, 276], [294, 313], [332, 343], [369, 388]]) {
+    const shift = (y0 - 184) * -0.011;
+    poly('#4da2dc', 111 + shift, y0 + 1.5, 114.8 + shift, y0, 114.2 + shift, y1, 111 + shift, y1);
+  }
+  poly('#54504c', 109, 334, 113, 336, 109, 348);
+  const shaft = (topX, stops) => {
+    ctx.save();
+    ctx.beginPath(); ctx.rect(60, 172, 90, 234); ctx.clip();
+    ctx.transform(1, 0, -0.0115, 1, topX, 0);
+    rect(hgrad(stops), +stops.split(':')[0], 160, 60, 260);
+    ctx.restore();
+  };
+  ctx.save();
+  tracePoly([89, 180, 92, 172, 98, 170, 104, 176, 104, 200, 101, 402, 84, 408, 84, 402]); ctx.clip();
+  shaft(1.9, '86.4:#265c9e 88.2:#1f3a62 90:#7a7468 91.4:#b09679 93:#ddb986 95:#f5d6a1 98:#f6e1b2 100.6:#fbeac4 102.4:#e2d6ac 103:#2e281c 104:#2e281c');
+  ctx.restore();
+  ctx.save();
+  tracePoly([115, 182, 118, 177, 131, 174, 131.4, 200, 129, 402, 112, 408, 113, 402]); ctx.clip();
+  shaft(1.9, '113.2:#284876 114.4:#463854 116:#846062 117.4:#a88274 119:#d0a984 121:#e7c293 124:#f2d8a4 126.6:#f5e3b5 128:#f0f0d0 129:#a0c3c4 130:#4a8cca');
+  ctx.restore();
+
+  // Capsule pods between the shafts
+  [201.5, 239, 276.5, 313.5, 351, 389].forEach((top, i) => {
+    const dx = -i * 0.42, isGlowing = i === 3, isLast = i === 5;
+    ctx.save();
+    ctx.translate(dx, top);
+    if (!isLast) {
+      poly('#2c241e', 102, 12, 119, 12, 114.4, 20, 112, 23.5, 104, 22);
+      oval(hgrad('103:#8d7c68 106:#c9b59a 109:#ab9880 113:#5a4c40'), 108.2, 14, 5.4, 8.6, 0, Math.PI);
+    }
+    oval(hgrad('101:#a08a6c 106:#c8b090 112:#d8c49e 116:#b89a7a'), 108.6, 3.6, 7.4, 3.8);
+    poly(hgrad('100:#e8cfa8 104:#f6dfb8 110:#ecd8b2 116.6:#f4e6cc'), 100, 2.6, 116.6, 3.4, 116.6, 13.4, 100, 12.2);
+    poly(i < 1 ? '#7a4c34' : '#b23a24', 100, 5.6, 110, 6.4, 110, 8.8, 100, 8.6);
+    poly('rgba(196,110,70,.55)', 108, 6.3, 113, 6.8, 113, 8.8, 108, 8.8);
+    poly('#fbf1d8', 100, 10, 116.6, 11.2, 116.6, 13, 100, 11.8);
+    poly('#e6c6a2', 116.6, 4.4, 120.4, 5, 120.4, 13.4, 116.6, 13.2);
+    poly(i < 1 ? '#5c3224' : '#a02c1c', 116.6, 6.6, 119.6, 7, 119.6, 9.4, 116.6, 9.2);
+    line('#3a2a1c', 1.2, 100, 12.7, 108, 13.2, 117, 14.2);
+    if (isGlowing) {
+      const glow = ctx.createRadialGradient(112.8, 8, 0, 112.8, 8, 12);
+      glow.addColorStop(0, '#fffef0'); glow.addColorStop(0.2, '#fff3b4'); glow.addColorStop(0.45, 'rgba(255,170,96,.75)'); glow.addColorStop(1, 'rgba(240,90,40,0)');
+      oval(glow, 112.8, 8, 12, 12);
+      poly('rgba(228,66,24,.8)', 104, 12.6, 119, 13, 114, 19, 110, 20);
+    }
+    ctx.restore();
+  });
+
+  drawTowerBase();
+}
+
+// Lower sphere and slanted legs of the Pearl Tower
+function drawTowerBase() {
+  // Legs first, sphere overlaps them
+  poly(grad(82, 0, 102, 0, 0, '#3c5264', 0.5, '#5e6d72', 1, '#43504f'), 84, 470, 99, 470, 98, 520, 96, 570, 80, 570, 82, 545);
+  poly(vgrad('478:#e8cd98 510:#d8b684'), 87.5, 478, 95.5, 480, 91, 500, 85.6, 512, 85, 505);
+  poly('#e9cf96', 90.5, 548, 96.6, 562, 94, 567, 83, 567, 86, 558);
+  rect('#26262c', 98.5, 478, 7, 90);
+  rect('#d9d2ae', 100.4, 486, 1.2, 30);
+  for (let y = 495; y < 516; y += 2.6) rect('#e0d68e', 102.6, y, 1.6, 1.5);
+  poly('#efe0a4', 97, 517, 104.6, 517, 100, 527, 98, 552, 95, 556, 95.6, 527);
+  poly(hgrad('103:#d8b476 110:#f2d59c 118:#c8a06c'), 103, 474, 114, 474, 118, 498, 113, 506, 109, 510, 106, 500);
+  poly(hgrad('115:#b8945e 122:#ecc994 128:#f2dcac'), 116, 480, 126, 478, 127, 487, 120, 497, 118, 497);
+  rect('#2a2622', 128.6, 474, 4.6, 14);
+  // Left strut: shaded upper half, elbow ball, lit lower half
+  poly(grad(62, 504, 80, 474, 0, '#50656c', 0.5, '#3a5060', 1, '#1d305c'), 74, 472, 87, 474, 82, 494, 71, 516, 65.4, 516, 66, 503, 71.6, 490);
+  poly(grad(56, 512, 66, 516, 0, '#a98652', 0.5, '#e8c28a', 1, '#c49a62'), 59, 503, 66, 497, 66.6, 512, 61, 527, 53, 523);
+  poly(grad(34, 548, 45, 556, 0, '#b98d55', 0.5, '#e5bd84', 1, '#c59a60'), 46.6, 534, 56, 539, 47, 552, 38, 572, 24.6, 570, 32, 556, 38, 544);
+  poly('#6b5650', 58, 537, 63, 535, 80, 553, 79, 561);
+  const ball = ctx.createRadialGradient(56, 529, 0, 53, 530, 9);
+  ball.addColorStop(0, '#fffdf0'); ball.addColorStop(0.3, '#d9d8c4'); ball.addColorStop(0.7, '#7e8fa0'); ball.addColorStop(1, '#4a617c');
+  oval(ball, 53, 530, 7.6, 7.6);
+  rect('#bcd4ea', 44, 527.6, 2, 3);
+
+  const cx = 103.4, cy = 440, rx = 43, ry = 41;
+  ctx.save();
+  ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, 7); ctx.clip();
+  rect(hgrad('60:#1d3f84 66:#284a8c 73:#32558a 80:#4f6a88 87:#85837a 97:#a99e8c 107:#c4b49c 117:#cdbda2 127:#beae98 137:#b0a088 147:#c8b090'), 60, 398, 88, 84);
+  rect(grad(0, 400, 0, 424, 0, 'rgba(110,84,56,.85)', 0.45, 'rgba(126,106,80,.5)', 0.7, 'rgba(200,184,160,.1)', 1, 'rgba(255,248,230,.5)'), 60, 398, 88, 26);
+  rect(hgrad('60:rgba(44,82,146,.95) 74:rgba(48,84,142,.8) 88:rgba(80,100,130,0)'), 60, 398, 28, 40);
+  const lower = makeSphere(cx, cy, rx, ry, 3.5);
+  sphereBand(lower, hgrad('60:#26356e 66:#262c56 73:#352638 82:#4c2230 92:#6a242a 101:#8e2e32 111:#b2443f 120:#c6524a 131:#a6443c 140:#96443a 147:#b07c5c'), 19, -4);
+  sphereBand(lower, hgrad('60:#1a2146 68:#1e1a2a 78:#3a1e24 90:#582622 104:#742a24 118:#8e382c 133:#964838 147:#ac7050'), -4, -21);
+  for (let lon = -120; lon <= 120; lon += 11.5) {
+    const shade = lon < -40 ? 'rgba(176,168,164,.5)' : 'rgba(246,204,188,.72)';
+    sphereLine(lower, shade, 1, 19, lon - 9, -2, lon + 9, 6);
+    sphereLine(lower, shade, 1, 19, lon + 9, -2, lon - 9, 6);
+    sphereLine(lower, shade, 0.9, -5, lon - 7, -21, lon + 7, 6);
+    sphereLine(lower, shade, 0.9, -5, lon + 7, -21, lon - 7, 6);
+  }
+  [[116, 432], [124, 431], [108, 433]].forEach(([x, y]) => poly('rgba(255,170,156,.65)', x, y - 6, x + 5, y + 4, x - 5, y + 4));
+  sphereBand(lower, hgrad('60:#0e1c3b 72:#2c2430 84:#4d2e2c 92:#a06a58 104:#e69a86 120:#f7b89a 132:#e49b82 147:#a06a50'), 3, -1.6);
+  rect('#f4e6dc', 72, 437.6, 20, 1.6);
+  poly('#0d1836', 60, 438, 76, 440.4, 78, 442, 60, 443);
+  line('#9c3a34', 0.9, 92, 437, 118, 436.4, 144, 438);
+  // Rows of small portholes
+  for (let lon = -75; lon <= 80; lon += 9.4) {
+    const top = lower(30, lon), bottom = lower(-34.5, lon);
+    oval('#1d1b20', top[0], top[1], 1.1, 1);
+    oval('#1f1a18', bottom[0], bottom[1], 1.1, 1);
+  }
+  rect(vgrad('452:rgba(60,40,24,0) 464:rgba(84,62,36,.36) 480:rgba(80,60,38,.66)'), 60, 452, 88, 32);
+  poly(grad(60, 0, 98, 0, 0, 'rgba(38,58,104,.95)', 0.5, 'rgba(34,46,84,.72)', 1, 'rgba(60,60,60,0)'), 60, 454, 98, 454, 92, 484, 60, 484);
+  ctx.restore();
+  // Leg tops visible against the sphere bottom
+  poly(hgrad('103:#a88c5c 108:#e2c48c 115:#b8945c'), 104, 477, 106, 474.6, 113, 474.6, 114.6, 478, 115, 484, 103.6, 484);
+  // Glow line where the shafts meet the sphere
+  poly('#c0a67e', 100, 399.4, 116, 400, 122, 404, 94, 404);
+}
+
+// ---------- Cylindrical glass tower with fan-shaped podium ----------
+function drawCylinderTower() {
+  line('rgba(170,222,250,.85)', 1.8, 225, 316, 225.4, 336);
+  // Side wedges
+  poly(vgrad('440:#2c4d78 496:#3d5470'), 223.5, 440, 227, 440, 227, 497, 213, 497);
+  poly(hgrad('268:#f0d3a2 271:#fbe0aa 274:#dcb87c 278:#7b7470'), 267, 432, 270.4, 436, 275.6, 470, 278.6, 497, 266, 497);
+  poly('#7f6a4c', 272.4, 478, 275.6, 470, 278, 497, 272, 497);
+  // Glass drum
+  poly(hgrad('223:#3a78a8 224.6:#2b5580 226.5:#23486c 228.5:#3f6e98 230.4:#2a5a92 235:#1f5599 240:#20559a 246:#2a5e9a 252:#3a6a9e 256:#4d78a6 258.2:#1d4266 259.6:#1b3d5c 261:#7092b0 263.6:#7c9eb0 265.6:#54788e 267.4:#365e74 268.6:#5c9cc0'),
+    223.4, 342, 268.6, 344, 268.6, 436, 262, 436, 234, 472, 223.6, 472);
+  rect('rgba(20,52,92,.4)', 224, 344, 34, 7);
+  // Reflections in the glass
+  poly(vgrad('382:#7fa0b0 396:#d9d8c4 420:#a5a184 440:#8b8a68 462:#a3a183'), 230.6, 382, 231.8, 396, 231.6, 463, 227.4, 463, 226.6, 412, 228.4, 392);
+  for (let y = 418; y < 458; y += 3.6) rect('#4a4c42', 226.4, y, 2, 1.8);
+  rect('rgba(190,215,220,.75)', 226.6, 346, 1.2, 11);
+  for (let y = 360; y < 384; y += 3) rect('rgba(120,160,190,.6)', 228 + rnd(-0.5, 0.5), y, 1.6, 1.6);
+  poly(vgrad('384:#26508c 400:#1a3c72 420:#122a56 460:#17305a'), 247.6, 383, 249.4, 400, 250.2, 418, 252.2, 420, 252, 448, 243, 458, 242.6, 420, 245, 417, 246, 396);
+  rect('rgba(150,175,190,.7)', 249, 412, 1, 8);
+  rect('#23445e', 232, 400, 2.2, 64);
+  // Crown with rooftop lettering
+  poly(hgrad('221:#0d3a78 226:#1b325f 232:#3f5880 238:#5a6a80 244:#a7a296 252:#c4b8a4 260:#cfc0a4 266:#a89a94 270:#7aa8d0'), 222, 334.6, 230, 332.4, 246, 330.4, 262, 330, 269.6, 332.2, 268.8, 345, 246, 345.6, 230, 344.4, 224.6, 342, 221.6, 339);
+  line('#1c2f50', 1.3, 222, 334.4, 234, 331.8, 250, 330.4);
+  line('#d8c6b8', 1.1, 250, 330.6, 262, 330, 269.6, 332.2);
+  for (let x = 229; x < 239; x += 3) glyph('rgba(140,160,190,.75)', x, 336, 2.6, 6.4, 0.7);
+  for (let i = 0; i < 5; i++) glyph('#fbf3dc', 239.4 + i * 4.8, 334.6 - i * 0.2, 4.6, 8.8, 1.25);
+  for (let i = 0; i < 5; i++) glyph('rgba(92,72,58,.6)', 241 + i * 4.8, 335, 3.4, 8, 0.7);
+  rect('#7b4a40', 262, 333, 1.8, 8);
+  line('#e9d9c4', 1.6, 240, 344.6, 256, 345, 268, 344.4);
+  // Green glazed slope and striped fan wall
+  poly(grad(216, 494, 254, 446, 0, '#55594a', 0.5, '#6a7a5c', 1, '#33506c'), 214, 496, 220, 478, 230, 464, 240, 457, 254, 446, 238, 470, 222, 492, 219, 497);
+  line('#a9b48c', 0.8, 219, 480, 230, 468, 242, 458);
+  poly(hgrad('216:#b09a7e 226:#c4a683 244:#ccae8e 260:#c6aa8a 268:#ccb08c'), 217, 497, 222, 490, 261, 435.4, 267, 435, 267, 497);
+  for (let x = 221; x < 260; x += 3.05) {
+    const top = 435.4 + (261 - x) * 1.41;
+    line('rgba(112,82,58,.62)', 1.15, x, top + 1, x, 497);
+    line('rgba(238,212,178,.5)', 0.9, x + 1.5, top - 1, x + 1.5, 497);
+  }
+  line('#f0ddc0', 1.6, 219, 494, 261, 435);
+  poly(hgrad('259:#d9c6aa 260.4:#efdfc4 262:#8f8c78 265:#a39c80 267.6:#cbb48c'), 259.6, 437, 262, 435, 268, 435, 268, 497, 259.6, 497);
+  rect('#33486a', 206, 489.4, 7, 9);
+}
+
+// ---------- Small distant buildings at the centre ----------
+function drawDistantBlocks() {
+  // Twin round-top towers
+  const twin = (x, isLeft) => {
+    rect('#6a7a8c', x - 0.5, 453, 1, 6);
+    poly('#4a5c74', x - 8.5, 459.4, x - 3, 458, x + 3, 458, x + 8.5, 459.4, x + 3, 461, x - 3, 461);
+    poly(isLeft ? '#6a7484' : '#5a6880', x - 7, 467, x - 3, 464, x + 3, 464, x + 6.8, 467, x + 7, 494, x - 7.6, 494);
+    poly('#d9cfb4', x - 2.4, 461, x + 3.2, 461, x + 5.4, 466.4, x + 2.6, 469, x + 2, 476, x + 5, 494, x - 0.4, 494, x - 0.6, 470, x - 3, 467);
+    rect('#f6efd2', x, 463, 2.6, 7);
+  };
+  twin(308.4, true);
+  twin(330, false);
+  rect(hgrad('300:#435972 302:#1c3a62 305:#2a4870 308:#4c5a66'), 300.4, 468, 8, 26);
+  rect('#aec4d4', 297.4, 474, 2, 20);
+  poly('#8fae86', 316, 474, 319, 469, 323, 469, 326.4, 474, 326.4, 480, 315, 480);
+  poly('#6f9470', 316.6, 476, 326, 476, 326, 480, 315.6, 480);
+  rect('#c9c2a4', 314.6, 480, 13, 14);
+  for (let y = 481; y < 494; y += 3.7) rect('#fbf6da', 314.4, y, 13.4, 1.7);
+  rect(hgrad('331:#d2c6a8 334:#a89f80 337:#8b8672 340:#8b98a0'), 331, 474, 8.6, 20);
+  for (let y = 480; y < 494; y += 3.4) rect('#e4dcc0', 332, y, 7.4, 1.4);
+
+  // Brown block with lattice mast
+  rect('#54687e', 363, 402, 1.3, 18);
+  poly('#5e7080', 362.6, 418, 364.6, 418, 366, 448, 361, 448);
+  for (let y = 421; y < 447; y += 3.1) rect('#a8bccc', 361.6, y, 4.4, 1.1);
+  poly(hgrad('351:#6e7680 353:#b7a698 357:#b7a894 360:#907f6e 362:#c0ac96 365:#b2ac8c 366.4:#f6f3d8 367.4:#8c8c74 369.6:#6f7a80 373:#6c7c9c 377:#5a6c8c 378.4:#96aed0'), 351, 448, 358, 446, 377.6, 445, 378.4, 494, 351, 494);
+  poly('#c9bba4', 352, 447.6, 358, 446, 365, 446, 365, 450, 352, 451);
+  poly('#d8d0ba', 366, 446, 377, 444.6, 377, 450, 366, 451);
+  for (let y = 452; y < 492; y += 3.4) rect('rgba(120,96,82,.35)', 352.4, y, 13, 1.1);
+  vstripes([352, 452, 365, 452, 365, 492, 352, 492], 5, 0.8, 'rgba(120,98,84,.4)');
+  poly('#8f8f86', 371, 490, 376, 488, 378, 491, 388, 489, 392, 491.6, 392, 496, 371, 496);
+  rect('#dfe6da', 372, 489.4, 4.6, 2);
+}
+
+// ---------- Shimao tower (sloped roof, pinkish sign) ----------
+function drawShimaoTower() {
+  line('rgba(130,200,250,.45)', 2.6, 419.4, 278, 420.6, 330, 424, 474);
+  const front = [420, 277, 456, 276, 470, 476, 425, 476];
+  poly(vgrad('276:#2a5790 330:#2c5c94 372:#2c5a8a 420:#325e8a 450:#3e658b 476:#3c6086'), ...front);
+  // Right-hand dark face
+  poly(vgrad('300:#1e4574 340:#173668 400:#163260 440:#1c3966 476:#22405e'), 458, 300, 478, 296, 481, 330, 485, 418, 484, 478, 470, 478, 464, 372, 459, 330);
+  hstripes([459, 306, 479, 308, 485, 474, 470, 474], 27, 1, 'rgba(82,124,178,.42)');
+  hstripes([421, 322, 459, 322, 470, 474, 425, 474], 42, 0.8, (i) => (i % 3 ? 'rgba(20,60,112,.22)' : 'rgba(110,158,200,.26)'));
+  speckle(422, 322, 36, 140, 260, ['rgba(120,165,205,.22)', 'rgba(16,48,96,.2)'], 0.7, 1.7, 1.8);
+  for (let y = 378; y < 470; y += 4.6) line('rgba(18,50,98,.28)', 0.8, 424, y, 462, y);
+  // Roof storeys
+  poly('#143c74', 420, 277, 428, 275.4, 427, 318, 420.6, 322);
+  poly(vgrad('275:#4d6450 280:#5e6c58 286:#6d7866'), 428, 275.4, 436, 274, 455, 275.6, 455.6, 287, 428, 287);
+  vstripes([429, 277, 455, 277, 455, 286, 429, 286], 9, 0.8, 'rgba(38,62,52,.6)');
+  poly('#eee2d2', 429, 287, 455.6, 285.6, 456, 291, 429, 292.4);
+  [433, 438, 442.6, 447.4, 452.4].forEach((x) => rect('#b04438', x - 1.2, 287.8, 2.4, 2.4));
+  poly(vgrad('292:#7d8794 298:#66789a 301:#8a9a8e 308:#6e8a80 318:#6d8a58'), 428, 292.4, 456, 291.4, 457.6, 306, 442, 312, 421, 320.6, 422.6, 300);
+  hstripes([427, 294, 456, 293, 457, 305, 424, 310], 5, 0.9, 'rgba(40,56,84,.5)');
+  poly('#8ea46c', 421, 317.6, 434, 314, 440, 311.6, 421, 321);
+  poly('#d6cfa4', 455.4, 275, 462, 277.6, 477, 286.6, 477.4, 293, 457, 290.6);
+  line('#fdfbe6', 1.8, 455, 275.2, 463, 278, 477.6, 286.8);
+  line('#efeac0', 1.7, 457, 291, 478, 293);
+  poly('#c6cbb4', 457, 291.6, 478, 294, 478.6, 306, 458.4, 306);
+  poly('#93a2ac', 464, 304, 472, 296, 478.4, 297, 478.6, 307);
+  line('#eef2dc', 1.2, 458, 305, 470, 297, 478, 296);
+  line('#6d93bd', 1.4, 459, 306.6, 479, 307.6);
+  line('rgba(210,236,240,.8)', 1.4, 478, 288, 480.8, 330);
+  // Mechanical floor openings
+  rect('#0f3157', 426.6, 365.6, 32.6, 3.8);
+  rect('#0f3157', 426.6, 371.4, 32.6, 5.6);
+  rect('#6c93b4', 426, 369.6, 33, 1.4);
+  rect('#17375f', 428.6, 463.6, 41, 5.4);
+  rect('#17375f', 428.6, 471.4, 41, 5);
+}
+
+// ---------- World Financial Center ----------
+function drawFinancialCenter() {
+  line('rgba(120,196,250,.5)', 2.4, 480.4, 199, 484, 330, 487, 420);
+  poly(grad(481, 192, 548, 420, 0, '#164392', 0.5, '#143e8e', 1, '#13306a'), 481, 199, 541.6, 192, 544.6, 262, 546, 420, 488.4, 420, 484.4, 320);
+  poly(vgrad('200:#164496 260:#1b52a6 330:#2a5b98 410:#25508c'), 481, 199, 484, 230, 492, 420, 488, 420, 484.4, 320);
+  poly('rgba(8,40,112,.4)', 541.6, 192, 534, 209, 530, 236, 540, 300, 545, 300);
+  poly(vgrad('208:#2c8dea 236:#2f97ee'), 491.2, 214, 532, 209, 528.2, 231, 496.6, 235.4);
+  line('#0b3a86', 1.3, 491, 213.4, 532.4, 208.4);
+  line('#3667b4', 1.4, 489, 211.4, 533, 205.8);
+  line('#3a68b0', 1, 497, 237.4, 527, 234.4);
+  line('#7fbcc6', 1.4, 543.4, 242, 544, 270);
+}
+
+// ---------- Jin Mao tower ----------
+function drawJinMao() {
+  // Dark side wing with horizontal lit floors
+  poly(vgrad('276:#33507a 300:#20406a 350:#1f3a70 400:#1c2f6a 470:#1c3a60'), 522, 282, 536, 279, 548, 277, 547, 350, 541, 350, 546, 470, 522, 470);
+  hstripes([524, 292, 536, 286, 541, 440, 524, 452], 26, 0.8, 'rgba(80,110,160,.32)');
+  poly(vgrad('278:#2e5488 320:#1f4a70 350:#1b3f58'), 535, 280, 548, 278, 547, 350, 539, 350);
+  hstripes([535, 280, 548, 279, 547, 352, 539, 352], 15, 1.7, (i) => (i < 3 ? '#6f97b8' : '#86aab4'));
+  // Body stripes
+  poly('#1b3468', 489, 280, 497, 272, 527, 270, 524, 398, 494, 398);
+  poly('#262f38', 489.6, 278, 498, 276, 500, 300, 496, 398, 493, 398);
+  poly('#24303a', 498, 292, 503, 300, 504, 398, 500, 398);
+  poly('#31507e', 499, 304, 501.4, 306, 502.4, 398, 500, 398);
+  poly('#f8f3e4', 489.8, 277.6, 498, 276.6, 497, 286, 495.6, 296, 494.4, 312, 494, 330, 492, 330, 491.6, 300);
+  for (let y = 330; y < 394; y += 5) rect('rgba(160,184,214,.65)', 493.4, y, 1.5, 2.6);
+  poly(hgrad('502.6:#ded9cc 504:#f7f5ee 508:#f3f0e0 509.6:#8e8a7e'), 502.6, 288, 508.6, 285, 509.4, 398, 504.6, 398);
+  poly(hgrad('509:#6d6a60 510.4:#b9bcae 513:#dccfc2 515.6:#b5a69c'), 508.6, 284, 511.6, 284, 515.8, 340, 517.8, 398, 509.6, 398);
+  for (let y = 290; y < 396; y += 3.3) line('rgba(96,86,84,.55)', 0.9, 510, y, 510 + 1.8 + (y - 284) * 0.052, y - 0.4);
+  poly('#222f44', 512, 282, 517, 284, 518.4, 330, 520.4, 398, 518, 398, 515.6, 330);
+  poly('#fdf6e4', 516.4, 274, 523, 272, 521.8, 300, 522.6, 340, 523, 398, 520.8, 398, 519.2, 340, 517.6, 300);
+  poly('#3b3f48', 522.8, 283, 525, 283, 524.4, 398, 523, 398);
+  // Stepped crown
+  poly(grad(497, 0, 531, 0, 0, '#43597c', 0.35, '#5a6c80', 0.6, '#4c6078', 1, '#7c8478'), 497, 284, 499, 270, 503, 262, 505, 252, 507, 240, 514.6, 240, 516, 252, 521, 258, 525, 268, 531, 276, 524, 282, 510, 286);
+  poly('#2a3c78', 507.6, 255, 513, 255, 515, 270, 517, 286, 510, 286, 509.6, 270);
+  for (let y = 257; y < 284; y += 3) line('rgba(196,206,200,.4)', 0.8, 500 - (y - 257) * 0.1, y, 524 + (y - 257) * 0.16, y - 0.6);
+  const tiers = [
+    // x, y, w, h, color
+    [506, 240, 2.6, 6, '#fff8ea'], [508, 233, 2.2, 11, '#fbf1e0'], [512, 233, 2.2, 9, '#fff6e2'], [508.6, 245, 2, 7, '#fffbee'],
+    [513, 243, 2.4, 8, '#fff9e6'], [510.4, 234, 1.4, 11, '#84544c'], [507.2, 251, 2.4, 4, '#e6e2cf'], [514, 249, 2, 4.6, '#efe8cc'],
+    [505.6, 256, 1.6, 8, '#d8d9c8'], [503, 261, 2, 6, '#f3efe0'], [500, 267, 2.4, 4.8, '#fff8ea'], [496, 271, 2.6, 7, '#fffaf0'],
+    [517, 254, 3, 2.4, '#e7e3b8'], [519.6, 258, 2.4, 3.6, '#efe9c4'], [521.6, 262, 2.6, 4, '#fdf7da'], [524, 267, 2.6, 4.8, '#fdf6d4'],
+    [526.6, 270, 2.4, 3, '#dcd8a2'], [507, 262, 3, 6, '#aab0a4'], [503, 270, 6, 4, '#a7a596'], [500, 276, 7, 5, '#b8b0a4'], [502, 282, 6, 3.4, '#9aa09c'],
+    [514, 262, 4, 2, '#7f94a8'], [515.6, 267, 6, 2, '#8d9a9c'],
+  ];
+  tiers.forEach(([x, y, w, h, color]) => rect(color, x, y, w, h));
+  poly('#e9e2b0', 524, 274, 531, 272.4, 534, 277, 522, 281);
+  line('#fffbe0', 1.6, 521, 281.6, 534.6, 279);
+  poly('#3d3c38', 522.6, 278, 533, 275.4, 533, 277, 523, 280.6);
+  line(vgrad('217:rgba(30,96,176,.5) 224:#1d5296 234:#173a78'), 1.1, 509, 217, 509.4, 234);
+  speckle(500, 256, 24, 28, 60, ['rgba(20,38,74,.7)', 'rgba(244,238,214,.6)'], 0.8, 1.6);
+  rect('#f0eedc', 545, 272, 4, 4.4);
+  rect('#aad7ee', 546, 268.4, 3.4, 2);
+}
+
+// ---------- Cream glass tower to the right of Jin Mao ----------
+function drawCreamTower() {
+  // Lower dark glass body
+  poly(vgrad('396:#1c4560 420:#12325c 470:#123560 500:#163c6c 524:#16305e'), 541, 350, 548, 380, 604, 398, 608, 401, 609.4, 430, 609, 524, 552, 524);
+  hstripes([549, 402, 608, 402, 609, 524, 552, 524], 21, 1.3, 'rgba(98,138,172,.62)');
+  hstripes([549, 405, 608, 405, 609, 527, 552, 527], 21, 1.6, 'rgba(6,24,58,.5)');
+  line('#5b7f9e', 1.6, 604, 399.6, 608.4, 401, 609, 424);
+  // Bright upper facade
+  const face = [548.4, 274, 586, 266.6, 603.4, 397, 546.4, 390];
+  poly(vgrad('266:#f1ebb4 282:#f8f3c8 310:#f9f1d0 345:#f4edca 356:#f4ebca 380:#e8e2b8 392:#ece8b4'), 548.4, 274, 583, 266, 588, 270, 603.6, 396, 592, 400, 578, 401.6, 566, 397.6, 546, 390, 546.6, 350);
+  clipTo([548.4, 274, 583, 266, 588, 270, 603.6, 396, 578, 401.6, 566, 397.6, 546, 390, 546.6, 350], () => {
+    vstripes(face, 24, 0.7, 'rgba(206,196,150,.42)');
+    hstripes(face, 38, 0.6, 'rgba(208,198,156,.34)');
+    poly('rgba(226,214,116,.35)', 560, 272, 584, 268, 588, 282, 570, 290);
+    // Two tinted mechanical floors
+    for (const y of [356.8, 365]) {
+      for (let i = 0; i < 18; i++) rect(pick(['#dcb27c', '#b7bc7c', '#8fae84', '#d8bf78', '#c9a789', '#a5b98a', '#dcc060']), 546 + i * 2.75, y + 0.2 + i * 0.03, 2.8, 5.6);
+    }
+    line('#f8f2cc', 2, 546, 363.8, 601, 365);
+    // Cloud-like reflection near the bottom edge
+    poly('#8f8f5c', 546, 379, 556, 382, 566, 387, 578, 392, 590, 392, 580, 394, 566, 393, 546, 388);
+    poly('#eae6ae', 546, 385, 558, 388.4, 572, 394, 590, 395, 604, 394, 604, 404, 546, 404);
+    hstripes([546, 380, 566, 384, 572, 394, 546, 390], 4, 0.9, '#6f7a4a');
+    for (let x = 560; x < 588; x += 4) rect('#6b7345', x, 389.6 + rnd(0, 3), 1.8, 2.6);
+    poly('#6b8c58', 566, 396, 574, 399, 582, 398, 592, 398, 580, 403, 566, 400);
+    poly('#a8c08a', 572, 398, 580, 399.6, 577, 402, 570, 400);
+  });
+  poly('#26566a', 546, 391, 556, 394, 566, 398, 568, 400.6, 546, 401);
+  poly('#1b4a58', 586, 401, 604, 397, 604, 402, 580, 403.6);
+  line('#8fae70', 1.1, 546, 391, 566, 397, 578, 401.6, 604, 397);
+  line('#fffef0', 2.2, 585, 266.6, 588, 276, 595, 332, 603.4, 397);
+  line('#fffceb', 1.6, 549, 274.4, 547.4, 350);
+  line('#fffde6', 1.8, 549, 274.6, 570, 270, 584, 266.4);
+  line('#28486a', 1.2, 550, 273, 568, 269.4, 580, 265.4);
+  // Bright vertical edge below the setback
+  line('#fbf8e8', 2.6, 541.8, 351, 543.4, 390, 546.4, 440, 548.6, 470);
+  line('#8fb3a4', 1.3, 544.4, 352, 545.6, 392, 548.6, 440, 550.4, 476);
+  poly('#17404e', 539, 348, 546, 348, 546, 350.8, 541, 350.8);
+}
+
+// ---------- Brown tower with the flying-saucer roof ----------
+function drawSaucerTower() {
+  // Dark blue striped block on the left
+  poly(vgrad('418:#1d2c5a 450:#1f3560 560:#14264a'), 470, 420, 498, 416, 512, 440, 512, 565, 478, 565, 470, 480);
+  poly('#1a2a58', 470, 418, 498, 416, 498, 426, 470, 430);
+  for (let i = 0; i < 7; i++) {
+    const x = 481 + i * 2.75;
+    line(i > 4 ? '#2a4268' : '#6f8fb8', 1.1, x - 1, 428, x + 1, 470, x + 3, 560);
+  }
+  for (let y = 452; y < 560; y += 5) { rect('#8a9cb4', 474 + rnd(0, 4), y, 1.4, 1.8); rect('#7c90a8', 497, y + 1, 1.5, 2); }
+  rect('#15202e', 499, 446, 13, 120);
+  hstripes([500, 455, 512, 455, 512, 560, 500, 560], 15, 1, 'rgba(120,150,185,.5)');
+  speckle(499, 450, 13, 112, 60, ['rgba(190,205,225,.7)', 'rgba(8,16,32,.7)'], 0.8, 1.8, 1.4);
+  // Brown masonry
+  poly('#4a332c', 497, 418, 514, 419, 524, 430, 542, 431, 545, 441, 547, 476, 510, 478, 510, 454, 497, 450);
+  poly(hgrad('497:#e0b98a 499:#f0cd94 503:#e8b880 506:#c08e62'), 497, 416, 506, 418, 505.6, 454, 502, 454, 498, 448);
+  poly('#6b3a30', 504.6, 421, 514, 420, 514, 440, 505, 448);
+  poly('#4a2c28', 508, 440, 523, 439, 523, 456, 506, 454);
+  poly(hgrad('513:#f0e2a8 517:#fbf5a4 521:#ead890 527:#c4a86a 533:#a3905e'), 513.6, 419, 535, 420, 533, 431, 523, 431, 520, 440, 514.4, 440);
+  line('#fbe8b0', 1.4, 497, 416.6, 513, 419.4, 537, 420.6);
+  line('#f0dc9a', 1, 515, 425.6, 534, 426);
+  poly('#35261f', 516, 434, 523, 430, 523.6, 446, 516, 446);
+  rect('#c9b48c', 516, 433, 2, 4);
+  poly('#7a4a24', 523, 430.4, 542, 432, 543, 441, 523, 440);
+  for (let i = 0; i < 5; i++) { poly('#fde2a4', 524.4 + i * 3.9, 432, 526.6 + i * 3.9, 432, 527.4 + i * 3.8, 440, 524.4 + i * 3.9, 440); rect('#e8a83c', 526 + i * 3.8, 433, 1.6, 3); }
+  poly(vgrad('440:#fbd9a2 450:#f6cd92 454:#e6b67c'), 523, 440, 545.4, 441, 546, 455, 524, 455);
+  line('#fff0cc', 1.2, 523, 440.6, 545, 441.4);
+  line('#dfa668', 0.9, 524, 448, 546, 449);
+  poly('#6f6450', 524, 455, 541, 456, 541.6, 476, 524, 476);
+  for (let y = 457; y < 474; y += 4.4) for (let x = 525; x < 540; x += 3.4) rect(rnd() > 0.45 ? '#a89a80' : '#4a4438', x, y, 1.9, 2.6);
+  for (let x = 526; x < 541; x += 3.6) rect('#e8c896', x, 450, 1.1, 6);
+  poly(hgrad('540:#c9a57c 543:#ecc794 546:#d8b888'), 540.4, 455, 546.4, 455, 547, 477, 541, 477);
+  rect('#2a2b38', 510, 457, 14, 20);
+  rect('#e6b8a4', 511.4, 453.6, 4, 3.8);
+  // Drum, cone and disc
+  poly(hgrad('486:#3a5a62 490:#2b3d47 497:#3a4a40 503:#6c6b47 508:#b09a58 511.5:#e6d680 515:#f3ee7a 518:#ecdc80 521:#bfa676 525:#77765c 528.6:#2c4458'), 486, 405, 528, 405, 528, 419, 513, 420, 498, 417, 486, 418);
+  for (let x = 488; x < 528; x += 3.4) rect('rgba(30,40,38,.32)', x, 407, 1, 11);
+  poly(hgrad('479:#8a9088 486:#4a4c40 498:#4a4a38 510:#6f6654 520:#8f8064 530:#a08c68 537:#5a5a4c'), 479, 398, 484, 402, 488, 406, 527, 406, 533, 402, 537, 398, 524, 396, 494, 396);
+  for (let i = 0; i < 15; i++) {
+    const x = 484 + i * 3.4;
+    line(i < 5 ? '#eee6d4' : i < 9 ? '#8c8a70' : '#d8caa8', 1.2, x, 397.4, x + (508 - x) * 0.14 + 1.2, 403.6);
+    line('rgba(36,32,24,.65)', 1.2, x + 1.7, 398, x + 1.7 + (508 - x) * 0.14, 404);
+  }
+  line('#302c22', 1.5, 487, 405.4, 507, 406.4, 528, 405);
+  poly('#454c42', 495, 395, 500, 390, 506, 387.4, 512, 387.4, 518, 390, 523, 395);
+  poly('#5a5a4a', 506, 388, 512, 387.6, 518, 390.4, 522, 394.4, 508, 394);
+  oval('#6e6e58', 508, 396.4, 28.6, 2.4);
+  arc('#d9dcc4', 1.8, 508, 398, 28.8, 3.8, Math.PI, Math.PI * 1.45);
+  arc('#fff7dc', 2.1, 508, 398, 28.8, 3.8, Math.PI * 1.42, Math.PI * 2);
+}
+
+// ---------- Shanghai Tower: per-row shading interpolated between measured profiles ----------
+function drawShanghaiTower() {
+  const leftEdge = [[39, 637.4], [62, 638], [66, 636], [110, 638.4], [160, 640.4], [220, 641.4], [280, 641], [320, 640], [380, 638.4], [425, 638.4]];
+  const rightEdge = [[39, 676.4], [46, 678.4], [75, 681.6], [100, 684.4], [120, 686.4], [155, 690], [164, 690.4], [168, 692.4], [195, 693.8], [220, 696.6], [250, 699], [300, 701.8], [330, 703.6], [360, 705], [425, 707]];
+  const profiles = [
+    [46, '#0c4097 #114291 #1b4b95 #25529b #2e5aa5 #2b58a6 #2e5ea7 #3d6fb0 #3f6fad #5680b5 #6286a8 #7a91a9 #9bafb7 #a6bcc4'],
+    [62, '#0e419c #184593 #1f4994 #275197 #265294 #295394 #33588f #436496 #526f9d #637799 #758496 #868f99 #abb7ba #b4c4cc'],
+    [76, '#0f3385 #183d83 #1f4487 #244a88 #284d86 #33558d #425e8c #526b8e #667d95 #80939d #96a1a5 #989f9f #b2bab3 #a8bac6'],
+    [94, '#0e3883 #163c82 #244788 #274a85 #2b4e84 #37598c #3d5d87 #557090 #6c8298 #768a99 #8d99a5 #b6bbc2 #cbcecd #b4c2cc'],
+    [112, '#0b3e89 #11347a #234a8a #2f578d #3a6290 #486790 #5b718d #697d8a #768b89 #8c9995 #a8aba5 #cacabd #d9d7c3 #c0c6c8'],
+    [130, '#154da0 #153f81 #1e4587 #28538a #305686 #3a5d8d #4b6e98 #6784a0 #8399a7 #aabcc3 #b4bfbe #c7cfc9 #bfc8c4 #b6c6c8'],
+    [150, '#1e5dad #20458a #21468c #315995 #40689d #496c9b #5b789f #70889a #95a7a4 #c5cdc5 #dbdbd9 #ccccca #bfc2be #b4c4cc'],
+    [176, '#1b58ae #1b468b #163d77 #375683 #647a8b #79838b #8a8f90 #9c9f93 #bebfaa #dcdcc2 #dbd8bf #bfb9a5 #b6b3a0 #b2bcc2'],
+    [196, '#1f61ac #245392 #2a5594 #2e528b #416489 #5d799b #7589a2 #90a1a8 #bfc8c3 #edede0 #c7ccbb #99a99b #a0ada5 #a4b8c0'],
+    [216, '#1f5aa3 #295390 #335f8f #2c5580 #3a5a7d #607b91 #7e96a0 #9fb0ac #e4e4d1 #e3e5c9 #b1b3a7 #8d9c9a #99a9ab #94acb8'],
+    [236, '#1f5aa4 #15477f #1c467e #3c5e84 #284359 #486074 #99a29f #d4d4ba #f0edd4 #dad7c1 #b9b6a5 #929895 #8f9999 #90a4b2'],
+    [262, '#1b56a0 #184183 #254f90 #29518b #38587c #4d5b67 #657479 #d5d4c3 #f2f1de #d2d1bd #b9bba9 #949f95 #879498 #90a6b8'],
+    [288, '#245ea4 #153d77 #2a528d #264e89 #284d83 #4a5e80 #51646b #6d7c7e #ebe9d4 #cecbb5 #c0c4b4 #959e96 #7f9392 #90a6b6'],
+    [318, '#1e4580 #173978 #1d4380 #234882 #1f4379 #25477c #3a5781 #607480 #5d6566 #dddecd #dad8c7 #99a297 #81918f #8a9cac'],
+    [338, '#2a5b95 #1b4285 #19437d #2b5084 #204478 #224679 #294c76 #4e6b6f #48685b #66836e #b4bd9b #98a3a4 #7d8b8f #8098a4'],
+    [380, '#2a5488 #255084 #1a4278 #16386e #1c3c6e #22447c #203f70 #2a4a70 #2a4a70 #2a4a70 #5a6a70 #8a968e #8a968e #8a968e'],
+    [425, '#204c7a #2a5284 #1c457a #153c74 #17386e #22457a #1c3a66 #1c3a60 #2a4a60 #3a5a60 #3a5a60 #3a5a60'],
+  ].map(([y, colors]) => [y, colors.split(' ').map(parseHex)]);
+  const edgeAt = (edge, y) => {
+    const i = Math.max(1, edge.findIndex(([yy]) => yy >= y));
+    return lerp(edge[i - 1][1], edge[i][1], (y - edge[i - 1][0]) / (edge[i][0] - edge[i - 1][0]));
+  };
+  const sampleProfile = (colors, u) => {
+    const p = u * (colors.length - 1), i = Math.min(colors.length - 2, Math.floor(p));
+    return mixRgb(colors[i], colors[i + 1], p - i);
+  };
+  // Shade every pixel so floor bands follow the curved facade and fade out in the shadow
+  const x0 = 634, y0 = 38, width = 76, height = 388;
+  const facade = document.createElement('canvas');
+  facade.width = width; facade.height = height;
+  const facadeCtx = facade.getContext('2d');
+  const image = facadeCtx.createImageData(width, height);
+  for (let row = 0; row < height; row++) {
+    const y = row + y0;
+    const k = Math.max(1, profiles.findIndex(([yy]) => yy >= y));
+    const t = Math.max(0, (y - profiles[k - 1][0]) / (profiles[k][0] - profiles[k - 1][0]));
+    const left = edgeAt(leftEdge, y), right = edgeAt(rightEdge, y);
+    for (let col = 0; col < width; col++) {
+      const u = Math.max(0, Math.min(1, (col + x0 + 0.5 - left) / (right - left)));
+      const base = mixRgb(sampleProfile(profiles[k - 1][1], u), sampleProfile(profiles[k][1], u), t);
+      const drop = y < 110 ? 1.6 * u * u : 0.6 * u + 5 * Math.max(0, u - 0.55) ** 1.3 * 2;
+      const seam = y > 236 ? 0.34 + (y - 236) / 250 : y > 160 ? 0.18 : 0.08;
+      const lit = Math.max(0, Math.min(1, (u - seam) / 0.16));
+      const isCore = y > 120 && y < 300 ? Math.exp(-(((u - 0.72) / 0.09) ** 2)) : 0;
+      const band = Math.sin(((y - drop) / 4.05) * Math.PI * 2);
+      const gain = 1 + band * (0.08 + lit * 0.2 * (1 - isCore * 0.7));
+      const mullion = y < 82 && u > 0.4 ? 1 + 0.08 * Math.sin((col / 3.3) * Math.PI * 2) : 1;
+      const p = (row * width + col) * 4;
+      for (let c = 0; c < 3; c++) image.data[p + c] = base[c] * gain * mullion;
+      image.data[p + 3] = 255;
+    }
+  }
+  facadeCtx.putImageData(image, 0, 0);
+  const outline = [...leftEdge.map(([y, x]) => [x, y]), ...rightEdge.slice().reverse().map(([y, x]) => [x, y])].flat();
+  clipTo(outline, () => ctx.drawImage(facade, x0, y0));
+  poly('#1d4a9a', 637.4, 41, 650, 39, 676, 38.6, 678, 41);
+  clipTo([636, 38, 679, 38, 685, 100, 692, 168, 699, 250, 706, 362, 706, 424, 638, 424, 641, 220], () => {
+    // Dark mechanical floor
+    poly(hgrad('646:#17316c 652:#1c3470 660:#2e3f70 670:#4a5878 675:#39483c 679:#4a5c58'), 647, 83, 676, 81.6, 678, 91, 648, 92);
+    speckle(649, 83, 27, 8, 60, ['rgba(14,28,64,.8)', 'rgba(120,136,160,.6)'], 0.8, 1.6);
+    speckle(652, 94, 24, 8, 34, ['rgba(180,206,224,.7)', 'rgba(60,90,130,.5)'], 0.9, 2, 1.4);
+    poly('#fbfbf2', 673, 97, 684, 96.6, 684.6, 100, 674, 99.6);
+    line(hgrad('650:rgba(150,170,190,.4) 666:#c9ccbf 686:#f6eee0'), 1.7, 650, 109.2, 668, 108.4, 686, 110);
+    line('#8c5a50', 1.2, 668, 115.4, 678, 115.4, 686, 117.4);
+    poly('#fdf3e0', 670, 116.4, 684, 117, 684.6, 120.4, 671, 118.8);
+    // Bright belt at y = 165
+    poly('#e7e8dc', 651.6, 164, 671, 164, 671, 168, 652, 168);
+    rect('#3b4c50', 652, 168.4, 19, 1.6);
+    poly('#fbf7e4', 671, 167, 676, 163.4, 690, 166, 692.6, 169.6, 692.8, 176, 671, 172);
+    line('#6c7060', 1.3, 654, 173.4, 672, 173, 692, 176.4);
+    line('#6c6a58', 1.3, 654, 179.4, 672, 179, 693, 183);
+    // Twisting notch: two diagonal seams
+    poly('rgba(24,52,88,.72)', 653, 224, 657, 226, 676, 338, 667, 310, 660, 276);
+    poly(vgrad('214:rgba(58,92,120,.85) 260:#4d6672 320:#4a5c66 340:#4a6058'), 655, 215, 659, 232, 669, 250, 680, 318, 684, 340, 676, 340, 668, 300, 660, 262);
+    for (let y = 226; y < 336; y += 3.6) rect('rgba(196,212,210,.55)', 658.4 + (y - 226) * 0.166, y, 4.6, 1.5);
+    poly('#1b2f54', 659, 236, 664, 238, 665, 250, 661, 249);
+    line(vgrad('200:#8fb8cc 240:#cfe4e6 270:#c8d2ce 300:#e4dcd0 336:#8fa69a'), 2.3, 652, 208, 656, 234, 661, 262, 668, 298, 675, 338);
+    line(vgrad('236:rgba(248,244,214,.2) 260:#f0eed8 336:#f3f1dc'), 3.4, 668, 226, 674, 270, 679, 310, 684, 340);
+    line('rgba(251,248,220,.55)', 2.4, 683, 252, 684.2, 290, 688, 340);
+    // Belts at y = 240 and y = 300
+    line('#8a8068', 1.3, 667, 238.4, 682, 239, 699, 245.4);
+    line('#857a62', 1.3, 667, 243.4, 682, 244, 699, 250.4);
+    line('#fdf8e2', 2.6, 685, 297, 694, 298.6, 702, 302.4);
+    rect('#6d5a46', 691, 299, 2, 3);
+    rect('#574a40', 696.4, 300, 2, 3);
+    line('#766a56', 1.3, 684, 302, 694, 303.4, 702, 307);
+    line('#766a56', 1.3, 684, 308, 694, 309.6, 702, 313);
+    // Blue shaded face: vertical seams with small lights
+    for (let y = 252; y < 300; y += 3.7) rect('rgba(150,178,206,.7)', 648.6, y, 1.4, 1.8);
+    for (let y = 196; y < 250; y += 3.7) rect('rgba(110,150,196,.5)', 645, y, 1.6, 1.5);
+    for (let y = 322; y < 420; y += 3.9) rect(y < 380 ? 'rgba(104,138,176,.6)' : 'rgba(130,160,190,.72)', 642.4, y, 3.8, 1.8);
+    for (let y = 316; y < 420; y += 3.9) { rect('rgba(94,130,174,.4)', 653.4, y, 5, 1.5); rect('rgba(10,30,76,.28)', 641, y + 2, 32, 1.2); }
+    rect(vgrad('297:rgba(12,34,84,0) 301:rgba(12,34,84,.36) 311:rgba(12,34,84,.36) 316:rgba(12,34,84,0)'), 640, 297, 30, 19);
+    rect(vgrad('367:rgba(12,30,72,0) 371:rgba(12,30,72,.44) 377:rgba(12,30,72,.44) 381:rgba(12,30,72,0)'), 638, 367, 34, 14);
+    vstripes([660, 380, 670, 380, 670, 424, 660, 424], 3, 1, 'rgba(12,30,76,.6)');
+  });
+  line('rgba(120,190,250,.45)', 1.4, 678.6, 42, 685.6, 104, 693.6, 170, 700, 252, 706, 356);
+}
+
+// ---------- Dark green glass tower + bright green tower + cream edge ----------
+function drawGreenTowers() {
+  poly(vgrad('336:#225438 356:#234a5c 380:#285062 420:#2a5050 460:#305254 510:#24404e'), 669, 344, 683, 336, 708, 362, 712.6, 410, 716, 520, 676, 520, 672, 430);
+  poly(vgrad('344:#143a6a 400:#0f2f58 430:#1c3a48'), 669, 344, 678, 342, 688, 360, 688, 430, 673, 430);
+  poly(grad(683, 338, 706, 370, 0, '#2f6a34', 0.55, '#3f8a3c', 1, '#2c6a3a'), 683, 336, 708, 362, 709, 376, 698, 372, 686, 356);
+  poly('rgba(96,150,60,.55)', 690, 352, 700, 364, 702, 372, 694, 366);
+  line('#a9c6d8', 1.6, 668.4, 344.4, 677, 339);
+  for (let i = 0; i < 6; i++) line('#8fc2a0', 1, 677.6, 345 + i * 2.8, 682.6, 339.6 + i * 2.8);
+  oval('#f3e3cc', 687.6, 347, 2.6, 3.8);
+  oval('#c9482e', 687.6, 347, 1.4, 2);
+  poly(vgrad('372:#46685a 400:#54726a 440:#4c6e66 456:#50644a'), 688, 372, 709, 376, 713, 458, 690, 458);
+  for (let y = 374; y < 516; y += 4.4) line('rgba(20,40,50,.4)', 1, 688, y, 712 + (y - 374) * 0.03, y + 0.8);
+  vstripes([678, 380, 711, 380, 714, 516, 679, 516], 7, 0.9, 'rgba(16,36,50,.45)');
+  speckle(677, 410, 11, 24, 60, ['rgba(80,150,110,.6)', 'rgba(20,60,56,.5)'], 1, 2.4);
+  speckle(690, 416, 20, 90, 110, ['rgba(130,170,160,.35)', 'rgba(20,30,60,.45)'], 0.8, 1.8);
+  poly('rgba(30,56,100,.42)', 694, 464, 700, 464, 702, 512, 696, 512);
+  speckle(672, 356, 14, 60, 60, ['rgba(70,120,170,.35)', 'rgba(8,24,60,.4)'], 0.8, 2);
+  poly('#1b2f34', 707.6, 362, 709.6, 372, 717, 510, 713, 510);
+  // Bright green curtain wall
+  poly(vgrad('360:#9cb85a 372:#86b440'), 709, 363.4, 733.6, 360, 734, 372, 709, 374);
+  hstripes([709.6, 364, 733, 361, 733, 371, 709.6, 373], 3, 0.8, 'rgba(110,140,50,.6)');
+  const curtain = [709.4, 374, 733.6, 370, 742, 496, 716.6, 502];
+  poly(vgrad('370:#5ce092 384:#74ea94 396:#84de8c 420:#84da74 440:#94e06a 460:#a4d86c 480:#80cc68 504:#6ac474'), 709.4, 374, 733.6, 369.4, 742, 495, 728, 496, 721.6, 499, 721.6, 505, 716.8, 505);
+  clipTo([709.4, 374, 733.6, 369.4, 742, 496, 721.6, 499, 721.6, 505, 716.8, 505], () => {
+    poly('rgba(52,200,60,.6)', 721, 370, 734, 368, 734, 392, 721, 392);
+    poly('rgba(150,226,60,.4)', 712, 404, 726, 402, 728, 440, 714, 440);
+    poly('rgba(158,222,52,.55)', 728, 440, 740, 440, 742, 494, 730, 492);
+    poly('rgba(70,190,120,.5)', 714, 462, 726, 462, 728, 500, 716, 505);
+    poly('rgba(90,214,140,.5)', 730, 398, 736, 398, 739, 440, 733, 440);
+    hstripes(curtain, 32, 1, 'rgba(228,250,170,.3)');
+    hstripes([709.4, 376, 733.6, 372, 742, 498, 716.6, 504], 32, 1.2, 'rgba(52,140,60,.3)');
+    vstripes(curtain, 8, 0.8, 'rgba(60,160,80,.3)');
+    line('rgba(224,250,226,.8)', 1.6, 710.6, 374, 718, 502);
+  });
+  poly('#b7ad80', 690, 458, 714, 460.6, 740.4, 462, 740.6, 465.4, 714, 464, 690, 461);
+  // Cream fin and the block at the picture edge
+  rect('#d9d6b4', 738, 362, 7, 134);
+  poly('#5a2420', 740, 361, 745, 362, 745, 369, 739, 367);
+  rect('#eee6d6', 742, 364, 3, 1.6);
+  poly('#a5a083', 738, 370, 745, 372, 745, 380, 739, 379);
+  poly('#f2efc6', 738.6, 380, 743.6, 380, 743.6, 389, 739, 389);
+  poly('#3b3322', 739.6, 390, 743, 390, 745, 420, 745, 440, 742.6, 430);
+  poly(vgrad('359:#4a2f26 370:#5e4030 470:#7e5a30'), 732.8, 359, 734.6, 359, 743.4, 500, 741.4, 500);
+  poly(hgrad('734:#f3dda6 738:#fae6aa 742:#d8ae72 745:#fbe8a4'), 734.4, 359, 737.6, 359.6, 745, 440, 745, 494, 742.6, 494);
+  poly('#3b432f', 721.6, 499, 730, 496, 745, 493, 745, 514, 721.6, 512);
+  poly('#6e5a34', 741, 470, 743, 470, 744.4, 494, 742, 494);
+}
+
+// ---------- White office block with deep window grid ----------
+function drawOfficeBlock() {
+  poly(grad(568, 440, 628, 440, 0, '#5a76a2', 0.4, '#54729e', 1, '#4d6e95'), 568, 430, 627.6, 423, 634, 522, 573, 522);
+  line('#7d93b8', 0.9, 568, 430, 627.6, 423.4);
+  const leftRows = [[444, 438, 457, 451.8], [459, 453.6, 472.6, 467.6], [474.4, 469.4, 488, 483.4], [490, 485.2, 503.4, 499], [505.2, 501, 520, 517]];
+  leftRows.forEach(([topLeft, topRight, bottomLeft, bottomRight], row) => {
+    const shift = row * 1.05;
+    windows([569.6 + shift, topLeft, 627.6 + shift, topRight, 628.6 + shift, bottomRight, 570.6 + shift, bottomLeft], 10, 1, 0.7, 1, (col) => (row === 4 && col > 2 ? null : pick(['#0a2040', '#0d2444', '#101f3a', '#08182f', '#132a48'])));
+    windows([571.4 + shift, topLeft, 629.4 + shift, topRight, 630.4 + shift, bottomRight, 572.4 + shift, bottomLeft], 10, 1, 0.2, 0.96, (col) => (row === 4 && col > 2 ? null : 'rgba(40,62,94,.45)'));
+  });
+  poly('#1a2c48', 620, 440, 627.6, 438, 631, 500, 624, 500);
+  windows([621, 441, 628, 439.4, 631, 499, 624, 499.4], 1, 4, 0.7, 0.9, '#0c1a30');
+  [[626, 472], [626.6, 479], [627, 488]].forEach(([x, y]) => rect('#d9e2ea', x, y, 1.8, 3.4));
+  // Sunlit face
+  poly(vgrad('423:#fcf4c4 438:#faf2bc 480:#f8ead0 520:#f6e8c6'), 627.6, 422.6, 673.4, 428, 678.6, 521, 634, 521);
+  poly('#f0e6c0', 627.6, 422.6, 631, 423, 635.6, 521, 632, 521);
+  line('#b9b492', 0.8, 631.6, 424, 635.8, 506);
+  line('#33332c', 1, 637, 423.6, 673.6, 428);
+  const rightRows = [[438.6, 443, 450.8, 454.6], [455, 458.6, 467, 470.4], [471, 474.4, 483, 486], [487, 489.8, 499.4, 501.8], [503.4, 505.4, 516.4, 518]];
+  rightRows.forEach(([topLeft, topRight, bottomLeft, bottomRight], row) => {
+    const shift = row * 0.85;
+    windows([632 + shift, topLeft, 673.4 + shift, topRight, 674.2 + shift, bottomRight, 632.8 + shift, bottomLeft], 10, 1, 0.52, 1, () => pick(['#4c2412', '#572c18', '#46220e', '#5a321e']));
+    windows([632.9 + shift, topLeft, 674.3 + shift, topRight, 675.1 + shift, bottomRight, 633.7 + shift, bottomLeft], 10, 1, 0.16, 0.94, 'rgba(142,100,74,.8)');
+  });
+}
+
+// ---------- Left glass globe ----------
+function drawLeftGlobe() {
+  const cx = 163.2, cy = 542.6, r = 63.4;
+  ctx.save();
+  ctx.beginPath(); ctx.rect(90, 470, 125, 92); ctx.clip();
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.clip();
+  rect(vgrad('478:#6c6a48 490:#5c6248 500:#465c4e 512:#2c4c6c 524:#285084 534:#2f5a8c 542:#1c3f5e 550:#142c40 562:#101f2e'), 95, 478, 125, 86);
+  // Deep blue left flank
+  poly(grad(100, 520, 160, 490, 0, '#103668', 0.35, '#1e4a7e', 0.62, 'rgba(58,92,122,.85)', 1, 'rgba(90,110,90,0)'), 96, 562, 96, 520, 112, 500, 126, 486, 150, 484, 158, 500, 150, 562);
+  poly(vgrad('534:rgba(14,46,90,0) 546:rgba(8,26,48,.9) 562:#0b1c2a'), 98, 534, 172, 534, 172, 562, 98, 562);
+  poly(vgrad('480:#6c6c48 494:#4f6440 503:#2c4a38'), 156, 478, 176, 478, 214, 500, 214, 520, 172, 504, 158, 506);
+  poly('#0d2a54', 157, 508, 172, 506, 172, 527, 157, 527);
+  poly('#163a74', 146, 508, 157, 507, 157, 520, 148, 522);
+  poly(vgrad('526:#2a5c9c 532:#8dbbe4 536:#6f9ccc 540:#183c60'), 157, 526, 172, 524, 172, 540, 157, 540);
+  glow(151, 532, 9, 3, 'rgba(150,190,220,.8)');
+  oval('#8fc0ea', 118, 526, 3.4, 1.7);
+  poly('rgba(112,140,58,.75)', 128, 545, 150, 544, 156, 550, 150, 555, 128, 552);
+  glow(150, 548, 13, 13, 'rgba(150,160,130,.5)');
+  for (const x of [137.4, 141.6, 146, 150.6, 155.2]) line('rgba(226,226,200,.75)', 1.1, x, 534, x + 0.4, 561);
+  speckle(104, 536, 66, 26, 170, ['rgba(12,24,36,.7)', 'rgba(76,110,130,.4)', 'rgba(110,130,80,.35)'], 1, 3);
+  speckle(108, 500, 46, 34, 90, ['rgba(80,130,180,.28)', 'rgba(10,34,76,.35)'], 1, 3, 1.5);
+  // Dark panes behind the bright ribs
+  for (let y = 548; y < 560; y += 4) for (let x = 140; x < 168; x += 3.4) rect('rgba(14,16,20,.75)', x, y, 2, 2.6);
+  // Meridian ribs converge at the pole near (163, 479)
+  for (let i = -12; i <= 12; i++) {
+    const k = i / 12, spread = Math.sin((k * Math.PI) / 2);
+    ctx.beginPath();
+    for (let a = 2; a <= 104; a += 6) {
+      const t = (a * Math.PI) / 180;
+      ctx.lineTo(cx + r * Math.sin(t) * spread, cy - r * Math.cos(t));
+    }
+    const isMajor = i === -8 || i === -5 || i === -1;
+    ctx.strokeStyle = isMajor ? 'rgba(200,220,194,.85)' : i < -8 ? 'rgba(130,166,190,.3)' : 'rgba(176,200,178,.5)';
+    ctx.lineWidth = isMajor ? 1.2 : 0.8;
+    ctx.stroke();
+  }
+  // Parallels
+  [484, 489.6, 496, 503, 511].forEach((y, i) => {
+    const half = Math.sqrt(r * r - (cy - y) ** 2);
+    arc(`rgba(190,204,170,${0.6 - i * 0.09})`, 0.9, cx, y + 3, half, 4, Math.PI, Math.PI * 2);
+  });
+  line('rgba(168,196,216,.8)', 1.3, 106, 527.6, 158, 526.6);
+  line('rgba(150,186,170,.75)', 1.3, 102, 545, 172, 544.4);
+  line('rgba(90,130,170,.5)', 0.9, 104, 536, 172, 535);
+  arc('rgba(196,222,232,.7)', 1.4, cx, cy, r - 0.6, r - 0.6, Math.PI * 1.02, Math.PI * 1.8);
+  ctx.restore();
+
+  // Ring-shaped base with balusters
+  poly(hgrad('94:#3a5870 110:#2a4256 128:#6b7058 150:#8c8a5e 163:#a09a68 166:#22343f 173:#1b2b38'), 94, 563, 100, 560.6, 173, 559.6, 173, 581, 110, 582, 97, 579);
+  for (let x = 98; x < 166; x += 3.35) {
+    const isLit = x > 122;
+    rect(isLit ? '#d6cca2' : 'rgba(120,146,162,.6)', x, 563, 1.4, 9);
+    rect(isLit ? '#d8cea6' : 'rgba(120,146,162,.55)', x + 0.6, 573, 1.4, 8);
+    if (isLit) { rect('#3a3826', x + 1.5, 564, 1.5, 7.4); rect('#4a4632', x + 2.1, 574, 1.4, 6.6); }
+  }
+  poly('#e6ead8', 94, 562.4, 110, 560.4, 172.6, 559.2, 172.6, 562, 112, 563.6, 95, 565.4);
+  poly('#e2e6d4', 95, 572.6, 112, 571.8, 172.6, 570.4, 172.6, 572.6, 112, 574, 95, 574.6);
+  line('#eceadb', 1.7, 110, 581.6, 136, 581.4, 164, 579.6);
+}
+
+// ---------- International Convention Center ----------
+function drawConventionCenter() {
+  poly(hgrad('172:#56504c 184:#6b5f58 200:#7c6a60 220:#8c7568 240:#a5876e 262:#c8a480 285:#dcbc90 305:#e6c698 330:#ecd09e 360:#f2dca8 385:#f6e4ae 405:#efe2b0'),
+    172, 505, 205, 500, 250, 493.4, 300, 492, 366, 491.6, 380, 490, 404, 491.6, 404, 600, 172, 600);
+  // Cornice
+  poly(hgrad('172:#6d625c 200:#7a5a50 228:#946a58 250:#c59a76 272:#d8ac82 300:#dcae80 330:#e2b888 366:#eed4a0 404:#f4e2ac'), 172, 503, 205, 499, 250, 493.4, 300, 492, 366, 491.6, 404, 491, 404, 502, 300, 503.6, 250, 505, 205, 508.6, 172, 512);
+  line('rgba(246,226,186,.75)', 1.2, 210, 498.6, 250, 493.6, 300, 492.2, 366, 491.8, 404, 491.4);
+  line('#6b4530', 1.5, 172, 512, 205, 508.4, 250, 505, 300, 503.8, 366, 502.4, 392, 502);
+  line('#f3dfbe', 1.5, 206, 510.4, 250, 507, 300, 505.6, 404, 504);
+  for (let i = 0; i < 26; i++) oval(pick(['#6a3a34', '#542c2a', '#8a5a4c', '#a87c66']), 180 + i * 2.75 + rnd(-1, 1), 503.6 - i * 0.3 + rnd(-3, 3), rnd(1, 2.2), rnd(0.9, 2));
+  speckle(174, 499, 72, 9, 90, ['rgba(94,40,34,.6)', 'rgba(198,150,120,.5)', 'rgba(60,40,38,.45)'], 0.9, 2.2);
+  oval('#54262a', 193, 505.4, 5, 3.6);
+  oval('#6a3230', 188, 505, 3, 2.4);
+  for (let i = 0; i < 9; i++) glyph(i % 2 ? '#5c2c26' : '#8c4a3e', 207 + i * 4.7, 497.8 - i * 0.55, 4.4, 8.4, 1.5);
+  poly('rgba(238,196,170,.8)', 296, 495, 313, 494, 313, 503, 296, 503.6);
+  for (let i = 0; i < 4; i++) arc('#8a3026', 1.1, 298.8 + i * 4, 499.4, 1.9, 4.8, Math.PI * 0.9, Math.PI * 2.1);
+  line('#7a3a2a', 1, 297, 503.2, 313, 502.6);
+  poly('rgba(255,238,190,.75)', 317, 492.4, 366, 491.8, 366, 501, 317, 502);
+  [[319.6, '#74502c'], [327, '#6d4630'], [334.4, '#8a4430'], [341.4, '#7b5a38'], [348, '#84523a'], [355.4, '#92382c'], [362.6, '#96402e']].forEach(([x, color], i) => {
+    glyph(color, x - 2.4, 493.8, 4.8, 5.6, 1.1);
+    oval(color, x + rnd(-0.6, 0.6), 496.6 + (i % 2) * 0.8, 1.5, 1.7);
+  });
+  line('#6b3f1e', 1.3, 316, 502, 340, 501.6, 364, 501);
+  line('rgba(206,120,88,.7)', 1.2, 324, 503.8, 366, 502.8);
+
+  // Ten bays: [pilasterLeft, pilasterRight, glassLeft, glassRight]
+  const bays = [
+    [174, 176.8, 179.6, 188.8], [191.8, 194.8, 198.6, 208.2], [210.6, 213.8, 217.8, 227.2], [230.6, 234, 238.8, 248.2], [251.4, 255, 259.4, 270.2],
+    [273.6, 277.6, 281, 291.6], [296.6, 301, 303.6, 315.2], [319.6, 325, 326.6, 338.8], [343.6, 348.6, 350.8, 362.6], [367.6, 372.4, 375, 386.6],
+  ];
+  bays.forEach(([pilasterLeft, pilasterRight, left, right], i) => {
+    const isShaded = i < 5, center = (left + right) / 2, half = (right - left) / 2;
+    const archTop = 512.6 - i * 0.6, railY = 541.6 - i * 0.62;
+    const tone = (from, to, power = 1) => toCss(mixRgb(parseHex(from), parseHex(to), Math.min(1, (i / 7) ** power)));
+    rect(tone('#484038', '#b8925f'), pilasterRight - 1, 508.6, right - pilasterRight + 6, 84);
+    // Brown shadow on the right-hand reveal, then the sunlit pilaster
+    rect(tone('#3a322b', '#64381a'), right + 2, 511, isShaded ? 2.2 : 2.6, 84);
+    rect(hgrad(`${pilasterLeft - 0.8}:#a8825a ${pilasterLeft + 0.2}:#fbe8c4 ${lerp(pilasterLeft, pilasterRight, 0.55)}:#fff3c6 ${pilasterRight - 0.2}:#ead39c ${pilasterRight + 0.9}:#8a6c44`), pilasterLeft - 0.8, 509.6, pilasterRight - pilasterLeft + 1.7, 86);
+    poly('#fbeccb', pilasterLeft - 2, 507 - i * 0.2, pilasterRight + 2, 506.8 - i * 0.2, pilasterRight + 0.6, 511.4, pilasterLeft - 0.8, 511.4);
+    rect('rgba(110,70,46,.7)', pilasterLeft - 1.2, 511, pilasterRight - pilasterLeft + 2.4, 1);
+    // Dark reveal beside the arch shoulder
+    poly(tone('#2c2520', '#5a2e14'), right - 0.6, 505.4 - i * 0.2, right + 4.6, 505 - i * 0.2, right + 4.6, 513, right + 2.6, 511);
+    // Frame and arch
+    const frame = tone('#7c766a', '#ead6ae', 0.7);
+    rect(frame, left - 2, archTop + half, right - left + 3.8, 80);
+    oval(frame, center - 0.1, archTop + half, half + 1.9, half + 1.9);
+    arc(tone('#4a4038', '#8a5c36'), 0.9, center, archTop + half, half + 2.5, half + 2.5, Math.PI, Math.PI * 2);
+    ctx.save();
+    ctx.beginPath();
+    ctx.ellipse(center, archTop + half, half, half, 0, Math.PI, Math.PI * 2);
+    ctx.lineTo(right, railY - 1.6); ctx.lineTo(left, railY - 1.6); ctx.closePath(); ctx.clip();
+    if (isShaded) {
+      rect(hgrad(`${left}:#6c7a70 ${left + 2.4}:#3c5262 ${center}:#2c4a68 ${right - 2}:#28405a ${right}:#56686a`), left, 505, half * 2, 40);
+      rect('rgba(24,30,44,.42)', left, 505, half * 2, 15);
+      speckle(left, 512, half * 2, 28, 26, ['rgba(16,32,60,.5)', 'rgba(104,140,150,.4)'], 1, 2.4);
+      vstripes([left, 508, right, 508, right, 542, left, 542], 3, 0.7, 'rgba(130,152,156,.4)');
+      hstripes([left, 512, right, 512, right, 538, left, 538], 6, 0.6, 'rgba(110,130,140,.3)');
+    } else {
+      rect(hgrad(`${left}:#7c7458 ${center}:#5c583e ${right}:#3c3e30`), left, 500, half * 2, 44);
+      speckle(left, 508, half * 2, 26, 26, ['rgba(30,34,30,.6)', 'rgba(150,144,112,.5)'], 1, 2.6);
+      vstripes([left + 0.6, 504, right - 0.4, 504, right - 0.4, 540, left + 0.6, 540], 4, 0.95, 'rgba(214,200,164,.8)');
+      hstripes([left, archTop + 2, right, archTop + 2, right, railY - 6, left, railY - 6], 6, 0.95, 'rgba(214,200,164,.72)');
+      windows([left, railY - 6.6, right, railY - 6.6, right, railY - 2.4, left, railY - 2.4], 3, 1, 0.78, 0.94, '#1d1912');
+    }
+    ctx.restore();
+    // Balcony rail and lower three-light window
+    rect(tone('#8496a4', '#f3e6be', 0.7), left - 2.4, railY - 1.6, right - left + 4.4, 3.6);
+    for (let x = left - 1; x < right; x += 2.2) rect('rgba(74,62,48,.42)', x, railY - 0.6, 1, 1.5);
+    const low = [left, railY + 2.4, right, railY + 2.4, right, 566.4, left, 566.4];
+    rect(i < 2 ? '#40566c' : tone('#8c867e', '#d8c89e', 0.8), left - 0.4, railY + 2.4, half * 2 + 0.8, 25);
+    windows(low, 3, i < 2 ? 1 : 5, 0.64, i < 2 ? 1 : 0.8, () => pick(isShaded ? ['#141f34', '#1f2c3c', '#17191f', '#3a4048'] : i < 7 ? ['#33301f', '#4a4630', '#1c1c17', '#5f5b42'] : ['#5e5a3e', '#767048', '#35321f', '#8f8a62']));
+    if (!isShaded) vstripes(low, 3, 0.7, 'rgba(226,214,176,.5)');
+    rect(tone('#7d8c98', '#f5e6bc', 0.8), left - 1.4, 566.4, right - left + 2.8, 2);
+    windows([left, 569, right, 569, right, 584, left, 584], 3, 3, 0.6, 0.8, isShaded ? '#26364a' : '#6d6644');
+  });
+  // Right end wall next to the globe
+  rect(hgrad('391:#c89575 392.4:#fad7b1 393.6:#fff0b4 396:#f4e4ae 404:#d8c48e'), 391.4, 508, 14, 62);
+}
+
+// ---------- Right glass globe ----------
+function drawRightGlobe() {
+  const cx = 445.6, cy = 523, r = 50;
+  ctx.save();
+  ctx.beginPath(); ctx.rect(390, 468, 112, 86); ctx.clip();
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.clip();
+  rect(hgrad('395:#4a4a34 402:#2a3626 410:#182836 420:#1f3a56 432:#304858 446:#50686c 458:#7a8c80 470:#949c84 484:#8c8e70 496:#5c6446'), 395, 472, 102, 82);
+  poly(vgrad('472:#55583c 484:#46543a 500:rgba(60,84,70,.4) 512:rgba(60,84,80,0)'), 418, 472, 474, 472, 480, 510, 408, 510);
+  // Left: dark sky reflection brightening toward the equator
+  poly(vgrad('480:#0e1a28 496:#10233e 508:#173660 515:#24508a 522:#23405e'), 404, 522, 402, 508, 412, 488, 424, 478, 432, 486, 438, 504, 440, 522);
+  glow(438, 480, 16, 10, 'rgba(56,82,46,.95)');
+  glow(424, 494, 9, 14, 'rgba(36,66,48,.8)');
+  glow(442, 512, 18, 12, 'rgba(96,142,164,.85)');
+  // Right: pale tiled reflections
+  poly('#87866a', 456, 474, 478, 484, 490, 502, 495, 522, 470, 524, 466, 490);
+  glow(470, 512, 24, 13, 'rgba(190,220,206,.95)');
+  glow(486, 498, 12, 18, 'rgba(160,156,128,.7)');
+  glow(465, 516, 9, 8, 'rgba(238,250,244,.95)');
+  glow(472, 508, 6, 5, 'rgba(118,190,176,.9)');
+  glow(455, 510, 6, 6, 'rgba(34,112,142,.95)');
+  glow(463, 520, 6, 3.4, 'rgba(70,170,130,.9)');
+  speckle(434, 503, 56, 19, 170, ['rgba(220,238,230,.45)', 'rgba(64,104,108,.45)', 'rgba(130,150,112,.4)'], 0.8, 2.2);
+  // Red-orange reflection
+  poly('#b8512f', 434.6, 487, 465, 485.4, 465, 494, 462, 503, 451, 502.6, 447, 497.6, 435, 497.4);
+  poly('rgba(236,96,54,.7)', 446, 487, 463, 486, 461, 501, 450, 500);
+  speckle(435, 487, 28, 13, 50, ['rgba(214,84,48,.7)', 'rgba(120,50,30,.5)'], 1, 2.6);
+  // Lower half
+  poly(vgrad('522:#767e44 527:#545c32 532:#3a4228 536:#8c8450 542:#3a382c 554:#3a2e2a'), 398, 522, 496, 522, 494, 554, 398, 554);
+  poly('#26382e', 396, 500, 410, 512, 414, 554, 396, 554);
+  glow(407.4, 526, 3.4, 13, 'rgba(120,140,76,.95)');
+  windows([420, 525, 484, 525, 484, 535, 420, 535], 17, 2, 0.6, 0.72, () => pick(['#1f2a22', '#2c3a2a', '#39482c', '#15201c']));
+  windows([416, 541, 462, 541, 460, 552, 420, 552], 13, 2, 0.62, 0.8, () => pick(['#231c1a', '#3a2f2c', '#1a1a1c', '#4c3a30']));
+  poly('#143f24', 465, 538, 486, 538, 482, 552, 465, 552);
+  speckle(465, 538, 20, 14, 30, ['rgba(46,110,60,.7)', 'rgba(10,36,22,.7)'], 1.2, 3);
+  poly(vgrad('516:#b8ac68 536:#a0964c 552:#8f8a44'), 488, 512, 496, 512, 494, 540, 486, 554, 482, 554, 488, 536);
+  poly('rgba(140,174,84,.55)', 452, 523, 462, 523, 460, 530, 450, 531);
+  oval('#fbfff0', 467, 529, 2.4, 3.4);
+  oval('#d8ece6', 413, 530, 1.6, 1);
+  // Meridians
+  for (let i = -19; i <= 19; i++) {
+    const spread = Math.sin(((i / 19) * Math.PI) / 2);
+    ctx.beginPath();
+    for (let a = 3; a <= 128; a += 6) {
+      const t = (a * Math.PI) / 180;
+      ctx.lineTo(cx + r * Math.sin(t) * spread + (90 - a) * 0.012, cy - r * Math.cos(t));
+    }
+    const isMajor = [-13, -9, -4, 1, 6, 11].includes(i);
+    ctx.strokeStyle = isMajor ? 'rgba(232,232,196,.88)' : i > 4 ? 'rgba(226,222,184,.46)' : 'rgba(196,200,166,.3)';
+    ctx.lineWidth = isMajor ? 1.05 : 0.75;
+    ctx.stroke();
+  }
+  // Parallels; the right side carries a finer mesh
+  for (let y = 479; y < 522; y += 4.4) {
+    const half = Math.sqrt(r * r - (cy - y) ** 2);
+    arc('rgba(224,220,182,.42)', 0.8, cx, y + 2, half, 3, Math.PI * 1.45, Math.PI * 2);
+  }
+  line('rgba(240,196,150,.8)', 1, 434, 497, 466, 496.4);
+  line('#d9dfa4', 1.7, 414, 523, 440, 521.8, 494, 522.4);
+  line('#e8e2a4', 1.9, 408, 537.4, 440, 535.8, 492, 536.6);
+  arc('rgba(222,226,196,.85)', 1.6, cx, cy, r - 0.7, r - 0.7, Math.PI * 1.12, Math.PI * 1.9);
+  arc('rgba(150,136,92,.9)', 2.2, cx, cy, r - 0.9, r - 0.9, Math.PI * 0.8, Math.PI * 1.12);
+  arc('rgba(224,212,140,.8)', 1.8, cx, cy, r - 0.8, r - 0.8, Math.PI * 1.9, Math.PI * 2.26);
+  ctx.restore();
+
+  // Base ring
+  poly(hgrad('396:#8a8462 398:#4a4630 402:#38382a 420:#24241f 445:#4a3f2c 470:#70603c 490:#8a7446 501:#8a8058'), 396, 557, 503, 556, 502, 571, 497, 573, 402, 573, 396.6, 570);
+  for (let x = 399; x < 500; x += 3.5) {
+    const tone = x < 428 ? 'rgba(196,196,164,.6)' : '#e3d3a8';
+    rect(tone, x, 556, 1.4, 7);
+    rect(tone, x + 0.8, 565.6, 1.4, 6.6);
+  }
+  [[430, 3], [451, 2.6], [471, 3], [489, 2.6]].forEach(([x, w]) => rect('#efe4bc', x, 554, w, 18));
+  poly('#efe9d2', 396, 557.4, 401, 553.8, 418, 551.8, 445, 551, 482, 551.8, 499, 554, 503, 557.4, 497, 557, 445, 554.8, 406, 557, 397, 560.4);
+  line('#efe4c0', 1.9, 399, 564.6, 445, 563.8, 502, 564.4);
+}
+
+// ---------- Exhibition hall, banner and green glass pavilion ----------
+function drawExhibitionHall() {
+  poly('#122e7c', 555, 500, 573, 505, 573, 521, 555, 520);
+  poly('#46533e', 556, 516, 565, 516, 566, 523, 555, 523);
+  poly(vgrad('474:#697588 505:#6a798c 535:#6b7b82 566:#6a7b80'), 509, 476, 533, 475, 534, 524, 560, 521, 600, 519.6, 612, 522, 648, 523, 648, 568, 510, 568);
+  speckle(510, 476, 138, 90, 260, ['rgba(130,146,152,.22)', 'rgba(70,86,96,.2)'], 1, 3, 2);
+  for (let y = 484; y < 564; y += 7) line('rgba(86,100,110,.24)', 0.7, 510, y, 646, y + 1);
+  // Pale recessed lights
+  const lights = [[515, 481, 0], [521, 496, 0.2], [523, 511, 0.2], [511, 513, 0], [511, 526, 0], [524, 524, 0.2], [511, 540, 0], [522.6, 552, 0.4], [536, 537, 0.2], [549.6, 536, 0], [564.6, 535, 0.2], [580, 535, 0], [599.6, 535, 1.4], [535.6, 552, -0.5], [548.6, 552.6, 1.3], [564, 553.4, 0.8], [579.6, 555.4, 1], [599, 558.4, 0.8], [632, 537.6, 0.4], [631, 565, 0.4]];
+  lights.forEach(([x, y, angle]) => {
+    ctx.save();
+    ctx.translate(x, y); ctx.rotate(angle);
+    oval('rgba(196,212,216,.75)', 0, 0, 1.2, 2.4);
+    ctx.restore();
+  });
+  poly('#2d4f60', 514, 533, 524, 533, 524, 546, 514, 546);
+  hstripes([514, 533, 524, 533, 524, 546, 514, 546], 4, 0.6, 'rgba(110,150,165,.5)');
+  rect('#22404e', 515, 557, 9.6, 5);
+  poly('#66737d', 606, 521, 648, 523, 648, 566, 606, 566);
+  poly(vgrad('527:#31505c 536:#22405a 546:#1a3246 549:#0a1822 562:#121c24'), 611, 529, 624.6, 526, 626, 562, 612, 562);
+  line('#93a3a8', 1.4, 609.4, 532, 610.4, 564);
+  poly('#58697a', 626, 526, 646, 524, 646, 566, 627, 566);
+  // Cream banner with calligraphy
+  poly(vgrad('474:#f4eecf 490:#f3edb2 506:#f6f2b6'), 532.6, 474, 553.8, 476, 555.6, 508, 534, 509);
+  poly('#e8c98e', 534, 508, 555.4, 507.6, 555.6, 517, 547, 523, 534.6, 524);
+  line('#fffbe0', 1.2, 533, 474.6, 534.6, 523);
+  [[543.6, 486, 5], [550, 485, 3], [540, 499, 5], [536.4, 503.6, 3], [545, 495, 2.4], [545.4, 506, 2.4], [547.6, 480, 3]].forEach(([x, y, size]) => {
+    for (let i = 0; i < 4; i++) line('#4b472f', 1.1, x + rnd(-size, size) / 2, y + rnd(-size, size) / 2, x + rnd(-size, size) / 2, y + rnd(-size, size) / 2);
+  });
+  oval('#262318', 541.8, 500.8, 1.3, 1.4);
+  line('#5b563c', 0.8, 545, 489, 545.4, 503);
+  // Small roof boxes
+  poly('#7f8984', 583, 510.6, 600, 508.4, 600, 521, 584, 521);
+  [[588, 516], [592, 515.6], [595, 516.4]].forEach(([x, y]) => rect('#3b4650', x, y, 1.6, 4));
+  // Cream stair block
+  poly('#efe0ac', 606, 518, 634, 518, 634, 524.6, 622, 528, 612, 533, 607, 533.4);
+  poly('#fbf2c6', 599.6, 507.4, 628.6, 507.4, 629, 520.6, 600.4, 520.4);
+  poly('#d9c88a', 611, 521.6, 624, 521.6, 624, 528, 612, 531);
+  hstripes([611, 522, 624, 522, 624, 529, 611, 530], 3, 0.8, '#b59c5c');
+  // Blue wall and roof ledge behind the pavilion
+  poly(vgrad('504:#142a72 512:#123078 518:#1a3260'), 678, 504, 745, 505, 745, 519, 678, 518);
+  poly('#2459a4', 692, 505.4, 702, 506, 702, 517, 692, 517);
+  poly('#2a3a4c', 712, 511, 745, 505, 745, 516, 712, 518);
+  poly('#36402f', 722, 499, 745, 493, 745, 511, 722, 513);
+  poly('#7b5a48', 636, 520, 745, 518.6, 745, 524.6, 640, 525);
+  speckle(640, 519, 105, 5, 80, ['rgba(226,206,180,.6)', 'rgba(70,44,34,.6)'], 0.9, 2.2, 2);
+  line('#f6f0de', 1.7, 676, 518.2, 712, 518.4, 745, 517.6);
+  line('#e8dcc4', 1.4, 634, 522, 660, 520.4, 684, 519.4);
+  poly('#dcd6c6', 677, 515.6, 686, 515.6, 688, 519, 677, 519.6);
+
+  // Bronze autumn tree in front of the office block
+  foliage(645, 512, 15, 9, ['#4a2216', '#5c2c1c', '#6d3826', '#3a1a10', '#7a4630'], 150, 2.6);
+  foliage(629, 501, 8, 4, ['#6a5030', '#54402a', '#7c6038'], 40, 2);
+  foliage(655, 517, 9, 5, ['#4a2418', '#5e3020', '#2f1610'], 50, 2.4);
+  oval('#f5dccb', 639.6, 511, 0.9, 0.9);
+
+  // Pavilion: cream frame with green glass
+  poly('#f6f3c0', 644.6, 524, 745, 523.6, 745, 588, 650, 588, 648.6, 588);
+  poly(vgrad('530:#8c8a54 533:#4c7450'), 650.6, 530, 745, 529.4, 745, 534, 651, 534);
+  poly(hgrad('651:#6c9a7a 656:#4a8c6c 663:#5aa684 672:#4c987a 684:#4a9274 692:#3c8668 700:#40896a 712:#3a8262 728:#357858 745:#327656'), 651, 533, 745, 532, 745, 558.6, 652, 559);
+  for (let i = 0; i < 26; i++) {
+    const x = 653 + i * 1.9 + rnd(-0.6, 0.6);
+    line(pick(['rgba(130,206,160,.5)', 'rgba(150,196,110,.45)', 'rgba(34,96,70,.45)']), rnd(0.8, 1.7), x, 533, x + rnd(-1, 1.4), 533 + rnd(8, 25));
+  }
+  for (let x = 654; x < 694; x += 3) rect('rgba(214,204,96,.6)', x, 531 + rnd(0, 2), 1.6, 5);
+  vstripes([700, 532, 745, 532, 745, 558, 700, 558], 5, 1, 'rgba(30,92,64,.4)');
+  poly('#f8f5c4', 650, 559, 745, 558.6, 745, 564.6, 651, 565);
+  poly(hgrad('652:#a8683c 658:#8a6a3c 661:#4b7450 680:#437a5c 720:#3f7a58 745:#3a7452'), 652, 565, 745, 564.6, 745, 578.6, 652, 580);
+  hstripes([661, 566, 745, 566, 745, 578, 661, 578], 4, 0.8, 'rgba(120,150,100,.3)');
+  line('#fffbd6', 1.4, 645.4, 524.4, 745, 524);
+  line('#fffbdc', 2.4, 646.6, 525, 650.6, 587);
+}
+
+// ---------- Vegetation ----------
+function foliage(cx, cy, rx, ry, colors, count, size = 2.4, taper = 0) {
+  const luma = (hex) => parseHex(hex).reduce((sum, v) => sum + v, 0);
+  const shades = colors.slice().sort((a, b) => luma(a) - luma(b));
+  // Crown body first, then many small leaf clusters
+  for (let i = 0; i < count * 2.6; i++) {
+    const a = rnd(0, Math.PI * 2), d = Math.sqrt(rnd());
+    const crown = Math.sin(a) < 0 ? 1 + Math.sin(a) * d * taper : 1;
+    const x = cx + Math.cos(a) * d * rx * crown, y = cy + Math.sin(a) * d * ry;
+    const light = 0.44 + Math.cos(a) * d * 0.26 - Math.sin(a) * d * 0.1 + rnd(-0.44, 0.44);
+    ctx.beginPath();
+    const leaf = i < count * 0.5 ? size : size * 0.52;
+    ctx.ellipse(x, y, rnd(0.5, 1) * leaf, rnd(0.4, 0.9) * leaf, rnd(0, 3), 0, 7);
+    ctx.fillStyle = shades[Math.max(0, Math.min(shades.length - 1, Math.floor(light * shades.length)))];
+    ctx.fill();
+  }
+}
+
+function drawTrees() {
+  const dark = ['#12170f', '#171d12', '#0e130e', '#1e2516', '#182014'];
+  const green = ['#242b18', '#191f13', '#31371e', '#12170f', '#3f4224', '#1e2516'];
+  const olive = ['#5c5428', '#6e6430', '#4a4420', '#827838', '#393418', '#94883e'];
+  // Low structures at the foot of the towers
+  rect('#d8ccb0', 0, 564, 32, 3);
+  rect('#6a5a4a', 0, 567, 20, 5);
+  poly('#eee2ce', 19, 563, 27, 563, 28, 569, 19, 569);
+  rect('#1b2236', 18, 568, 78, 20);
+  for (let x = 1; x < 20; x += 2.8) rect('#d9cdb4', x, 567, 1.4, 4.6);
+  poly('#8a9098', 40, 572, 56, 569, 68, 566, 80, 567, 80, 574, 42, 575);
+  poly('#17233e', 40, 573, 74, 570, 76, 586, 24, 584, 24, 577);
+  line('#6f8fae', 1.2, 22, 577.4, 41, 575.4);
+  poly('#a9a8a4', 68, 569, 94, 566, 95, 573, 90, 574, 87, 571, 79, 572, 77, 577, 74, 576);
+  // Dark mass along the bank
+  rect('#151a16', 0, 576, 96, 34);
+  rect('#151a16', 96, 583, 340, 28);
+  poly('#141b14', 0, 578, 30, 580, 70, 584, 82, 575, 98, 577, 120, 583, 168, 583, 180, 581, 200, 579, 235, 570, 250, 566, 330, 580, 350, 572, 372, 570, 400, 566, 462, 569, 500, 570, 500, 600, 0, 600);
+  foliage(8, 577, 12, 8, green, 90);
+  foliage(24, 586, 12, 4, ['#8a5c24', '#6a4a20', '#a8742e', '#4c3a1c'], 60, 1.9);
+  foliage(62, 590, 34, 8, green, 170);
+  foliage(94, 583, 14, 9, dark, 90);
+  foliage(118, 589, 24, 7, green, 130);
+  foliage(150, 588, 26, 7, dark, 120);
+  foliage(178, 586, 14, 8, green, 80);
+  foliage(204, 584, 13, 11, ['#4a4c24', '#5c5a2c', '#2c3418', '#1c2410', '#6b6634'], 120);
+  foliage(226, 584, 12, 9, dark, 70);
+  foliage(240, 582, 15, 16, ['#141413', '#1a1b18', '#0f1010', '#22231c'], 150);
+  foliage(221, 592, 7, 8, ['#a07c2c', '#c09a3c', '#7c6428', '#584a20', '#d0ac4c'], 90, 2);
+  foliage(290, 580, 34, 18, green, 420, 2.7);
+  foliage(300, 572, 22, 9, ['#2a3119', '#20271a', '#3f4426', '#151b11'], 150);
+  foliage(262, 586, 15, 16, ['#6e602c', '#544a24', '#8a7a3a', '#3c3418', '#a08e48'], 230, 2.3);
+  foliage(274, 594, 13, 10, olive, 170, 2.3);
+  foliage(256, 576, 7, 8, ['#8a6c34', '#6e5428', '#a2824a'], 50, 2);
+  foliage(320, 588, 10, 9, ['#8a6e38', '#6c5a2c', '#a88848', '#4a3e20'], 110, 2.1);
+  foliage(336, 581, 9, 10, ['#2c2e1c', '#3e3c24', '#1c1f14', '#524a2c'], 100);
+  foliage(358, 583, 13, 11, ['#16160f', '#1e1d14', '#11120e'], 140, 2.8);
+  foliage(388, 578, 18, 11, green, 200);
+  foliage(425, 581, 38, 11, ['#1a2314', '#141a10', '#26301a', '#10150e', '#303a20'], 330);
+  foliage(440, 590, 40, 6, ['#14171a', '#101312', '#1c211e'], 160);
+  // Bright gaps and white parasols between trunks
+  [[360, 593, 8, 3, ['#c9d0b8', '#8ea090', '#e4e2ca']], [378, 588, 5, 7, ['#f2dcb0', '#c8a878', '#ead0a0', '#7c6040']], [385, 593, 5, 4, ['#a86c38', '#8a5428', '#c88c50']], [339, 591, 3, 4, ['#e8d4a8', '#8c7850']]].forEach(([x, y, rx, ry, colors]) => foliage(x, y, rx, ry, colors, 26, 1.5));
+  for (let x = 340; x < 440; x += rnd(6, 12)) rect('rgba(196,206,216,.6)', x, 588 + rnd(0, 4), 1.1, 4.4);
+  [[408, 591], [424, 590], [443.6, 591]].forEach(([x, y]) => rect('#c8d4e0', x, y - 2, 1.5, 5));
+
+  // Autumn trees in front of the right globe and the hall
+  poly('#1b130c', 460, 572, 500, 570, 512, 578, 648, 578, 652, 590, 590, 596, 460, 600);
+  foliage(470, 579, 7, 13, ['#6c3a1e', '#54301a', '#84502c', '#3c2010', '#8e5a38'], 150, 2);
+  foliage(490, 579, 7, 11, ['#6e4a22', '#8a6030', '#50361a', '#3a2612'], 120, 2);
+  foliage(501, 572, 5, 7, ['#7a3a20', '#94502c', '#4c2414'], 50, 2);
+  poly('#3e120a', 504, 572, 520, 566, 560, 566, 600, 564, 648, 566, 648, 588, 504, 590);
+  const reds = [
+    [510, 580, 6.4, 13, ['#a82e1c', '#c8452c', '#7c2012', '#d85a3c']], [521, 573, 6, 10, ['#8c1e1e', '#6c1414', '#aa3028']],
+    [533, 580, 6.4, 16, ['#a83c20', '#c65a34', '#7c2814', '#d87048']], [547, 577, 6.4, 13, ['#a02a1c', '#c24630', '#701a10', '#d4583e']],
+    [561, 578, 7, 14, ['#9e3a1e', '#bc5630', '#6e2210', '#cc6a40']], [574, 575, 7, 12, ['#94201c', '#7a1614', '#b43a2c']],
+    [588, 573, 7, 11, ['#a62420', '#c23c30', '#801816']], [583, 582, 6, 7, ['#8c241c', '#6a1810', '#ae3a2a']],
+    [602, 576, 7, 13, ['#a22c1c', '#c0462e', '#741a10', '#d05a3e']], [613, 575, 6, 11, ['#7c2e18', '#5c1c0e', '#98442a']],
+    [625, 575, 7, 11, ['#94401f', '#b05a30', '#682812', '#c0703e']], [636, 577, 6, 10, ['#983620', '#b8502e', '#6c2212']],
+    [644, 575, 4.6, 11, ['#b0481e', '#8c2e18', '#c4643a']], [655, 576, 4, 9, ['#a86434', '#8a4c26', '#c07c48']],
+  ];
+  reds.forEach(([x, y, rx, ry, colors]) => {
+    foliage(x, y, rx, ry, [colors[0], colors[2] || colors[1], colors[2] || colors[1], colors[0], colors[1]], 110, 1.7, 0.5);
+    foliage(x + rnd(-1.5, 1.5), y - ry * 0.7, rx * 0.5, 4.4, colors, 18, 1.3, 0.6);
+  });
+  foliage(575, 591, 72, 3.4, ['#1c120a', '#2c1c10', '#120c08', '#3c2414'], 260, 2);
+  foliage(480, 594, 24, 3, ['#1a1610', '#262014', '#0f0d0a'], 90, 2);
+  rect('#c9c4b4', 452.6, 566, 1.5, 32);
+  oval('#d8743c', 451.6, 566, 1.8, 3);
+}
+
+// ---------- Embankment, quay wall and moored boats ----------
+function drawEmbankment() {
+  // Brown quay on the left half
+  poly(vgrad('598:#a88458 602:#b08a5c 606:#94683e 609:#5c3c22 612:#33281c'), 85, 600, 200, 599, 300, 600, 436, 598, 436, 607, 340, 609, 240, 612, 85, 616);
+  poly('#7f5834', 128, 602, 236, 600, 236, 611, 128, 613);
+  speckle(128, 601, 108, 9, 330, ['rgba(214,166,112,.75)', 'rgba(110,68,40,.55)', 'rgba(238,200,150,.6)', 'rgba(60,34,20,.4)', 'rgba(190,140,92,.6)'], 0.8, 2, 1.8);
+  poly(vgrad('599:#a88258 602:#bc8c5e 604.6:#a87848 606.6:#6e4424 609:#2e2012'), 300, 600, 410, 599, 424, 602, 410, 607, 340, 609, 296, 609);
+  speckle(290, 600, 124, 7, 130, ['rgba(226,182,130,.5)', 'rgba(130,86,50,.5)'], 1, 2.4, 2.4);
+  line('#c69870', 1.4, 320, 600, 380, 599.4, 436, 598.2);
+  poly('#241f1c', 410, 607, 424, 601.6, 436, 600.4, 436, 608);
+  line('#2c2016', 1.6, 240, 611, 300, 609.6, 380, 609, 436, 608.4);
+  foliage(268, 602, 22, 5, ['#6e642e', '#8c8040', '#4a4220'], 90, 2);
+  for (let x = 206; x < 345; x += rnd(5, 10)) rect('rgba(226,220,214,.8)', x, 599 + rnd(-0.6, 0.8), 2, 2);
+  // Red-striped pontoon
+  poly('#4a2418', 85, 613.6, 150, 611, 236, 609.6, 236, 611, 85, 616);
+  line('#c9544a', 1.7, 82, 616.4, 130, 614.4, 180, 613, 236, 611.4);
+  line('#f1b6a6', 0.8, 82, 615, 130, 613.2, 180, 611.8, 230, 610.6);
+  // Pier shed and its white truss
+  poly('#8f8674', 181, 594, 205, 592, 208, 594, 208, 600, 181, 601);
+  speckle(181, 593, 27, 7, 50, ['rgba(200,190,168,.6)', 'rgba(80,68,52,.5)'], 1, 2);
+  line('#e3e2da', 1.5, 145, 600, 145.4, 589, 156, 596, 158, 589, 158, 597);
+  line('#d6d8d4', 1.2, 158, 590, 170, 596, 171, 588.6, 184, 596);
+  line('#dcdcd2', 1.3, 146, 595.8, 182, 595.4);
+  line('#efeadc', 2, 44, 601.4, 80, 599.8, 120, 598, 146, 596.4, 182, 596);
+  rect('#4a3524', 146, 597, 34, 4);
+  // Covered jetty
+  rect('#3e372e', 84, 601, 44, 10);
+  for (const x of [89, 93.4, 101, 104.6, 122.4, 125.4]) rect('#dcd2be', x, 602.6, 1.5, 7);
+  speckle(88, 602, 36, 8, 30, ['#6b6050', '#22201a', '#8c8068'], 1, 2.2);
+  rect('#f3e9d8', 86, 599.6, 1.6, 14);
+  rect('#efe6d4', 109, 598, 1.6, 13);
+  poly('#e08878', 111, 604, 119, 603.4, 119, 609, 112, 609);
+  poly('#fbf3e6', 112, 607, 120, 606.6, 120, 610, 112, 610.4);
+  poly('#6b5a50', 85, 610.6, 128, 609, 128, 612, 85, 614.6);
+  // White yacht
+  poly(hgrad('0:#eadfd0 30:#efe6d0 50:#f2eabc 86:#f6eed2'), 0, 599, 32, 600, 46, 602, 52, 607, 62, 608, 86, 609, 85, 616, 40, 618.4, 0, 619);
+  poly('#f8f2e4', 0, 588, 4, 586.6, 9, 590, 16, 593, 27, 593.6, 28, 588.6, 30, 594, 32, 597, 24, 600, 0, 600);
+  poly('#363c42', 0, 589.6, 6, 589, 10.6, 594.4, 0, 595);
+  poly('#b9ae9c', 0, 595.4, 12, 595.4, 12, 597, 0, 597);
+  poly('#3e4244', 20, 598, 30, 597.6, 32, 599.4, 20, 600);
+  line('#fffaf0', 1.4, 0, 588.6, 6, 587.4, 12, 593, 26, 594.6);
+  poly('#8c8a80', 0, 599.4, 18, 599.8, 20, 602, 0, 602);
+  for (let x = 1; x < 20; x += 5.4) rect('#fbf6ea', x, 595, 2, 6);
+  poly('#4e5660', 0, 606.4, 21, 606.6, 19, 610.4, 0, 610.6);
+  vstripes([0, 606, 20, 606, 20, 611, 0, 611], 6, 0.8, '#c8ccc8');
+  poly('#77706a', 28, 606, 32, 606, 35, 608.8, 26, 609);
+  line('#c9c0ae', 1, 0, 612.4, 40, 612.2, 60, 610.6);
+  poly(hgrad('20:rgba(226,214,160,0) 40:rgba(230,218,160,.8) 62:rgba(240,230,180,.8)'), 20, 612, 62, 610, 60, 616.6, 20, 617.6);
+  rect('#33302c', 17, 613.6, 2.4, 1.8);
+  rect('#33302c', 47, 612.6, 2.4, 1.8);
+  poly('#2b2822', 57, 616.4, 62, 609, 64, 609.4, 61, 616.4);
+  for (let x = 47; x < 84; x += 4.6) rect(x > 60 ? '#fbf4e2' : '#e6dcc6', x, 602, 2.4, 7);
+  for (let x = 49.6; x < 84; x += 4.6) rect('#5c5a4c', x, 602.6, 2, 5.6);
+  poly('#fbf6e6', 62, 610, 85, 609.4, 85, 616, 62, 617);
+  line('#5e5a56', 1.1, 0, 619, 40, 618.6, 86, 616.6);
+
+  // Pale flood wall on the right half
+  poly(vgrad('595:#e6dcc0 598:#f6f0cc 604:#f0e6bc 607:#c4ac7c 610:#7c6c4c'), 435.6, 596, 470, 595.4, 590, 598, 590, 608.6, 435.6, 610);
+  line('#8c6a48', 1.2, 437, 598, 480, 597.4);
+  line('#fffbe0', 1.6, 436, 600, 590, 599.6);
+  line('#a87c50', 1.2, 436, 607.4, 505, 607, 590, 606.8);
+  for (let x = 445; x < 590; x += rnd(12, 26)) rect('rgba(120,84,50,.6)', x, 603, 1, 3.6);
+  // Higher wall
+  poly(vgrad('584:#f8eeb8 594:#fbf2be 602:#f8ecae 606:#cdb06c 609:#8c7448'), 588, 590, 640, 589, 700, 587, 745, 583, 745, 606, 700, 607, 594, 607.4, 588, 600);
+  line('#fffbe0', 1.5, 588, 590.4, 660, 588.8, 700, 587.4, 745, 583.6);
+  line('#a4803f', 1.3, 594, 606.6, 660, 605.6, 745, 604.6);
+  speckle(596, 602, 148, 4, 70, ['rgba(196,160,96,.5)', 'rgba(255,250,214,.6)'], 1, 2.4, 2.4);
+  for (let i = 0; i < 26; i++) rect('rgba(150,128,84,.55)', 600 + Math.floor(i / 5) * 28 + (i % 5) * 2.8, 596.6 + rnd(0, 1), 1.4, 1.1);
+  rect('#6c5c3c', 655.6, 592, 4.6, 1.6);
+  glyph('#3c3424', 726, 594, 3.6, 3.4, 0.9); glyph('#3c3424', 730, 594.4, 3.6, 3, 0.9);
+  // Lawn edge under the pavilion
+  poly('#f0e4b4', 650, 580, 745, 578.6, 745, 584, 700, 588, 650, 588.6);
+  foliage(668, 586, 20, 2.8, ['#2a2012', '#3c2f1a', '#1a140c'], 90, 1.7);
+  foliage(697, 586, 5, 2, ['#3a2e18', '#241c10'], 24, 1.5);
+  poly('#2f2a1a', 717, 586, 728, 580, 734, 579, 732, 583, 722, 587);
+  foliage(655, 582, 5, 3.4, ['#9a4c28', '#6c3018', '#b8683c'], 34, 1.7);
+  // Small grey hut with a red float
+  poly('#6f7468', 571, 604, 582, 599.4, 594, 598, 594, 607, 572, 607);
+  poly('#3b3f3a', 584, 598, 594, 597.4, 594, 602, 584, 603);
+  oval('#cf3f38', 588.6, 606, 4.6, 3.2);
+  oval('#f4b8a8', 588, 607, 1.7, 1.2);
+}
+
+// ---------- River: smooth colour mesh plus horizontally stretched ripple noise ----------
+function drawWater() {
+  const top = 604, meshX = 62, meshX0 = 30;
+  const meshRows = [617, 625, 641, 649, 657, 673, 689, 697, 705, 713, 721, 729, 737, 745];
+  const mesh = [
+    '#4a6a98 #7a7468 #7a6a66 #5c6a7c #5e7a98 #6b7f9c #587497 #6a7974 #938c70 #8f927e #93927a #999f74',
+    '#43689b #74727a #5f7498 #4870a7 #5879aa #6282b2 #5578a5 #5f7277 #85836d #8c8c78 #8f8d78 #a39b74',
+    '#4a6a9c #a08280 #8a8890 #5b7fa8 #6c83a2 #6c89b0 #5375a1 #4c6577 #656f6a #5e6864 #646a60 #697565',
+    '#4a6792 #937876 #76757f #426793 #466a99 #466ea4 #446c9d #506a82 #7f8278 #848882 #7d837a #79866e',
+    '#476594 #90787a #757c94 #4871aa #4a76ac #4a78b0 #4b74a8 #506c83 #797d75 #878a83 #84887f #818a76',
+    '#365d93 #75727a #657896 #3f6eab #4472ae #4978b7 #4470aa #416384 #667377 #6d7c81 #627173 #677772',
+    '#496995 #7a716f #5b7192 #3966a5 #3866a9 #3167aa #3563a0 #2b5582 #4f6777 #5a6f82 #52657e #5b707a',
+    '#476791 #7d7476 #627591 #4571ab #4876ae #4b7ab8 #3662a0 #285282 #485d74 #576e7f #596e80 #6a7c74',
+    '#395d8f #6a6b76 #576d93 #37659f #426da3 #466da2 #4772a8 #365d87 #536573 #566978 #65747d #607070',
+    '#335991 #425675 #436191 #3261a0 #3b66a2 #3c6ba7 #3a649e #3c6087 #546971 #657680 #757d7c #5b6a6d',
+    '#2b5591 #3e5779 #45638c #2c5693 #325a96 #305e9c #2b5490 #2d5280 #3f566c #61717b #7c827d #6f796b',
+    '#29518b #485f78 #455f86 #254f8d #315a98 #3c69a6 #2e5b96 #264e80 #415c78 #61717d #76807d #65706a',
+    '#355b90 #586675 #526a8e #3765a3 #34609c #3363a1 #33609c #2a5480 #435f76 #4e6171 #55667a #6a7a75',
+    '#30568b #4a5056 #697282 #2f5993 #26538e #2d5e9f #305d9a #2a547e #4b6475 #4c6274 #4e6177 #4e5e69',
+  ].map((row) => row.split(' ').map(parseHex));
+
+  // Ripple noise: each lattice row is an independent 1-D value noise along x
+  const makeNoise = (cellX, cellY) => {
+    const cols = Math.ceil(W / cellX) + 3, rows = Math.ceil((H - top) / cellY) + 3;
+    const lattice = Array.from({ length: cols * rows }, () => rnd(-1, 1));
+    const offsets = Array.from({ length: rows }, () => rnd(0, 1));
+    const smooth = (t) => t * t * (3 - 2 * t);
+    const rowValue = (row, x) => {
+      const gx = x / cellX + offsets[row], i = Math.floor(gx);
+      return lerp(lattice[row * cols + i], lattice[row * cols + i + 1], smooth(gx - i));
+    };
+    return (x, y) => {
+      const gy = y / cellY, j = Math.floor(gy);
+      return lerp(rowValue(j, x), rowValue(j + 1, x), smooth(gy - j));
+    };
+  };
+  const fine = makeNoise(3.6, 1), middle = makeNoise(11, 1.3), broad = makeNoise(36, 3), patch = makeNoise(70, 16);
+
+  const river = document.createElement('canvas');
+  river.width = W; river.height = H - top;
+  const riverCtx = river.getContext('2d');
+  const image = riverCtx.createImageData(W, H - top);
+  for (let y = 0; y < H - top; y++) {
+    const yy = y + top;
+    let j = meshRows.findIndex((v) => v > yy) - 1;
+    if (j < 0) j = yy < meshRows[0] ? 0 : meshRows.length - 2;
+    const v = Math.max(0, Math.min(1, (yy - meshRows[j]) / (meshRows[j + 1] - meshRows[j])));
+    // Ripples grow from the far bank toward the viewer
+    const depth = yy < 632 ? 0.16 : Math.min(1, 0.42 + (yy - 632) / 105);
+    for (let x = 0; x < W; x++) {
+      const gx = Math.max(0, Math.min(mesh[0].length - 1.001, (x - meshX0) / meshX)), i = Math.floor(gx), u = gx - i;
+      const base = mixRgb(mixRgb(mesh[j][i], mesh[j][i + 1], u), mixRgb(mesh[j + 1][i], mesh[j + 1][i + 1], u), v);
+      const right = x > 520 ? Math.min(1, (x - 520) / 120) : 0;
+      const amplitude = depth * (x < 60 ? 23 : x < 165 ? 34 : 29 + right * 26) * (x > 60 && x < 165 && yy > 664 && yy < 710 ? 0.72 : 1);
+      let ripple = fine(x, y) * 0.78 + middle(x, y) * 0.86 + broad(x, y) * 0.5;
+      ripple *= 0.8 + 0.45 * patch(x, y);
+      if (ripple < -0.55) ripple *= 1.3;
+      const n = ripple * amplitude;
+      const k = (y * W + x) * 4;
+      // Crests on the right pick up warm building light, troughs stay blue
+      image.data[k] = base[0] + n * (n > 0 ? 1 + right * 0.16 : 1.02);
+      image.data[k + 1] = base[1] + n * 1.02;
+      image.data[k + 2] = base[2] + n * (n > 0 ? 1.04 - right * 0.26 : 1 - right * 0.12);
+      image.data[k + 3] = 255;
+    }
+  }
+  riverCtx.putImageData(image, 0, 0);
+  ctx.drawImage(river, 0, top);
+
+  glow(188, 700, 46, 34, 'rgba(38,92,176,.42)');
+  // Pink glow reflected from the tower
+  const wave = (color, width, x, y, length, bend = 0.8) => {
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.quadraticCurveTo(x + length * 0.5, y - bend, x + length, y + rnd(-0.5, 0.5));
+    ctx.strokeStyle = color; ctx.lineWidth = width; ctx.stroke();
+  };
+  glow(112, 640, 56, 13, 'rgba(226,132,116,.95)');
+  glow(104, 657, 52, 12, 'rgba(190,122,122,.85)');
+  for (let i = 0; i < 460; i++) {
+    const y = 631.5 + rnd() * 36, spread = y < 650 ? 44 : 56, x = (y < 650 ? 109 : 102) + (rnd() + rnd() + rnd() - 1.5) * spread - 2;
+    wave(pick(y < 650 ? ['rgba(255,196,150,.6)', 'rgba(255,226,168,.6)', 'rgba(232,124,112,.5)', 'rgba(190,96,98,.5)', 'rgba(255,170,150,.55)', 'rgba(130,88,100,.45)'] : ['rgba(220,146,144,.5)', 'rgba(140,96,108,.5)', 'rgba(236,176,166,.45)', 'rgba(100,84,108,.5)', 'rgba(186,116,122,.45)']), rnd(0.5, 1.15), x, y, rnd(2, 8), 0.4);
+  }
+  glow(150, 645, 30, 6, 'rgba(196,160,140,.45)');
+  glow(88, 692, 46, 16, 'rgba(136,122,108,.5)');
+  // Pale streaks crossing the river
+  glow(262, 643, 40, 3.4, 'rgba(158,166,150,.6)');
+  poly('rgba(160,166,190,.4)', 268, 640.4, 332, 640, 400, 641, 332, 643.6, 270, 645);
+  line('rgba(38,70,122,.5)', 1.2, 180, 649, 260, 650, 330, 646, 400, 645);
+  glow(346, 703, 32, 4, 'rgba(136,138,166,.4)');
+  line('rgba(40,52,88,.6)', 1.1, 332, 706, 356, 704.8, 366, 704);
+  for (let i = 0; i < 26; i++) wave(pick(['rgba(240,226,150,.75)', 'rgba(255,248,196,.8)', 'rgba(206,196,130,.6)']), rnd(0.8, 1.7), 466 + rnd(0, 40), 619.4 + rnd(-1.3, 1.6), rnd(5, 18), 0.3);
+  poly('rgba(252,244,190,.6)', 492, 619, 508, 618, 524, 618.8, 508, 620.6, 494, 620.6);
+  glow(556, 622, 46, 8, 'rgba(170,164,124,.5)');
+  line('rgba(48,68,82,.75)', 1.5, 500, 637, 540, 636, 575, 636.4);
+
+  // Individually placed dark troughs: [x, y, length, thickness]
+  const troughs = [
+    [74, 717, 50, 1.8], [96, 720, 30, 1.6], [140, 726.6, 18, 1.8], [160, 723, 40, 1.8], [176, 720.4, 36, 1.7], [100, 716, 40, 1.2], [120, 686, 26, 1], [60, 706, 30, 1.2],
+    [276, 723, 24, 2.8], [280, 726, 22, 2], [272, 732, 28, 1.8], [342, 732.6, 10, 2], [296, 690, 30, 1.4], [360, 684, 16, 2], [310, 714, 26, 1.4], [350, 736, 30, 1.6], [180, 712, 40, 1.2], [214, 730, 46, 1.4],
+    [408, 723, 24, 1.8], [424, 725.4, 14, 1.8], [438, 721.4, 16, 1.6], [482, 687, 18, 1.6], [470, 692, 34, 1.6], [462, 702, 40, 1.8], [450, 726, 34, 1.6], [492, 726.6, 28, 1.8], [500, 733, 30, 2],
+    [528, 722, 46, 3], [540, 698, 26, 2.6], [560, 703, 18, 1.4], [548, 729, 16, 2], [576, 687, 24, 2.2], [606, 688, 26, 2.6], [612, 696, 34, 2.4], [646, 689.6, 20, 1.6], [604, 702, 28, 1.8],
+    [654, 700.6, 36, 2.2], [690, 685, 56, 2.8], [700, 683, 44, 2.2], [708, 703, 24, 1.8], [696, 713, 18, 2], [716, 712.6, 28, 2], [586, 735, 28, 2.2], [612, 734, 20, 1.6], [648, 716, 26, 1.4], [690, 738, 30, 2], [722, 738, 22, 2.2], [590, 718, 26, 1.4], [640, 709, 14, 1.8],
+  ];
+  troughs.forEach(([x, y, length, thickness]) => {
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.quadraticCurveTo(x + length * 0.45, y - thickness, x + length, y + rnd(-0.6, 0.6));
+    ctx.quadraticCurveTo(x + length * 0.5, y + thickness * 0.9, x, y);
+    ctx.fillStyle = x > 520 ? 'rgba(20,40,82,.78)' : 'rgba(10,30,78,.72)';
+    ctx.fill();
+  });
+  // Warm glints on the right
+  for (let i = 0; i < 230; i++) {
+    const y = 640 + rnd() * 100, x = lerp(632, 742, rnd()) - (y > 690 ? 6 : 0);
+    const isYellow = y > 696 && y < 736 && x < 714;
+    wave(pick(isYellow ? ['rgba(212,196,130,.55)', 'rgba(226,212,150,.5)', 'rgba(170,160,110,.5)'] : ['rgba(150,176,130,.42)', 'rgba(182,196,150,.36)', 'rgba(110,146,120,.4)']), rnd(0.8, 1.7), x, y, rnd(6, 20), 1);
+  }
+  for (let i = 0; i < 90; i++) wave('rgba(166,166,140,.36)', rnd(0.8, 1.6), rnd(524, 580), rnd(640, 720), rnd(5, 16), 0.8);
+}
+
+// ---------- Working barge, buoy and cargo boat ----------
+function drawBoats() {
+  // Red channel buoy
+  poly(hgrad('706:#c8323a 710:#f0605c 714:#c42c38'), 710.4, 588, 712.6, 588, 714.6, 606, 717.6, 609, 716, 610.6, 707, 610.6, 706, 608, 709, 606);
+  rect('#e8a070', 710.6, 585, 1.2, 4);
+  oval('#b7202e', 711.6, 609, 5.4, 1.9);
+
+  // Contact shadow
+  poly('rgba(34,40,46,.8)', 556, 635, 600, 636.4, 700, 636.6, 700, 638, 640, 639, 560, 637.6);
+  // Tyre-lined hull
+  poly('#14110f', 566, 626, 570, 622, 580, 623, 592, 622, 600, 625, 690, 627, 699, 632, 696, 636.6, 572, 636.4, 566, 631);
+  poly('#0d0d11', 565.6, 626, 569, 621, 570.4, 616.6, 571.6, 622, 581, 622.6, 582, 617.6, 584.4, 618, 585, 622, 592, 623, 598, 626, 598, 636, 572, 636, 566, 631);
+  poly('#141626', 591.6, 613.6, 600, 612, 616, 614, 616, 627, 598, 626, 591.6, 622);
+  poly('#1f1d48', 600, 614, 612, 615, 611, 625.6, 600, 625);
+  rect('#303c4c', 592, 613, 7, 2);
+  poly('#7a7266', 600, 625, 612, 625.6, 612, 633, 600, 632);
+  // Roof line and rooftop clutter
+  line('#e9e6e0', 1.3, 600, 611.6, 620, 613.6, 650, 614.4, 690, 615);
+  poly('#0e1238', 612, 614, 694, 615.6, 694, 618, 612, 616.6);
+  poly('#241a20', 642, 606, 646, 604.6, 647, 607, 646, 613, 642.6, 613);
+  poly('#241824', 650.6, 606.6, 654, 605.4, 656, 608, 655, 614, 651, 612);
+  poly('#f0dcd2', 652, 609, 655.6, 608.6, 658.6, 614, 652, 614.6);
+  poly('#3a261e', 660, 613, 668, 610.6, 675, 607.6, 682, 612, 688, 613.4, 660, 614.6);
+  speckle(662, 609, 20, 4, 20, ['#1c1212', '#6e4a38'], 1, 2);
+  // Blue cabin
+  poly(vgrad('615:#122c86 618:#1645b4 623:#1748c0 628:#0e3896'), 615, 615.4, 690, 617, 692.6, 627.6, 615, 627);
+  vstripes([632, 617, 676, 617, 676, 627, 632, 627], 7, 0.9, 'rgba(10,30,110,.45)');
+  poly('#eee0d2', 615.6, 616.4, 630, 616.8, 630, 625, 617, 625);
+  poly('#a85a32', 620, 619, 629, 619, 629, 624, 620, 624);
+  hstripes([620, 619, 629, 619, 629, 624, 620, 624], 2, 1, '#e2cbb0');
+  poly('#c6502c', 619, 624, 630.4, 624.4, 630, 628, 619, 628);
+  oval('#4aa8e0', 615.6, 625, 2, 2);
+  poly('#f0e2d6', 635.6, 617, 646.6, 617.4, 647, 623, 644, 627, 636, 626);
+  poly('#b04a28', 637.6, 619, 642.4, 619, 643.4, 625.6, 637.6, 625.4);
+  rect('#17182c', 642.6, 619, 4.2, 5);
+  poly('#e8503a', 674, 618, 679.6, 618, 680, 627.6, 674.4, 627.6);
+  rect('#14122a', 680.4, 618, 6.6, 9.6);
+  poly('#1f49b0', 687, 616, 691, 617, 693.6, 627, 687.6, 627);
+  oval('#1c2030', 691.6, 617.6, 2, 2);
+  line('#a8a48a', 1.1, 692, 620, 697, 628);
+  // Rails and ropes
+  poly('#cfc4b2', 660, 627.6, 692, 627.4, 697, 630, 696, 634, 676, 636.8, 661, 636);
+  speckle(660, 627.6, 24, 8.6, 60, ['#e8dac2', '#c08c54', '#9a6a44', '#f2e8d6'], 1, 2.6);
+  line('#d8cec0', 1, 600, 626.4, 640, 627.4, 692, 628);
+  // Tyres
+  [[603, 630.6, 4], [612.4, 632, 3.4], [625, 631.4, 4.6], [637.6, 630.6, 4], [647.4, 631.6, 4.4], [656, 632.4, 4], [681, 634, 4.2], [693, 633.4, 4.6]].forEach(([x, y, r], i) => {
+    oval('#19120f', x, y, r, r);
+    arc(i % 2 ? '#8c8078' : '#a08470', 0.9, x, y, r, r, Math.PI * 1.05, Math.PI * 1.9);
+    oval(i > 5 ? '#8f8a84' : '#4a3830', x + 0.4, y + 0.3, r * 0.34, r * 0.34);
+  });
+  [[608, 629], [618, 630], [631.6, 629], [642, 628.6]].forEach(([x, y]) => rect('#c8b8a6', x, y, 1.6, 4));
+  line('#f3ead8', 1.5, 646, 637, 680, 637.8, 702, 636.4);
+
+  // Second boat leaving the frame on the right
+  poly('#a87058', 703, 622.6, 745, 622, 745, 625.6, 703, 626.4);
+  line('#6c4438', 1, 703, 622.8, 745, 622);
+  poly('#dcb892', 699, 626, 745, 625.4, 745, 636, 703, 635.6);
+  poly('#e0452c', 713, 627.4, 730.6, 627, 730.6, 631.4, 706, 633);
+  speckle(702, 627, 14, 5, 26, ['#f0d8bc', '#c8583c', '#e6a884'], 1, 2);
+  poly('#2f5cb8', 730.6, 626.6, 745, 626.4, 745, 632.4, 730.6, 632.4);
+  line('#f0dcbc', 2, 700, 634.8, 745, 633.8);
+  line('#4a4640', 1.3, 704, 637, 745, 636.4);
+  poly('#4a4430', 692, 621, 697, 624, 702, 633, 696, 632);
+}
+
+// ---------- Finish: slight optical softness so vector edges match the photo ----------
+function softenEdges() {
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalAlpha = 0.7;
+  ctx.filter = `blur(${0.55 * dpr}px)`;
+  ctx.drawImage(stage, 0, 0);
+  ctx.restore();
+}
+
+drawSky();
+drawLeftCluster();
+drawPearlTower();
+drawCylinderTower();
+drawDistantBlocks();
+drawShimaoTower();
+drawFinancialCenter();
+drawJinMao();
+drawCreamTower();
+drawSaucerTower();
+drawShanghaiTower();
+drawGreenTowers();
+drawOfficeBlock();
+drawLeftGlobe();
+drawConventionCenter();
+drawRightGlobe();
+drawExhibitionHall();
+drawTrees();
+drawWater();
+drawEmbankment();
+drawBoats();
+softenEdges();
+</script>
+</body>
+</html>
