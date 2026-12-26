@@ -35,6 +35,8 @@ jobs:
           <style>
             td:not(:last-child) { white-space: nowrap; }
             td.num { text-align: right; }
+            td.model, td.title { white-space: normal; overflow-wrap: break-word; }
+            .tag { font-size: .78rem; color: #7d8b99; }
           </style></head><body>
           <main class="container">
           <h1>AI Model Benchmark Previews</h1>
@@ -42,26 +44,42 @@ jobs:
           <thead><tr><th>Created</th><th>Spec</th><th>Model</th><th>Minutes</th><th>Title</th></tr></thead>
           <tbody>
           HTML
+            html_escape() { sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g'; }
             shopt -s nullglob
-            # Root .html files + preview-spec_* folders (skip folder if a same-name .html exists)
-            # Newest first by trailing YYYYMMDDHHMMSS in name
-            for f in *.html preview-spec_*/index.html; do
+            # Root .html/.svg files + preview-spec_* folders (skip folder if a same-name file exists)
+            # Newest first by the YYYYMMDDHHMMSS marker in name
+            for f in *.html *.svg preview-spec_*/index.html; do
               [ "$f" = index.html ] && continue
-              [[ $f == */index.html && -e ${f%/index.html}.html ]] && continue
-              name=${f%/index.html}; name=${name%.html}
-              [[ $name =~ ([0-9]{14})$ ]] && ts=${BASH_REMATCH[1]} || ts=0
-              echo "$ts $f"
-            done | sort -r | while read -r ts f; do
-              title=$(grep -o -m1 '<title>[^<]*</title>' "$f" | sed -E 's#</?title>##g' || true)
-              name=${f%/index.html}; name=${name%.html}
-              # preview-${spec}-${model}-${minutes}-${YYYYMMDDHHMMSS}[.html|/index.html]
-              if [[ $name =~ ^preview-(spec[-_][0-9]+(\.[0-9]+)*)-(.+)-([0-9]+)-[0-9]{14}$ ]]; then
+              if [[ $f == */index.html ]]; then
+                base=${f%/index.html}
+                [[ -e $base.html || -e $base.svg ]] && continue
+                kind=folder
+              else
+                base=$f
+                kind=${f##*.}
+              fi
+              base=${base%.html}; base=${base%.svg}
+              [[ $base =~ ([0-9]{14}) ]] && ts=${BASH_REMATCH[1]} || ts=0
+              printf '%s\t%s\t%s\n' "$ts" "$f" "$kind"
+            done | sort -r | while IFS=$'\t' read -r ts f kind; do
+              title=$(grep -o -m1 -i '<title[^>]*>[^<]*</title' "$f" | sed -E 's#^<title[^>]*>##I; s#</title$##I' || true)
+              base=${f%/index.html}; base=${base%.html}; base=${base%.svg}
+              # preview-${spec}-${model}-${minutes}-${YYYYMMDDHHMMSS}[suffix][.html|.svg|/index.html]
+              if [[ $base =~ ^preview-(spec[-_][0-9]+(\.[0-9]+)*)-(.+)-([0-9]+)-[0-9]{14}(.*)$ ]]; then
                 spec=${BASH_REMATCH[1]} model=${BASH_REMATCH[3]} minutes=${BASH_REMATCH[4]}
+                suffix=${BASH_REMATCH[5]#-}
                 created="${ts:0:4}-${ts:4:2}-${ts:6:2} ${ts:8:2}:${ts:10:2}"
               else
-                spec= model=$f minutes= created=
+                spec= model=$base minutes= created= suffix=
               fi
-              echo "<tr><td>$created</td><td>$spec</td><td><a href=\"$f\">$model</a></td><td class=\"num\">$minutes</td><td>$title</td></tr>"
+              tag=
+              [ "$kind" = svg ] && tag=svg
+              [ -n "$suffix" ] && tag="${tag:+$tag · }$suffix"
+              model_html=$(html_escape <<<"$model")
+              tag_html=$(html_escape <<<"$tag")
+              href_html=$(html_escape <<<"$f")
+              # title is read from the page <title>, already HTML-escaped there
+              echo "<tr><td>$created</td><td>$spec</td><td class=\"model\"><a href=\"$href_html\">$model_html</a>${tag_html:+ <span class=\"tag\">$tag_html</span>}</td><td class=\"num\">$minutes</td><td class=\"title\">$title</td></tr>"
             done
             echo '</tbody></table></div></main></body></html>'
           } > index.html
